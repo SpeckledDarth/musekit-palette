@@ -78,8 +78,8 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
                   className="w-8 h-8 rounded-full flex items-center justify-center font-semibold"
                   style={{
                     fontSize: "calc(var(--small-font-size, 12px) * 0.83)",
-                    backgroundColor: "var(--surface-primary-subtle)",
-                    color: "var(--text-accent)",
+                    backgroundColor: `color-mix(in srgb, var(--accent-shade-b) 15%, transparent)`,
+                    color: "var(--accent-shade-b)",
                   }}
                 >
                   {course.avatar}

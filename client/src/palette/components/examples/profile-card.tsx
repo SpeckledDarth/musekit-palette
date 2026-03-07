@@ -8,7 +8,8 @@ export function ProfileCard({ primaryColor }: ExampleComponentProps) {
     <div
       className="h-full flex flex-col"
       style={{
-        backgroundColor: "var(--surface-primary-subtle)",
+        backgroundColor: "var(--card-bg)",
+        border: "var(--border-width, 1px) solid var(--border-color)",
         borderRadius: "var(--card-radius, 20px)",
         padding: "var(--card-padding, 24px)",
       }}

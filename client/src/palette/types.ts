@@ -15,6 +15,8 @@ export interface DesignTokens {
   smallFontSize: string;
   spacingUnit: string;
   borderWidth: string;
+  bgLight: string;
+  bgDark: string;
 }
 
 export const defaultDesignTokens: DesignTokens = {
@@ -27,6 +29,8 @@ export const defaultDesignTokens: DesignTokens = {
   smallFontSize: "12px",
   spacingUnit: "16px",
   borderWidth: "1px",
+  bgLight: "#FFFFFF",
+  bgDark: "#000000",
 };
 
 export interface GradientConfig {

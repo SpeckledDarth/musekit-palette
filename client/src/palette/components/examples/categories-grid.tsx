@@ -12,6 +12,11 @@ import {
 } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
+const shadesBg = [
+  "var(--accent-shade-a)", "var(--accent-shade-b)", "var(--accent-shade-c)", "var(--accent-shade-b)",
+  "var(--accent-shade-c)", "var(--accent-shade-a)", "var(--accent-shade-b)", "var(--accent-shade-c)",
+];
+
 const categories = [
   { name: "Grocery Stores", icon: ShoppingCart },
   { name: "Cafe and Restaurants", icon: Coffee },
@@ -42,7 +47,7 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
         Categories
       </h3>
       <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-4 content-center">
-        {categories.map(({ name, icon: Icon }) => (
+        {categories.map(({ name, icon: Icon }, i) => (
           <div
             key={name}
             className="flex flex-col items-center gap-2 cursor-pointer"
@@ -53,10 +58,10 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
               style={{
                 width: 60,
                 height: 60,
-                backgroundColor: "var(--surface-primary-subtle)",
+                backgroundColor: `color-mix(in srgb, ${shadesBg[i % shadesBg.length]} 15%, transparent)`,
               }}
             >
-              <Icon style={{ width: 28, height: 28, color: "var(--text-accent)" }} />
+              <Icon style={{ width: 28, height: 28, color: shadesBg[i % shadesBg.length] }} />
             </div>
             <span
               className="text-center font-medium leading-tight"

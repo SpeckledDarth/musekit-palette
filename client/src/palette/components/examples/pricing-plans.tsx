@@ -81,7 +81,7 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
                 style={{
                   backgroundColor: plan.featured
                     ? "color-mix(in srgb, var(--text-on-primary) 20%, transparent)"
-                    : "var(--surface-primary-subtle)",
+                    : "color-mix(in srgb, var(--accent-shade-b) 15%, transparent)",
                 }}
               >
                 <Icon
@@ -89,7 +89,7 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
                   style={{
                     color: plan.featured
                       ? "var(--icon-on-primary)"
-                      : "var(--text-accent)",
+                      : "var(--accent-shade-b)",
                   }}
                 />
               </div>

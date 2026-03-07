@@ -57,7 +57,7 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
             <div key={m.month} className="flex flex-col" data-testid={`calendar-month-${m.month}`}>
               <p
                 className="text-center font-medium mb-2"
-                style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--text-accent)" }}
+                style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--accent-shade-b)" }}
               >
                 {monthName}
               </p>
@@ -82,7 +82,7 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
                         width: "calc(var(--small-font-size, 12px) * 2.2)",
                         height: "calc(var(--small-font-size, 12px) * 2.2)",
                         fontSize: "calc(var(--small-font-size, 12px) * 0.83)",
-                        backgroundColor: isToday ? "var(--surface-primary-strong)" : "transparent",
+                        backgroundColor: isToday ? "var(--accent-shade-b)" : "transparent",
                         color: !d.currentMonth
                           ? "var(--muted-fg)"
                           : isToday

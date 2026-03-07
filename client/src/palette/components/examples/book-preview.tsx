@@ -32,7 +32,7 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
         <circle cx="50" cy="350" r="60" fill="var(--surface-primary-strong)" opacity="0.15" />
         <circle cx="200" cy="300" r="40" fill="var(--surface-primary-strong)" opacity="0.25" />
         <ellipse cx="100" cy="80" rx="50" ry="50" fill="var(--surface-primary-strong)" opacity="0.1" />
-        <circle cx="160" cy="180" r="55" fill="white" opacity="0.08" />
+        <circle cx="160" cy="180" r="55" fill="var(--contrast-high)" opacity="0.08" />
       </svg>
 
       <div className="flex-1" />

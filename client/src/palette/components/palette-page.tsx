@@ -110,11 +110,16 @@ function PalettePageInner() {
     root.style.setProperty("--gradient-fill", gradFill);
     root.style.setProperty("--gradient-fill-text", gradFillText);
 
+    const rootBg = theme === "dark" ? tokens.bgDark : tokens.bgLight;
+    root.style.setProperty("--background-color", rootBg);
+
     if (previewRef.current) {
       previewRef.current.style.setProperty("--gradient-fill", gradFill);
       previewRef.current.style.setProperty("--gradient-fill-text", gradFillText);
+      const previewBg = previewTheme === "dark" ? tokens.bgDark : tokens.bgLight;
+      previewRef.current.style.setProperty("--background-color", previewBg);
     }
-  }, [tokens, baseColor, gradientConfig]);
+  }, [tokens, baseColor, gradientConfig, theme, previewTheme]);
 
   const handleCopy = (hex: string) => {
     setCopyMessage(`${hex} copied!`);
@@ -201,6 +206,105 @@ function PalettePageInner() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-2">
+          <SidebarAccordion title="Background" testId="accordion-background">
+            <div className="flex flex-col gap-3">
+              <div>
+                <p
+                  className="text-[10px] font-medium uppercase tracking-wider mb-1.5"
+                  style={{ color: "var(--muted-fg)" }}
+                >
+                  Light Background
+                </p>
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="w-8 h-8 rounded-md cursor-pointer relative flex-shrink-0"
+                    style={{ backgroundColor: tokens.bgLight, border: "1px solid var(--border-color)" }}
+                    data-testid="bg-light-swatch"
+                  >
+                    <input
+                      type="color"
+                      value={tokens.bgLight}
+                      onChange={(e) => updateToken("bgLight", e.target.value)}
+                      className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                      data-testid="input-bg-light-picker"
+                    />
+                  </div>
+                  <div
+                    className="flex items-center rounded-md flex-1"
+                    style={{
+                      backgroundColor: "var(--card-bg)",
+                      border: "1px solid var(--border-color)",
+                    }}
+                  >
+                    <span className="pl-2.5 text-xs" style={{ color: "var(--muted-fg)" }}>#</span>
+                    <input
+                      data-testid="input-bg-light-hex"
+                      type="text"
+                      value={tokens.bgLight.replace("#", "").toUpperCase()}
+                      onChange={(e) => {
+                        const cleaned = e.target.value.replace(/[^0-9A-Fa-f]/g, "").slice(0, 6);
+                        if (cleaned.length === 6) {
+                          updateToken("bgLight", `#${cleaned}`);
+                        }
+                      }}
+                      maxLength={6}
+                      className="w-full bg-transparent px-1.5 py-1.5 text-xs font-mono focus:outline-none"
+                      style={{ color: "var(--foreground-color)" }}
+                      placeholder="FFFFFF"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <p
+                  className="text-[10px] font-medium uppercase tracking-wider mb-1.5"
+                  style={{ color: "var(--muted-fg)" }}
+                >
+                  Dark Background
+                </p>
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="w-8 h-8 rounded-md cursor-pointer relative flex-shrink-0"
+                    style={{ backgroundColor: tokens.bgDark, border: "1px solid var(--border-color)" }}
+                    data-testid="bg-dark-swatch"
+                  >
+                    <input
+                      type="color"
+                      value={tokens.bgDark}
+                      onChange={(e) => updateToken("bgDark", e.target.value)}
+                      className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                      data-testid="input-bg-dark-picker"
+                    />
+                  </div>
+                  <div
+                    className="flex items-center rounded-md flex-1"
+                    style={{
+                      backgroundColor: "var(--card-bg)",
+                      border: "1px solid var(--border-color)",
+                    }}
+                  >
+                    <span className="pl-2.5 text-xs" style={{ color: "var(--muted-fg)" }}>#</span>
+                    <input
+                      data-testid="input-bg-dark-hex"
+                      type="text"
+                      value={tokens.bgDark.replace("#", "").toUpperCase()}
+                      onChange={(e) => {
+                        const cleaned = e.target.value.replace(/[^0-9A-Fa-f]/g, "").slice(0, 6);
+                        if (cleaned.length === 6) {
+                          updateToken("bgDark", `#${cleaned}`);
+                        }
+                      }}
+                      maxLength={6}
+                      className="w-full bg-transparent px-1.5 py-1.5 text-xs font-mono focus:outline-none"
+                      style={{ color: "var(--foreground-color)" }}
+                      placeholder="000000"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </SidebarAccordion>
+
           <SidebarAccordion title="Gradient" testId="accordion-gradient">
             <GradientControls
               gradientConfig={gradientConfig}

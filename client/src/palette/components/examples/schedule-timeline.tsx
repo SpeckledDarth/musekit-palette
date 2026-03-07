@@ -3,6 +3,8 @@
 import { Plus } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
+const rowShades = ["var(--accent-shade-a)", "var(--accent-shade-b)", "var(--accent-shade-c)"];
+
 const events = [
   { hour: "9:15", period: "AM", title: "Weekly Team Sync", description: "Quick check-in to align priorities and share updates for the week." },
   { hour: "4:00", period: "PM", title: "Client Pitch Rehearsal", description: "Run through tomorrow's presentation and refine messaging with the team." },
@@ -43,7 +45,7 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
             className="flex-1 flex gap-3 px-3 items-center"
             style={{
               borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
-              backgroundColor: "var(--surface-primary-subtle)",
+              backgroundColor: `color-mix(in srgb, ${rowShades[i]} 12%, transparent)`,
             }}
             data-testid={`schedule-event-${i}`}
           >
