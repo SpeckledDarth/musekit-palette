@@ -1,6 +1,8 @@
 export { PalettePage } from "./components/palette-page";
 export { ColorPalette } from "./components/color-palette";
 export { TokenControls } from "./components/token-controls";
+export { SidebarAccordion } from "./components/sidebar-accordion";
+export { GradientControls } from "./components/gradient-controls";
 
 export { HeroSection } from "./components/examples/hero-section";
 export { CategoriesGrid } from "./components/examples/categories-grid";
@@ -26,9 +28,10 @@ export { useTheme, useThemeState, ThemeContext } from "./hooks/useTheme";
 export type { ThemeContextType } from "./hooks/useTheme";
 export { usePalette } from "./hooks/usePalette";
 export { useSettings } from "./hooks/useSettings";
+export { useGradientConfig } from "./hooks/useGradientConfig";
 
 export { generateTailwindShades, hexToHSL, hslToHex, isValidHex, getContrastColor } from "./lib/color-utils";
 export { getSupabaseClient } from "./lib/supabase";
 
-export type { PaletteShade, DesignTokens, SettingsEntry, ExampleComponentProps } from "./types";
-export { defaultDesignTokens } from "./types";
+export type { PaletteShade, DesignTokens, GradientConfig, SettingsEntry, ExampleComponentProps } from "./types";
+export { defaultDesignTokens, defaultGradientConfig } from "./types";

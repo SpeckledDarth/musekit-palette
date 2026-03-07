@@ -8,7 +8,7 @@ export function HeroSection({ primaryColor }: ExampleComponentProps) {
     <div
       className="h-full flex flex-col justify-between min-h-[240px]"
       style={{
-        background: "linear-gradient(135deg, var(--gradient-from), var(--gradient-to))",
+        background: "var(--gradient-fill)",
         borderRadius: "var(--card-radius, 20px)",
         padding: "var(--card-padding, 24px)",
       }}

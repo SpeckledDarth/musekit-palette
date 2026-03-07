@@ -7,6 +7,7 @@ interface TokenControlsProps {
   tokens: DesignTokens;
   onUpdateToken: (key: keyof DesignTokens, value: string) => void;
   onReset: () => void;
+  section?: "layout" | "typography";
 }
 
 interface TokenSliderProps {
@@ -50,116 +51,105 @@ function TokenSlider({ label, value, min, max, unit, onChange }: TokenSliderProp
   );
 }
 
-export function TokenControls({ tokens, onUpdateToken, onReset }: TokenControlsProps) {
+export function TokenControls({ tokens, onUpdateToken, onReset, section }: TokenControlsProps) {
+  const showLayout = !section || section === "layout";
+  const showTypography = !section || section === "typography";
+
   return (
     <div data-testid="token-controls">
-      <div className="flex items-center justify-between gap-2 mb-5">
-        <button
-          onClick={onReset}
-          className="flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-md transition-colors hover:opacity-70"
-          style={{ color: "var(--muted-fg)", border: "1px solid var(--border-color)" }}
-          data-testid="button-reset-tokens"
-          title="Reset to defaults"
-        >
-          <RotateCcw className="w-3 h-3" />
-          Reset
-        </button>
-      </div>
-
-      <div className="space-y-4">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--muted-fg)" }}>
-            Layout
-          </p>
-          <div className="space-y-3">
-            <TokenSlider
-              label="Card Padding"
-              value={tokens.cardPadding}
-              min={8}
-              max={40}
-              unit="px"
-              onChange={(v) => onUpdateToken("cardPadding", v)}
-            />
-            <TokenSlider
-              label="Card Radius"
-              value={tokens.cardRadius}
-              min={0}
-              max={32}
-              unit="px"
-              onChange={(v) => onUpdateToken("cardRadius", v)}
-            />
-            <TokenSlider
-              label="Spacing Unit"
-              value={tokens.spacingUnit}
-              min={4}
-              max={32}
-              unit="px"
-              onChange={(v) => onUpdateToken("spacingUnit", v)}
-            />
-            <TokenSlider
-              label="Border Width"
-              value={tokens.borderWidth}
-              min={0}
-              max={4}
-              unit="px"
-              onChange={(v) => onUpdateToken("borderWidth", v)}
-            />
-          </div>
+      {showLayout && (
+        <div className="space-y-3">
+          <TokenSlider
+            label="Card Padding"
+            value={tokens.cardPadding}
+            min={8}
+            max={40}
+            unit="px"
+            onChange={(v) => onUpdateToken("cardPadding", v)}
+          />
+          <TokenSlider
+            label="Card Radius"
+            value={tokens.cardRadius}
+            min={0}
+            max={32}
+            unit="px"
+            onChange={(v) => onUpdateToken("cardRadius", v)}
+          />
+          <TokenSlider
+            label="Spacing Unit"
+            value={tokens.spacingUnit}
+            min={4}
+            max={32}
+            unit="px"
+            onChange={(v) => onUpdateToken("spacingUnit", v)}
+          />
+          <TokenSlider
+            label="Border Width"
+            value={tokens.borderWidth}
+            min={0}
+            max={4}
+            unit="px"
+            onChange={(v) => onUpdateToken("borderWidth", v)}
+          />
+          {section === "layout" && (
+            <button
+              onClick={onReset}
+              className="flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-md transition-colors hover:opacity-70 mt-2"
+              style={{ color: "var(--muted-fg)", border: "1px solid var(--border-color)" }}
+              data-testid="button-reset-tokens"
+              title="Reset all tokens to defaults"
+            >
+              <RotateCcw className="w-3 h-3" />
+              Reset All
+            </button>
+          )}
         </div>
+      )}
 
-        <div
-          className="my-3"
-          style={{ borderTop: "1px solid var(--border-color)" }}
-        />
-
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--muted-fg)" }}>
-            Typography
-          </p>
-          <div className="space-y-3">
-            <TokenSlider
-              label="H1 Font Size"
-              value={tokens.h1FontSize}
-              min={24}
-              max={56}
-              unit="px"
-              onChange={(v) => onUpdateToken("h1FontSize", v)}
-            />
-            <TokenSlider
-              label="H2 Font Size"
-              value={tokens.h2FontSize}
-              min={16}
-              max={48}
-              unit="px"
-              onChange={(v) => onUpdateToken("h2FontSize", v)}
-            />
-            <TokenSlider
-              label="H3 Font Size"
-              value={tokens.h3FontSize}
-              min={12}
-              max={24}
-              unit="px"
-              onChange={(v) => onUpdateToken("h3FontSize", v)}
-            />
-            <TokenSlider
-              label="Body Font Size"
-              value={tokens.bodyFontSize}
-              min={10}
-              max={24}
-              unit="px"
-              onChange={(v) => onUpdateToken("bodyFontSize", v)}
-            />
-            <TokenSlider
-              label="Small Font Size"
-              value={tokens.smallFontSize}
-              min={8}
-              max={16}
-              unit="px"
-              onChange={(v) => onUpdateToken("smallFontSize", v)}
-            />
-          </div>
+      {showTypography && (
+        <div className="space-y-3">
+          <TokenSlider
+            label="H1 Font Size"
+            value={tokens.h1FontSize}
+            min={24}
+            max={56}
+            unit="px"
+            onChange={(v) => onUpdateToken("h1FontSize", v)}
+          />
+          <TokenSlider
+            label="H2 Font Size"
+            value={tokens.h2FontSize}
+            min={16}
+            max={48}
+            unit="px"
+            onChange={(v) => onUpdateToken("h2FontSize", v)}
+          />
+          <TokenSlider
+            label="H3 Font Size"
+            value={tokens.h3FontSize}
+            min={12}
+            max={24}
+            unit="px"
+            onChange={(v) => onUpdateToken("h3FontSize", v)}
+          />
+          <TokenSlider
+            label="Body Font Size"
+            value={tokens.bodyFontSize}
+            min={10}
+            max={24}
+            unit="px"
+            onChange={(v) => onUpdateToken("bodyFontSize", v)}
+          />
+          <TokenSlider
+            label="Small Font Size"
+            value={tokens.smallFontSize}
+            min={8}
+            max={16}
+            unit="px"
+            onChange={(v) => onUpdateToken("smallFontSize", v)}
+          />
         </div>
-      </div>
+      )}
     </div>
   );
 }

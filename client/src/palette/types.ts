@@ -29,6 +29,18 @@ export const defaultDesignTokens: DesignTokens = {
   borderWidth: "1px",
 };
 
+export interface GradientConfig {
+  enabled: boolean;
+  stops: number[];
+  angle: number;
+}
+
+export const defaultGradientConfig: GradientConfig = {
+  enabled: true,
+  stops: [400, 600],
+  angle: 135,
+};
+
 export interface SettingsEntry {
   key: string;
   value: string;

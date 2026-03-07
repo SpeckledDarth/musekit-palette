@@ -8,7 +8,7 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
     <div
       className="h-full flex flex-col"
       style={{
-        background: "linear-gradient(135deg, var(--surface-primary), var(--surface-primary-muted))",
+        background: "var(--gradient-fill)",
         borderRadius: "var(--card-radius, 20px)",
         padding: "var(--card-padding, 24px)",
         position: "relative",

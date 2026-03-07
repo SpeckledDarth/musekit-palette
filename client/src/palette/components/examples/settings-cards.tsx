@@ -37,11 +37,7 @@ export function SettingsCards({ primaryColor }: ExampleComponentProps) {
             className="flex-1 flex flex-col p-5 cursor-pointer"
             style={{
               borderRadius: "calc(var(--card-radius, 20px) * 0.6)",
-              background: i === 0
-                ? "linear-gradient(135deg, var(--palette-300), var(--palette-500))"
-                : i === 1
-                ? "linear-gradient(135deg, var(--palette-400), var(--palette-600))"
-                : "linear-gradient(135deg, var(--palette-500), var(--palette-700))",
+              background: "var(--gradient-fill)",
               color: "var(--text-on-primary)",
             }}
             data-testid={`setting-${item.title.toLowerCase().replace(/\s+/g, "-")}`}

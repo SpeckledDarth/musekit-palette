@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Moon, Sun, Palette, PanelLeftClose, PanelLeft } from "lucide-react";
 import { ThemeContext, useThemeState, useTheme } from "../hooks/useTheme";
 import { usePalette } from "../hooks/usePalette";
 import { generateTailwindShades, isValidHex } from "../lib/color-utils";
 import { useSettings } from "../hooks/useSettings";
+import { useGradientConfig } from "../hooks/useGradientConfig";
 import { ColorPalette } from "./color-palette";
 import { TokenControls } from "./token-controls";
+import { SidebarAccordion } from "./sidebar-accordion";
+import { GradientControls } from "./gradient-controls";
 import { HeroSection } from "./examples/hero-section";
 import { CategoriesGrid } from "./examples/categories-grid";
 import { FinanceCards } from "./examples/finance-cards";
@@ -34,12 +37,14 @@ function PalettePageInner() {
   const { theme, toggleTheme } = useTheme();
   const { baseColor, updateColor } = usePalette("#2200FF");
   const { tokens, updateToken, resetTokens } = useSettings();
+  const { gradientConfig, updateGradientConfig } = useGradientConfig();
   const [previewTheme, setPreviewTheme] = useState<"light" | "dark">("light");
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 1024 : true
   );
   const [sidebarOpen, setSidebarOpen] = useState(isDesktop);
+  const previewRef = useRef<HTMLDivElement>(null);
   const [hexInput, setHexInput] = useState(baseColor.replace("#", ""));
 
   useEffect(() => {
@@ -89,7 +94,25 @@ function PalettePageInner() {
     shades.forEach(({ shade, hex }) => {
       root.style.setProperty(`--palette-${shade}`, `#${hex}`);
     });
-  }, [tokens, baseColor]);
+
+    let gradFill: string;
+    let gradFillText: string;
+    if (gradientConfig.enabled && gradientConfig.stops.length >= 2) {
+      const gradStops = gradientConfig.stops.map((s) => `var(--palette-${s})`).join(", ");
+      gradFill = `linear-gradient(${gradientConfig.angle}deg, ${gradStops})`;
+      gradFillText = `linear-gradient(90deg, ${gradStops})`;
+    } else {
+      gradFill = "var(--surface-primary-strong)";
+      gradFillText = "var(--surface-primary-strong)";
+    }
+    root.style.setProperty("--gradient-fill", gradFill);
+    root.style.setProperty("--gradient-fill-text", gradFillText);
+
+    if (previewRef.current) {
+      previewRef.current.style.setProperty("--gradient-fill", gradFill);
+      previewRef.current.style.setProperty("--gradient-fill-text", gradFillText);
+    }
+  }, [tokens, baseColor, gradientConfig]);
 
   const handleCopy = (hex: string) => {
     setCopyMessage(`${hex} copied!`);
@@ -124,11 +147,8 @@ function PalettePageInner() {
             <PanelLeftClose className="w-4 h-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-4">
-          <div className="mb-5">
-            <p className="text-[10px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--muted-fg)" }}>
-              Primary Color
-            </p>
+        <div className="flex-1 overflow-y-auto px-3">
+          <SidebarAccordion title="Primary Color" defaultOpen testId="accordion-color">
             <div className="flex items-center gap-2">
               <div
                 className="w-10 h-10 rounded-md cursor-pointer relative flex-shrink-0"
@@ -168,18 +188,33 @@ function PalettePageInner() {
                 />
               </div>
             </div>
-          </div>
+          </SidebarAccordion>
 
-          <div
-            className="mb-5"
-            style={{ borderTop: "1px solid var(--border-color)" }}
-          />
+          <SidebarAccordion title="Gradient" testId="accordion-gradient">
+            <GradientControls
+              gradientConfig={gradientConfig}
+              onUpdate={updateGradientConfig}
+              baseColor={baseColor}
+            />
+          </SidebarAccordion>
 
-          <TokenControls
-            tokens={tokens}
-            onUpdateToken={updateToken}
-            onReset={resetTokens}
-          />
+          <SidebarAccordion title="Layout" testId="accordion-layout">
+            <TokenControls
+              tokens={tokens}
+              onUpdateToken={updateToken}
+              onReset={resetTokens}
+              section="layout"
+            />
+          </SidebarAccordion>
+
+          <SidebarAccordion title="Typography" testId="accordion-typography">
+            <TokenControls
+              tokens={tokens}
+              onUpdateToken={updateToken}
+              onReset={resetTokens}
+              section="typography"
+            />
+          </SidebarAccordion>
         </div>
       </aside>
 
@@ -291,6 +326,7 @@ function PalettePageInner() {
             </h2>
 
             <div
+              ref={previewRef}
               className={`rounded-xl p-6 ${previewTheme === "dark" ? "palette-preview-dark" : "palette-preview-light"}`}
               style={{
                 border: "1px solid var(--border-color)",

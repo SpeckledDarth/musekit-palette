@@ -1,7 +1,7 @@
 # Tailwind Colors - Design System Dashboard
 
 ## Overview
-A design system dashboard inspired by Coolors.co's Tailwind page. Serves as a single source of truth CSS control center for a SaaS application. Users can input a hex color and see it applied across 17+ real-world UI component previews. Designed to be extracted into a Turborepo monorepo as `packages/palette`.
+A design system dashboard inspired by Coolors.co's Tailwind page. Serves as a single source of truth CSS control center for a SaaS application. Users can input a hex color and see it applied across 18 real-world UI component previews. Designed to be extracted into a Turborepo monorepo as `packages/palette`.
 
 ## Architecture
 - **Frontend**: React 18 + TypeScript with Vite, Tailwind CSS v3.4, shadcn/ui components
@@ -30,12 +30,34 @@ Defined in `tokens.css` for all 4 theme scopes (`:root`, `.dark`, `.palette-prev
 | `--icon-on-primary` | `--palette-50` | `--palette-950` |
 | `--gradient-from` | `--palette-400` | `--palette-600` |
 | `--gradient-to` | `--palette-600` | `--palette-800` |
+| `--gradient-fill` | `linear-gradient(135deg, ...)` | `linear-gradient(135deg, ...)` |
+| `--gradient-fill-text` | `linear-gradient(90deg, ...)` | `linear-gradient(90deg, ...)` |
 | `--chart-primary` | `--palette-600` | `--palette-400` |
 | `--chart-secondary` | `--palette-300` | `--palette-600` |
 | `--chart-tertiary` | `--palette-100` | `--palette-800` |
 
 ### Recharts Exception
 SVG `stroke`/`fill` attributes in recharts `<Line>`, `<Bar>` components cannot resolve CSS variables. These components still receive the raw `primaryColor` hex prop directly.
+
+## Gradient System
+Configurable gradient system with sidebar controls:
+- **Toggle**: On/off switch enables/disables gradients globally
+- **Shade Stops**: Select 2–3 shade stops from the 50–950 spectrum (default: [400, 600])
+- **Angle**: Configurable gradient angle (default: 135°)
+- **CSS Variables**: `--gradient-fill` and `--gradient-fill-text` are injected reactively
+  - When enabled: `linear-gradient({angle}deg, var(--palette-{stop1}), var(--palette-{stop2}), ...)`
+  - When disabled: falls back to `var(--surface-primary-strong)` (solid color)
+- **Persistence**: Gradient config persisted to localStorage via `useGradientConfig` hook
+- **Components using gradients**: `hero-section.tsx`, `settings-cards.tsx`, `book-preview.tsx` — all use `var(--gradient-fill)`
+
+## Sidebar Accordion Layout
+The sidebar is organized into 4 collapsible accordion sections:
+1. **Primary Color** (default open) — hex input field + native color picker swatch
+2. **Gradient** (default closed) — on/off toggle, shade stop chips (2–3 selectable), angle slider, gradient preview bar
+3. **Layout** (default closed) — card padding, card radius, spacing unit, border width sliders + Reset All button
+4. **Typography** (default closed) — H1/H2/H3/Body/Small font size sliders
+
+Each section is independently expandable/collapsible using the `SidebarAccordion` component.
 
 ## Stack Compliance
 - All palette components have `"use client"` directives (Next.js App Router ready)
@@ -50,7 +72,8 @@ SVG `stroke`/`fill` attributes in recharts `<Line>`, `<Bar>` components cannot r
 - Color palette generator (hex input + native color picker -> Tailwind shades 50-950)
 - Light/Dark mode toggle for the main site
 - Light/Dark preview toggle for the example components area
-- Design Token controls in a collapsible left sidebar (card padding, radius, font sizes incl. H3, spacing, border width)
+- Sidebar with 4 collapsible accordion sections (Primary Color, Gradient, Layout, Typography)
+- Configurable gradient system (on/off, 2–3 shade stops, angle control)
 - 18 example UI component previews matching Coolors.co Tailwind visual baseline
 - Responsive grid: 3-col desktop, 2-col tablet, 1-col mobile with 30px gap
 - Font: Inter (Google Fonts) applied to preview area
@@ -65,13 +88,15 @@ SVG `stroke`/`fill` attributes in recharts `<Line>`, `<Bar>` components cannot r
 client/src/
 ├── palette/                    # Self-contained, portable palette module
 │   ├── index.ts               # Barrel export (clean entry point)
-│   ├── types.ts               # All TypeScript interfaces
+│   ├── types.ts               # All TypeScript interfaces (incl. GradientConfig)
 │   ├── components/
-│   │   ├── palette-page.tsx   # Main page component (shade injection + layout)
+│   │   ├── palette-page.tsx   # Main page component (shade + gradient injection + layout)
 │   │   ├── color-palette.tsx  # Color input + shade generation
-│   │   ├── token-controls.tsx # Design token sliders
+│   │   ├── token-controls.tsx # Design token sliders (supports section prop: "layout" | "typography")
+│   │   ├── sidebar-accordion.tsx # Collapsible accordion section component
+│   │   ├── gradient-controls.tsx # Gradient toggle, shade stop chips, angle slider, preview
 │   │   └── examples/          # 18 preview UI components (all semantic-token driven)
-│   │       ├── hero-section.tsx
+│   │       ├── hero-section.tsx      # Uses var(--gradient-fill)
 │   │       ├── categories-grid.tsx
 │   │       ├── finance-cards.tsx
 │   │       ├── newsletter-list.tsx
@@ -82,17 +107,18 @@ client/src/
 │   │       ├── ticket-list.tsx
 │   │       ├── course-cards.tsx
 │   │       ├── stats-cards.tsx
-│   │       ├── settings-cards.tsx
+│   │       ├── settings-cards.tsx    # Uses var(--gradient-fill)
 │   │       ├── trend-chart.tsx
 │   │       ├── svg-illustration.tsx
 │   │       ├── button-states.tsx
 │   │       ├── calendar-widget.tsx
-│   │       ├── book-preview.tsx
+│   │       ├── book-preview.tsx      # Uses var(--gradient-fill)
 │   │       └── stats-chart.tsx
 │   ├── hooks/
 │   │   ├── useTheme.ts        # Light/dark mode context
 │   │   ├── usePalette.ts      # Color state management
-│   │   └── useSettings.ts     # Design token persistence (localStorage + Supabase)
+│   │   ├── useSettings.ts     # Design token persistence (localStorage + Supabase)
+│   │   └── useGradientConfig.ts # Gradient config persistence (localStorage)
 │   ├── assets/                 # Colocated images (portable with module)
 │   │   ├── profile_sarah.png  # Profile card headshot
 │   │   ├── avatar_*.png       # Ticket list user avatars (4)
@@ -102,7 +128,7 @@ client/src/
 │   │   ├── color-utils.ts     # Hex/HSL conversion, shade generation, generateTailwindShades()
 │   │   └── supabase.ts        # Supabase client (optional)
 │   └── styles/
-│       └── tokens.css         # CSS custom property definitions + semantic shade tokens
+│       └── tokens.css         # CSS custom property definitions + semantic shade tokens + gradient defaults
 ├── components/ui/             # shadcn/ui base components
 ├── pages/
 │   └── home.tsx               # Renders PalettePage
