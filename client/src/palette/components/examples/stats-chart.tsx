@@ -14,7 +14,7 @@ export function StatsChart({ primaryColor }: ExampleComponentProps) {
   const strokeWidth = 28;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const opacities = [1, 0.5, 0.25];
+  const opacities = [1, 0.6, 0.35];
 
   let cumulativeOffset = 0;
   const segmentData = segments.map((seg, i) => {
@@ -112,7 +112,7 @@ export function StatsChart({ primaryColor }: ExampleComponentProps) {
 
           {segmentData.map((seg) => (
             <g key={`bubble-${seg.label}`}>
-              <circle cx={seg.bx} cy={seg.by} r="14" fill="var(--card-bg)" stroke="var(--border-color)" strokeWidth="1" />
+              <circle cx={seg.bx} cy={seg.by} r="14" fill="var(--secondary-bg)" stroke="var(--border-color)" strokeWidth="1.5" />
               <text
                 x={seg.bx}
                 y={seg.by}

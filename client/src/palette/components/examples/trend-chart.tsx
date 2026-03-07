@@ -1,6 +1,7 @@
 "use client";
 
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from "recharts";
+import { generateTailwindShades } from "../../lib/color-utils";
 import type { ExampleComponentProps } from "../../types";
 
 const data = [
@@ -15,6 +16,10 @@ const data = [
 ];
 
 export function TrendChart({ primaryColor }: ExampleComponentProps) {
+  const shades = generateTailwindShades(primaryColor);
+  const shadeMap = Object.fromEntries(shades.map((s) => [s.shade, `#${s.hex}`]));
+  const lineSecondary = shadeMap[300] || `${primaryColor}80`;
+
   return (
     <div
       className="h-full flex flex-col"
@@ -53,7 +58,7 @@ export function TrendChart({ primaryColor }: ExampleComponentProps) {
           <span className="flex items-center gap-1.5">
             <span
               className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: `${primaryColor}40` }}
+              style={{ backgroundColor: lineSecondary }}
             />
             Expenses
           </span>
@@ -128,10 +133,10 @@ export function TrendChart({ primaryColor }: ExampleComponentProps) {
             <Line
               type="monotone"
               dataKey="expenses"
-              stroke={`${primaryColor}40`}
+              stroke={lineSecondary}
               strokeWidth={2}
               dot={false}
-              activeDot={{ r: 4, fill: `${primaryColor}40` }}
+              activeDot={{ r: 4, fill: lineSecondary }}
             />
           </LineChart>
         </ResponsiveContainer>

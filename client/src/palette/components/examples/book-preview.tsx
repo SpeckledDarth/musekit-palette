@@ -44,6 +44,7 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
           backgroundColor: "var(--surface-primary-strong)",
           borderRadius: "calc(var(--card-radius, 20px) * 0.6)",
           padding: "var(--card-padding, 24px)",
+          border: "1px solid rgba(255,255,255,0.1)",
         }}
         data-testid="book-content-card"
       >

@@ -33,7 +33,7 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
               className="flex-1 flex items-center gap-3 px-4 cursor-pointer transition-colors"
               style={{
                 borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
-                backgroundColor: isSelected ? "color-mix(in srgb, var(--accent-shade-b) 10%, transparent)" : "transparent",
+                backgroundColor: isSelected ? "color-mix(in srgb, var(--accent-shade-b) 12%, transparent)" : "var(--secondary-bg)",
                 border: isSelected
                   ? "2px solid var(--accent-shade-b)"
                   : "2px solid var(--border-color)",

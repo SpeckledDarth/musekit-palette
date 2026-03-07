@@ -66,7 +66,7 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
                 padding: "var(--card-padding, 24px)",
                 backgroundColor: plan.featured
                   ? "var(--surface-primary-strong)"
-                  : "var(--background-color)",
+                  : "var(--secondary-bg)",
                 border: plan.featured
                   ? "none"
                   : "var(--border-width, 1px) solid var(--border-color)",

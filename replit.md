@@ -41,9 +41,9 @@ Defined in `tokens.css` for all 4 theme scopes (`:root`, `.dark`, `.palette-prev
 
 | Token | Light (`:root`) | Dark (`.dark`) |
 |-------|-----------------|----------------|
-| `--surface-primary` | `--palette-100` | `--palette-800` |
-| `--surface-primary-strong` | `--palette-500` | `--palette-600` |
-| `--surface-primary-subtle` | `--palette-50` | `--palette-900` |
+| `--surface-primary` | `--palette-100` | `--palette-700` |
+| `--surface-primary-strong` | `--palette-500` | `--palette-500` |
+| `--surface-primary-subtle` | `--palette-50` | `--palette-800` |
 | `--surface-primary-muted` | `--palette-200` | `--palette-700` |
 | `--text-on-primary` | `--palette-50` | `--palette-50` |
 | `--text-heading-primary` | `--palette-900` | `--palette-100` |
@@ -89,7 +89,14 @@ SVG `stroke`/`fill` attributes in recharts `<Line>`, `<Bar>` components cannot r
 - Font loader: `client/src/palette/lib/font-loader.ts`
 
 ## Card Background Standard
-All neutral cards use `rgba(255, 255, 255, 0.1)` via `--card-bg`. Exceptions: hero-section, settings-cards, book-preview use `var(--gradient-fill)`.
+All neutral cards use `--card-bg`: `rgba(255,255,255,0.1)` in light mode, `rgba(255,255,255,0.06)` in dark mode — paired with stronger borders (`hsl(0 0% 24%)`) for dark-mode visibility. Exceptions: hero-section, settings-cards, book-preview use `var(--gradient-fill)`.
+
+### Dark Mode Contrast
+- Inner cards (course cards, pricing non-featured, newsletter items) use `var(--secondary-bg)` instead of `var(--background-color)` to lift off the parent
+- Chart bars/lines use computed palette shades (500/300/200) instead of hex alpha-transparency (which vanishes on black)
+- SVG illustration shapes use higher `color-mix` percentages (35-55% vs 15-30%) for dark background visibility
+- Stats chart donut uses higher min opacity (0.35 vs 0.25) and `--secondary-bg` for bubbles
+- Gradient-from/to shifted to 400→600 (from 600→800) for dark mode visibility
 
 ## Site Background Defaults
 - **Light mode**: `#FFFFFF`, **Dark mode**: `#000000`

@@ -1,6 +1,7 @@
 "use client";
 
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
+import { generateTailwindShades } from "../../lib/color-utils";
 import type { ExampleComponentProps } from "../../types";
 
 const data = [
@@ -12,6 +13,13 @@ const data = [
 ];
 
 export function RevenueChart({ primaryColor }: ExampleComponentProps) {
+  const shades = generateTailwindShades(primaryColor);
+  const shadeMap = Object.fromEntries(shades.map((s) => [s.shade, `#${s.hex}`]));
+
+  const barPrimary = shadeMap[500] || primaryColor;
+  const barSecondary = shadeMap[300] || `${primaryColor}80`;
+  const barTertiary = shadeMap[200] || `${primaryColor}50`;
+
   return (
     <div
       className="h-full flex flex-col"
@@ -43,21 +51,21 @@ export function RevenueChart({ primaryColor }: ExampleComponentProps) {
           <span className="flex items-center gap-1.5">
             <span
               className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: primaryColor }}
+              style={{ backgroundColor: barPrimary }}
             />
             Income
           </span>
           <span className="flex items-center gap-1.5">
             <span
               className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: `${primaryColor}40` }}
+              style={{ backgroundColor: barSecondary }}
             />
             Expenses
           </span>
           <span className="flex items-center gap-1.5">
             <span
               className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: `${primaryColor}20` }}
+              style={{ backgroundColor: barTertiary }}
             />
             Savings
           </span>
@@ -110,17 +118,17 @@ export function RevenueChart({ primaryColor }: ExampleComponentProps) {
             />
             <Bar
               dataKey="income"
-              fill={primaryColor}
+              fill={barPrimary}
               radius={[4, 4, 0, 0]}
             />
             <Bar
               dataKey="expenses"
-              fill={`${primaryColor}40`}
+              fill={barSecondary}
               radius={[4, 4, 0, 0]}
             />
             <Bar
               dataKey="savings"
-              fill={`${primaryColor}20`}
+              fill={barTertiary}
               radius={[4, 4, 0, 0]}
             />
           </BarChart>

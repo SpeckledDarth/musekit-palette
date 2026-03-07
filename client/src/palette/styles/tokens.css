@@ -135,13 +135,13 @@ input[type="range"]::-moz-range-track {
 }
 
 .dark {
-  --card-bg: rgba(255, 255, 255, 0.1);
+  --card-bg: rgba(255, 255, 255, 0.06);
   --card-fg: hsl(0 0% 98%);
   --background-color: #000000;
   --foreground-color: hsl(0 0% 98%);
-  --border-color: hsl(0 0% 18%);
-  --muted-fg: hsl(0 0% 60%);
-  --secondary-bg: hsl(0 0% 18%);
+  --border-color: hsl(0 0% 24%);
+  --muted-fg: hsl(0 0% 63%);
+  --secondary-bg: hsl(0 0% 14%);
   --secondary-fg: hsl(0 0% 98%);
   --accent-bg: hsl(0 0% 16%);
 
@@ -161,32 +161,32 @@ input[type="range"]::-moz-range-track {
   --letter-spacing: 0px;
   --line-height: 1.5;
 
-  --surface-primary: var(--palette-800);
-  --surface-primary-strong: var(--palette-600);
-  --surface-primary-subtle: var(--palette-900);
+  --surface-primary: var(--palette-700);
+  --surface-primary-strong: var(--palette-500);
+  --surface-primary-subtle: var(--palette-800);
   --surface-primary-muted: var(--palette-700);
   --text-on-primary: var(--palette-50);
   --text-heading-primary: var(--palette-100);
   --text-accent: var(--palette-300);
   --icon-primary: #FFFFFF;
   --icon-on-primary: var(--palette-950);
-  --gradient-from: var(--palette-600);
-  --gradient-to: var(--palette-800);
+  --gradient-from: var(--palette-400);
+  --gradient-to: var(--palette-600);
   --chart-primary: var(--palette-400);
   --chart-secondary: var(--palette-600);
   --chart-tertiary: var(--palette-800);
-  --gradient-fill: linear-gradient(135deg, var(--palette-600), var(--palette-800));
-  --gradient-fill-text: linear-gradient(90deg, var(--palette-600), var(--palette-800));
+  --gradient-fill: linear-gradient(135deg, var(--palette-400), var(--palette-600));
+  --gradient-fill-text: linear-gradient(90deg, var(--palette-400), var(--palette-600));
 }
 
 .palette-preview-dark {
-  --card-bg: rgba(255, 255, 255, 0.1);
+  --card-bg: rgba(255, 255, 255, 0.06);
   --card-fg: hsl(0 0% 98%);
   --background-color: #000000;
   --foreground-color: hsl(0 0% 98%);
-  --border-color: hsl(0 0% 18%);
-  --muted-fg: hsl(0 0% 60%);
-  --secondary-bg: hsl(0 0% 18%);
+  --border-color: hsl(0 0% 24%);
+  --muted-fg: hsl(0 0% 63%);
+  --secondary-bg: hsl(0 0% 14%);
   --secondary-fg: hsl(0 0% 98%);
   --accent-bg: hsl(0 0% 16%);
 
@@ -207,22 +207,22 @@ input[type="range"]::-moz-range-track {
   --line-height: 1.5;
   color: hsl(0 0% 98%);
 
-  --surface-primary: var(--palette-800);
-  --surface-primary-strong: var(--palette-600);
-  --surface-primary-subtle: var(--palette-900);
+  --surface-primary: var(--palette-700);
+  --surface-primary-strong: var(--palette-500);
+  --surface-primary-subtle: var(--palette-800);
   --surface-primary-muted: var(--palette-700);
   --text-on-primary: var(--palette-50);
   --text-heading-primary: var(--palette-100);
   --text-accent: var(--palette-300);
   --icon-primary: #FFFFFF;
   --icon-on-primary: var(--palette-950);
-  --gradient-from: var(--palette-600);
-  --gradient-to: var(--palette-800);
+  --gradient-from: var(--palette-400);
+  --gradient-to: var(--palette-600);
   --chart-primary: var(--palette-400);
   --chart-secondary: var(--palette-600);
   --chart-tertiary: var(--palette-800);
-  --gradient-fill: linear-gradient(135deg, var(--palette-600), var(--palette-800));
-  --gradient-fill-text: linear-gradient(90deg, var(--palette-600), var(--palette-800));
+  --gradient-fill: linear-gradient(135deg, var(--palette-400), var(--palette-600));
+  --gradient-fill-text: linear-gradient(90deg, var(--palette-400), var(--palette-600));
 }
 
 .palette-preview-light {

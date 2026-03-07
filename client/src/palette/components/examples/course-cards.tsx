@@ -46,7 +46,7 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
             key={course.title}
             className="flex flex-col overflow-hidden"
             style={{
-              backgroundColor: "var(--background-color)",
+              backgroundColor: "var(--secondary-bg)",
               border: "var(--border-width, 1px) solid var(--border-color)",
               borderRadius: "calc(var(--card-radius, 20px) * 0.6)",
             }}
