@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Moon, Sun, Palette, PanelLeftClose, PanelLeft } from "lucide-react";
 import { ThemeContext, useThemeState, useTheme } from "../hooks/useTheme";
 import { usePalette } from "../hooks/usePalette";
-import { generateTailwindShades } from "../lib/color-utils";
+import { generateTailwindShades, isValidHex } from "../lib/color-utils";
 import { useSettings } from "../hooks/useSettings";
 import { ColorPalette } from "./color-palette";
 import { TokenControls } from "./token-controls";
@@ -40,6 +40,30 @@ function PalettePageInner() {
     typeof window !== "undefined" ? window.innerWidth >= 1024 : true
   );
   const [sidebarOpen, setSidebarOpen] = useState(isDesktop);
+  const [hexInput, setHexInput] = useState(baseColor.replace("#", ""));
+
+  useEffect(() => {
+    setHexInput(baseColor.replace("#", ""));
+  }, [baseColor]);
+
+  const handleHexInput = useCallback(
+    (value: string) => {
+      const cleaned = value.replace(/[^0-9A-Fa-f]/g, "").slice(0, 6);
+      setHexInput(cleaned);
+      const hex = `#${cleaned}`;
+      if (cleaned.length === 6 && isValidHex(hex)) {
+        updateColor(hex);
+      }
+    },
+    [updateColor]
+  );
+
+  const handleColorPicker = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      updateColor(e.target.value);
+    },
+    [updateColor]
+  );
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -101,6 +125,56 @@ function PalettePageInner() {
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
+          <div className="mb-5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--muted-fg)" }}>
+              Primary Color
+            </p>
+            <div className="flex items-center gap-2">
+              <div
+                className="w-10 h-10 rounded-md cursor-pointer relative flex-shrink-0"
+                style={{ backgroundColor: baseColor, border: "1px solid var(--border-color)" }}
+                data-testid="color-preview-swatch"
+              >
+                <input
+                  type="color"
+                  value={baseColor}
+                  onChange={handleColorPicker}
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  data-testid="input-color-picker"
+                />
+              </div>
+              <div
+                className="flex items-center rounded-md flex-1"
+                style={{
+                  backgroundColor: "var(--card-bg)",
+                  border: "1px solid var(--border-color)",
+                }}
+              >
+                <span className="pl-3 text-sm" style={{ color: "var(--muted-fg)" }}>#</span>
+                <input
+                  data-testid="input-hex-color"
+                  type="text"
+                  value={hexInput}
+                  onChange={(e) => handleHexInput(e.target.value)}
+                  onPaste={(e) => {
+                    e.preventDefault();
+                    const pasted = e.clipboardData.getData("text").replace("#", "").trim();
+                    handleHexInput(pasted);
+                  }}
+                  maxLength={6}
+                  className="w-full bg-transparent px-2 py-2 text-sm font-mono focus:outline-none"
+                  style={{ color: "var(--foreground-color)" }}
+                  placeholder="2200FF"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div
+            className="mb-5"
+            style={{ borderTop: "1px solid var(--border-color)" }}
+          />
+
           <TokenControls
             tokens={tokens}
             onUpdateToken={updateToken}
@@ -208,7 +282,7 @@ function PalettePageInner() {
               </div>
             </div>
 
-            <ColorPalette baseColor={baseColor} onColorChange={updateColor} onCopy={handleCopy} />
+            <ColorPalette baseColor={baseColor} onCopy={handleCopy} />
           </section>
 
           <section>
@@ -297,18 +371,10 @@ function PalettePageInner() {
           <div className="px-[30px] h-14 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div
-                className="w-8 h-8 rounded-md cursor-pointer relative"
-                style={{ backgroundColor: baseColor }}
+                className="w-8 h-8 rounded-md"
+                style={{ backgroundColor: baseColor, border: "1px solid var(--border-color)" }}
                 data-testid="footer-color-swatch"
-              >
-                <input
-                  type="color"
-                  value={baseColor}
-                  onChange={(e) => updateColor(e.target.value)}
-                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                  data-testid="input-color-picker"
-                />
-              </div>
+              />
               <span className="font-mono text-sm font-medium" style={{ color: "var(--foreground-color)" }} data-testid="text-current-hex">
                 {baseColor.replace("#", "").toUpperCase()}
               </span>

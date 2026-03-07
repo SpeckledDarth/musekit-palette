@@ -30,5 +30,5 @@ export { useSettings } from "./hooks/useSettings";
 export { generateTailwindShades, hexToHSL, hslToHex, isValidHex, getContrastColor } from "./lib/color-utils";
 export { getSupabaseClient } from "./lib/supabase";
 
-export type { PaletteShade, PaletteSlot, DesignTokens, SettingsEntry, ExampleComponentProps } from "./types";
+export type { PaletteShade, DesignTokens, SettingsEntry, ExampleComponentProps } from "./types";
 export { defaultDesignTokens } from "./types";

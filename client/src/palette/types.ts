@@ -5,12 +5,6 @@ export interface PaletteShade {
   hex: string;
 }
 
-export interface PaletteSlot {
-  name: string;
-  baseColor: string;
-  active: boolean;
-}
-
 export interface DesignTokens {
   cardPadding: string;
   cardRadius: string;
