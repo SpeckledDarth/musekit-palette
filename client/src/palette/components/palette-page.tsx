@@ -245,6 +245,9 @@ function PalettePageInner() {
                 <div>
                   <TicketList primaryColor={baseColor} />
                 </div>
+                <div className="md:col-span-2">
+                  <CourseCards primaryColor={baseColor} />
+                </div>
                 <div className="md:col-span-2 lg:col-span-3">
                   <StatsCards primaryColor={baseColor} />
                 </div>
@@ -265,9 +268,6 @@ function PalettePageInner() {
                 </div>
                 <div>
                   <ButtonStates primaryColor={baseColor} />
-                </div>
-                <div className="md:col-span-2">
-                  <CourseCards primaryColor={baseColor} />
                 </div>
               </div>
             </div>

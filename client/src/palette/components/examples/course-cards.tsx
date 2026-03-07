@@ -15,6 +15,7 @@ const courses = [
 export function CourseCards({ primaryColor }: ExampleComponentProps) {
   return (
     <div
+      className="h-full flex flex-col"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
@@ -39,7 +40,7 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
         {courses.map((course) => (
           <div
             key={course.title}
@@ -51,51 +52,48 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
             }}
             data-testid={`course-${course.title.toLowerCase().replace(/\s+/g, "-")}`}
           >
-            <img
-              src={course.image}
-              alt={course.title}
-              className="w-full object-cover"
-              style={{
-                height: "120px",
-                borderTopLeftRadius: "calc(var(--card-radius, 20px) * 0.6 - var(--border-width, 1px))",
-                borderTopRightRadius: "calc(var(--card-radius, 20px) * 0.6 - var(--border-width, 1px))",
-              }}
-              data-testid={`img-course-${course.title.toLowerCase().replace(/\s+/g, "-")}`}
-            />
-            <div className="flex flex-col flex-1" style={{ padding: "calc(var(--card-padding, 24px) * 0.66)" }}>
-            <h4
-              className="font-bold mb-1"
-              style={{ fontSize: "var(--body-font-size, 15px)", color: primaryColor }}
-            >
-              {course.title}
-            </h4>
-            <p
-              className="leading-relaxed flex-1 mb-4"
-              style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}
-            >
-              {course.description}
-            </p>
-            <div className="flex items-center gap-2.5">
-              <div
-                className="w-8 h-8 rounded-full flex items-center justify-center font-semibold"
-                style={{
-                  fontSize: "calc(var(--small-font-size, 12px) * 0.83)",
-                  backgroundColor: `${primaryColor}15`,
-                  color: primaryColor,
-                }}
-              >
-                {course.avatar}
-              </div>
-              <div>
-                <p
-                  className="font-medium"
-                  style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--foreground-color)" }}
-                >
-                  {course.mentor}
-                </p>
-                <p style={{ fontSize: "calc(var(--small-font-size, 12px) * 0.83)", color: "var(--muted-fg)" }}>Mentor</p>
-              </div>
+            <div className="flex-1 min-h-[80px] overflow-hidden">
+              <img
+                src={course.image}
+                alt={course.title}
+                className="w-full h-full object-cover"
+                data-testid={`img-course-${course.title.toLowerCase().replace(/\s+/g, "-")}`}
+              />
             </div>
+            <div className="flex flex-col" style={{ padding: "calc(var(--card-padding, 24px) * 0.66)" }}>
+              <h4
+                className="font-bold mb-1"
+                style={{ fontSize: "var(--body-font-size, 15px)", color: primaryColor }}
+              >
+                {course.title}
+              </h4>
+              <p
+                className="leading-relaxed mb-4"
+                style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}
+              >
+                {course.description}
+              </p>
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center font-semibold"
+                  style={{
+                    fontSize: "calc(var(--small-font-size, 12px) * 0.83)",
+                    backgroundColor: `${primaryColor}15`,
+                    color: primaryColor,
+                  }}
+                >
+                  {course.avatar}
+                </div>
+                <div>
+                  <p
+                    className="font-medium"
+                    style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--foreground-color)" }}
+                  >
+                    {course.mentor}
+                  </p>
+                  <p style={{ fontSize: "calc(var(--small-font-size, 12px) * 0.83)", color: "var(--muted-fg)" }}>Mentor</p>
+                </div>
+              </div>
             </div>
           </div>
         ))}

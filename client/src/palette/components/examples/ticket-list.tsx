@@ -44,6 +44,7 @@ const tickets = [
 export function TicketList({ primaryColor }: ExampleComponentProps) {
   return (
     <div
+      className="h-full flex flex-col"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
@@ -61,11 +62,11 @@ export function TicketList({ primaryColor }: ExampleComponentProps) {
       >
         Tickets
       </h3>
-      <div className="space-y-1">
+      <div className="flex-1 flex flex-col gap-1">
         {tickets.map((ticket, i) => (
           <div
             key={i}
-            className="flex items-center gap-3 p-2.5 rounded-lg"
+            className="flex-1 flex items-center gap-3 px-2.5 rounded-lg"
             data-testid={`ticket-${i}`}
           >
             <img
