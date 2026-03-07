@@ -40,7 +40,7 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
         {events.map((event, i) => (
           <div
             key={i}
-            className="flex gap-4 p-4 flex-1 items-center"
+            className="flex gap-3 px-3 py-2.5 items-center"
             style={{
               borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
               backgroundColor: `${primaryColor}12`,
@@ -50,7 +50,7 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
             <div className="flex-shrink-0 text-center" style={{ minWidth: 48 }}>
               <span
                 className="font-bold leading-none"
-                style={{ fontSize: "var(--h2-font-size, 30px)", color: "var(--foreground-color)" }}
+                style={{ fontSize: "20px", color: "var(--foreground-color)" }}
               >
                 {event.hour}
               </span>

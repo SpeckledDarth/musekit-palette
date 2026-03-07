@@ -30,7 +30,7 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
           return (
             <div
               key={item.title}
-              className="flex items-center gap-3 p-4 cursor-pointer transition-colors flex-1"
+              className="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors"
               style={{
                 borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
                 backgroundColor: isSelected ? `${primaryColor}10` : "transparent",
