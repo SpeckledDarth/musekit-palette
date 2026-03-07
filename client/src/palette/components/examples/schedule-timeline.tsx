@@ -12,6 +12,7 @@ const events = [
 export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
   return (
     <div
+      className="flex flex-col h-full"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
@@ -35,15 +36,23 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
           <Plus className="w-4 h-4" style={{ color: primaryColor }} />
         </button>
       </div>
-      <div className="space-y-4">
+      <div className="flex flex-col flex-1 justify-between gap-3">
         {events.map((event, i) => (
-          <div key={i} className="flex gap-4" data-testid={`schedule-event-${i}`}>
-            <div className="flex-shrink-0 w-20 text-right">
+          <div
+            key={i}
+            className="flex gap-4 p-4 flex-1 items-center"
+            style={{
+              borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
+              backgroundColor: `${primaryColor}12`,
+            }}
+            data-testid={`schedule-event-${i}`}
+          >
+            <div className="flex-shrink-0 text-center" style={{ minWidth: 48 }}>
               <span
                 className="font-bold leading-none"
-                style={{ fontSize: "var(--h1-font-size, 40px)", color: "var(--foreground-color)" }}
+                style={{ fontSize: "var(--h2-font-size, 30px)", color: "var(--foreground-color)" }}
               >
-                {event.hour.split(":")[0]}:{event.hour.split(":")[1]}
+                {event.hour}
               </span>
               <span
                 className="block font-medium"
@@ -52,16 +61,7 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
                 {event.period}
               </span>
             </div>
-            <div className="flex flex-col items-center pt-2">
-              <div
-                className="w-2.5 h-2.5 rounded-full"
-                style={{ backgroundColor: primaryColor }}
-              />
-              {i < events.length - 1 && (
-                <div className="w-px flex-1 mt-1" style={{ backgroundColor: "var(--border-color)" }} />
-              )}
-            </div>
-            <div className="pb-2 flex-1">
+            <div className="flex-1">
               <h4 className="font-semibold" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
                 {event.title}
               </h4>
