@@ -24,13 +24,13 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-newsletter"
     >
-      <div className="flex-1 flex flex-col justify-between">
+      <div className="flex-1 flex flex-col gap-2">
         {newsletters.map((item, i) => {
           const isSelected = selected === i;
           return (
             <div
               key={item.title}
-              className="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors"
+              className="flex-1 flex items-center gap-3 px-4 cursor-pointer transition-colors"
               style={{
                 borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
                 backgroundColor: isSelected ? `${primaryColor}10` : "transparent",

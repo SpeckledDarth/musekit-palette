@@ -21,15 +21,16 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-finance-cards"
     >
-      <div className="flex-1 flex flex-col justify-between">
+      <div className="flex-1 flex flex-col gap-3">
         {items.map((item, i) => (
           <div
             key={item.title}
+            className="flex-1 flex flex-col justify-center"
             data-testid={`finance-card-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
           >
             {i > 0 && (
               <div
-                className="my-3"
+                className="mb-3"
                 style={{ borderTop: "1px solid var(--border-color)" }}
               />
             )}
