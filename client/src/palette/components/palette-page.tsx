@@ -252,10 +252,10 @@ function PalettePageInner() {
                 <div className="md:col-span-2 lg:col-span-3">
                   <StatsCards primaryColor={baseColor} />
                 </div>
-                <div>
+                <div className="md:col-span-2">
                   <SettingsCards primaryColor={baseColor} />
                 </div>
-                <div className="md:col-span-2">
+                <div>
                   <TrendChart primaryColor={baseColor} />
                 </div>
                 <div>
