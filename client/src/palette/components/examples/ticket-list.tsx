@@ -67,6 +67,9 @@ export function TicketList({ primaryColor }: ExampleComponentProps) {
           <div
             key={i}
             className="flex-1 flex items-center gap-3 px-2.5 rounded-lg"
+            style={{
+              borderBottom: i < tickets.length - 1 ? "1px solid var(--border-color)" : "none",
+            }}
             data-testid={`ticket-${i}`}
           >
             <img
