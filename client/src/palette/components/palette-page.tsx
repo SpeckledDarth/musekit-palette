@@ -259,6 +259,9 @@ function PalettePageInner() {
                   <TrendChart primaryColor={baseColor} />
                 </div>
                 <div>
+                  <ButtonStates primaryColor={baseColor} />
+                </div>
+                <div className="md:col-span-2">
                   <CalendarWidget primaryColor={baseColor} />
                 </div>
                 <div>
@@ -269,9 +272,6 @@ function PalettePageInner() {
                 </div>
                 <div>
                   <PaginationPreview primaryColor={baseColor} />
-                </div>
-                <div>
-                  <ButtonStates primaryColor={baseColor} />
                 </div>
               </div>
             </div>

@@ -1,14 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
-export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
-  const [currentDate] = useState(new Date(2025, 6, 15));
-  const year = currentDate.getFullYear();
-  const month = currentDate.getMonth();
-  const monthName = currentDate.toLocaleString("default", { month: "long" });
+const dayNames = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+function getMonthDays(year: number, month: number) {
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const daysInPrevMonth = new Date(year, month, 0).getDate();
@@ -24,11 +20,19 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
   for (let i = 1; i <= remaining; i++) {
     days.push({ day: i, currentMonth: false });
   }
+  return days;
+}
 
-  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const months = [
+  { year: 2025, month: 6, todayDay: 15 },
+  { year: 2025, month: 7, todayDay: null },
+  { year: 2025, month: 8, todayDay: null },
+];
 
+export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
   return (
     <div
+      className="h-full flex flex-col"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
@@ -37,62 +41,64 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-calendar"
     >
-      <div className="flex items-center justify-between gap-2 mb-5">
-        <button
-          className="w-8 h-8 rounded-full flex items-center justify-center"
-          style={{ backgroundColor: "var(--secondary-bg)" }}
-          data-testid="button-calendar-prev"
-        >
-          <ChevronLeft className="w-4 h-4" style={{ color: "var(--foreground-color)" }} />
-        </button>
-        <h3
-          className="font-semibold"
-          style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
-        >
-          {monthName}
-        </h3>
-        <button
-          className="w-8 h-8 rounded-full flex items-center justify-center"
-          style={{ backgroundColor: "var(--secondary-bg)" }}
-          data-testid="button-calendar-next"
-        >
-          <ChevronRight className="w-4 h-4" style={{ color: "var(--foreground-color)" }} />
-        </button>
-      </div>
+      <h3
+        className="font-semibold mb-4"
+        style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
+      >
+        Q3 2025
+      </h3>
 
-      <div className="grid grid-cols-7 gap-y-1">
-        {dayNames.map((d) => (
-          <div
-            key={d}
-            className="text-center font-medium py-1.5"
-            style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}
-          >
-            {d}
-          </div>
-        ))}
-        {days.map((d, i) => {
-          const isToday = d.day === 15 && d.currentMonth;
+      <div className="flex-1 grid grid-cols-3 gap-4">
+        {months.map((m) => {
+          const days = getMonthDays(m.year, m.month);
+          const monthName = new Date(m.year, m.month, 1).toLocaleString("default", { month: "long" });
+
           return (
-            <button
-              key={i}
-              className="flex items-center justify-center mx-auto rounded-full transition-colors"
-              style={{
-                width: "32px",
-                height: "32px",
-                fontSize: "var(--small-font-size, 12px)",
-                backgroundColor: isToday ? primaryColor : "transparent",
-                color: !d.currentMonth
-                  ? "var(--muted-fg)"
-                  : isToday
-                  ? "var(--contrast-high)"
-                  : "var(--foreground-color)",
-                fontWeight: isToday ? 600 : 400,
-                opacity: !d.currentMonth ? 0.35 : 1,
-              }}
-              data-testid={`calendar-day-${d.day}-${d.currentMonth ? "current" : "other"}`}
-            >
-              {d.day}
-            </button>
+            <div key={m.month} className="flex flex-col" data-testid={`calendar-month-${m.month}`}>
+              <p
+                className="text-center font-medium mb-2"
+                style={{ fontSize: "var(--small-font-size, 12px)", color: primaryColor }}
+              >
+                {monthName}
+              </p>
+
+              <div className="grid grid-cols-7 gap-y-0.5">
+                {dayNames.map((d) => (
+                  <div
+                    key={d}
+                    className="text-center font-medium py-1"
+                    style={{ fontSize: "10px", color: "var(--muted-fg)" }}
+                  >
+                    {d}
+                  </div>
+                ))}
+                {days.map((d, i) => {
+                  const isToday = d.day === m.todayDay && d.currentMonth;
+                  return (
+                    <button
+                      key={i}
+                      className="flex items-center justify-center mx-auto rounded-full transition-colors"
+                      style={{
+                        width: "26px",
+                        height: "26px",
+                        fontSize: "10px",
+                        backgroundColor: isToday ? primaryColor : "transparent",
+                        color: !d.currentMonth
+                          ? "var(--muted-fg)"
+                          : isToday
+                          ? "var(--contrast-high)"
+                          : "var(--foreground-color)",
+                        fontWeight: isToday ? 600 : 400,
+                        opacity: !d.currentMonth ? 0.3 : 1,
+                      }}
+                      data-testid={`calendar-day-${m.month}-${d.day}-${d.currentMonth ? "current" : "other"}`}
+                    >
+                      {d.day}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           );
         })}
       </div>
