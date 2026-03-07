@@ -24,6 +24,7 @@ import { CalendarWidget } from "./examples/calendar-widget";
 import { PaginationPreview } from "./examples/pagination-preview";
 import { BookPreview } from "./examples/book-preview";
 import { StatsChart } from "./examples/stats-chart";
+import { TrendChart } from "./examples/trend-chart";
 
 const SIDEBAR_WIDTH = 280;
 
@@ -251,8 +252,11 @@ function PalettePageInner() {
                 <div className="md:col-span-2 lg:col-span-3">
                   <StatsCards primaryColor={baseColor} />
                 </div>
-                <div className="md:col-span-2">
+                <div>
                   <SettingsCards primaryColor={baseColor} />
+                </div>
+                <div className="md:col-span-2">
+                  <TrendChart primaryColor={baseColor} />
                 </div>
                 <div>
                   <CalendarWidget primaryColor={baseColor} />
