@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import profileSarahPath from "../../assets/profile_sarah.png";
 import type { ExampleComponentProps } from "../../types";
 
 export function ProfileCard({ primaryColor }: ExampleComponentProps) {
@@ -16,12 +17,12 @@ export function ProfileCard({ primaryColor }: ExampleComponentProps) {
       data-testid="example-profile"
     >
       <div className="relative mb-4">
-        <div
-          className="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold"
-          style={{ backgroundColor: `${primaryColor}18`, color: primaryColor }}
-        >
-          SJ
-        </div>
+        <img
+          src={profileSarahPath}
+          alt="Sarah Jones"
+          className="w-20 h-20 rounded-full object-cover"
+          data-testid="img-profile-sarah"
+        />
         <div
           className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full"
           style={{ backgroundColor: "var(--status-success)", border: "2.5px solid var(--card-bg)" }}

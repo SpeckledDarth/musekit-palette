@@ -1,13 +1,17 @@
 "use client";
 
 import type { ExampleComponentProps } from "../../types";
+import avatarAmy from "../../assets/avatar_amy.png";
+import avatarSarahA from "../../assets/avatar_sarah_a.png";
+import avatarJessica from "../../assets/avatar_jessica.png";
+import avatarJames from "../../assets/avatar_james.png";
 
 const tickets = [
   {
     name: "Amy P.",
     status: "Open",
     time: "1 hrs",
-    initials: "AP",
+    avatar: avatarAmy,
     statusBg: "color-mix(in srgb, var(--status-info) 10%, transparent)",
     statusColor: "var(--status-info)",
   },
@@ -15,7 +19,7 @@ const tickets = [
     name: "Sarah A.",
     status: "Open",
     time: "20 mins",
-    initials: "SA",
+    avatar: avatarSarahA,
     statusBg: "color-mix(in srgb, var(--status-info) 10%, transparent)",
     statusColor: "var(--status-info)",
   },
@@ -23,7 +27,7 @@ const tickets = [
     name: "Jessica P.",
     status: "Processing",
     time: "45 mins",
-    initials: "JP",
+    avatar: avatarJessica,
     statusBg: "color-mix(in srgb, var(--status-warning) 10%, transparent)",
     statusColor: "var(--status-warning)",
   },
@@ -31,7 +35,7 @@ const tickets = [
     name: "James A.",
     status: "Closed",
     time: "2 days",
-    initials: "JA",
+    avatar: avatarJames,
     statusBg: "color-mix(in srgb, var(--status-muted) 10%, transparent)",
     statusColor: "var(--status-muted)",
   },
@@ -64,16 +68,12 @@ export function TicketList({ primaryColor }: ExampleComponentProps) {
             className="flex items-center gap-3 p-2.5 rounded-lg"
             data-testid={`ticket-${i}`}
           >
-            <div
-              className="w-9 h-9 rounded-full flex items-center justify-center font-semibold shrink-0"
-              style={{
-                fontSize: "var(--small-font-size, 12px)",
-                backgroundColor: `${primaryColor}15`,
-                color: primaryColor,
-              }}
-            >
-              {ticket.initials}
-            </div>
+            <img
+              src={ticket.avatar}
+              alt={ticket.name}
+              className="w-9 h-9 rounded-full object-cover shrink-0"
+              data-testid={`avatar-ticket-${i}`}
+            />
             <div className="flex-1 min-w-0">
               <p
                 className="font-medium truncate"

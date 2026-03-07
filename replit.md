@@ -66,6 +66,11 @@ client/src/
 │   │   ├── useTheme.ts        # Light/dark mode context
 │   │   ├── usePalette.ts      # Color state management
 │   │   └── useSettings.ts     # Design token persistence (localStorage + Supabase)
+│   ├── assets/                 # Colocated images (portable with module)
+│   │   ├── profile_sarah.png  # Profile card headshot
+│   │   ├── avatar_*.png       # Ticket list user avatars (4)
+│   │   ├── course_*.png       # Course card thumbnails (3)
+│   │   └── book_cover_graphic.png  # Book preview decorative graphic
 │   ├── lib/
 │   │   ├── color-utils.ts     # Hex/HSL conversion, shade generation
 │   │   └── supabase.ts        # Supabase client (optional)
