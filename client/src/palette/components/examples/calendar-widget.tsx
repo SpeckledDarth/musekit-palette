@@ -67,7 +67,7 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
                   <div
                     key={d}
                     className="text-center font-medium py-1"
-                    style={{ fontSize: "10px", color: "var(--muted-fg)" }}
+                    style={{ fontSize: "calc(var(--small-font-size, 12px) * 0.83)", color: "var(--muted-fg)" }}
                   >
                     {d}
                   </div>
@@ -79,9 +79,9 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
                       key={i}
                       className="flex items-center justify-center mx-auto rounded-full transition-colors"
                       style={{
-                        width: "26px",
-                        height: "26px",
-                        fontSize: "10px",
+                        width: "calc(var(--small-font-size, 12px) * 2.2)",
+                        height: "calc(var(--small-font-size, 12px) * 2.2)",
+                        fontSize: "calc(var(--small-font-size, 12px) * 0.83)",
                         backgroundColor: isToday ? primaryColor : "transparent",
                         color: !d.currentMonth
                           ? "var(--muted-fg)"

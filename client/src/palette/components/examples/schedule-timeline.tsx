@@ -50,7 +50,7 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
             <div className="flex-shrink-0 text-center" style={{ minWidth: 48 }}>
               <span
                 className="font-bold leading-none"
-                style={{ fontSize: "20px", color: "var(--foreground-color)" }}
+                style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
               >
                 {event.hour}
               </span>
