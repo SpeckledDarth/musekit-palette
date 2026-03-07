@@ -33,13 +33,15 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
           )}
           <div className="flex items-start gap-4">
             <div
-              className="w-10 h-10 flex items-center justify-center flex-shrink-0"
+              className="flex items-center justify-center flex-shrink-0"
               style={{
+                width: 60,
+                height: 60,
                 backgroundColor: primaryColor,
                 borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
               }}
             >
-              <item.icon className="w-5 h-5" style={{ color: "var(--contrast-high)" }} />
+              <item.icon style={{ width: 28, height: 28, color: "var(--contrast-high)" }} />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2 mb-3">
