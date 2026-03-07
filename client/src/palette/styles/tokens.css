@@ -1,5 +1,16 @@
 :root {
   --palette-primary: #2200FF;
+  --palette-50: #EDEBFF;
+  --palette-100: #D3CCFF;
+  --palette-200: #A799FF;
+  --palette-300: #725CFF;
+  --palette-400: #381AFF;
+  --palette-500: #1F00E6;
+  --palette-600: #1900BD;
+  --palette-700: #140094;
+  --palette-800: #0E0066;
+  --palette-900: #08003D;
+  --palette-950: #050024;
 
   --card-bg: hsl(0 0% 100%);
   --card-fg: hsl(0 0% 9%);
@@ -28,6 +39,21 @@
   --small-font-size: 12px;
   --spacing-unit: 16px;
   --border-width: 1px;
+
+  --surface-primary: var(--palette-100);
+  --surface-primary-strong: var(--palette-500);
+  --surface-primary-subtle: var(--palette-50);
+  --surface-primary-muted: var(--palette-200);
+  --text-on-primary: var(--palette-50);
+  --text-heading-primary: var(--palette-900);
+  --text-accent: var(--palette-600);
+  --icon-primary: #000000;
+  --icon-on-primary: var(--palette-50);
+  --gradient-from: var(--palette-400);
+  --gradient-to: var(--palette-600);
+  --chart-primary: var(--palette-600);
+  --chart-secondary: var(--palette-300);
+  --chart-tertiary: var(--palette-100);
 }
 
 .dark {
@@ -40,6 +66,21 @@
   --secondary-bg: hsl(0 0% 18%);
   --secondary-fg: hsl(0 0% 98%);
   --accent-bg: hsl(0 0% 16%);
+
+  --surface-primary: var(--palette-800);
+  --surface-primary-strong: var(--palette-600);
+  --surface-primary-subtle: var(--palette-900);
+  --surface-primary-muted: var(--palette-700);
+  --text-on-primary: var(--palette-50);
+  --text-heading-primary: var(--palette-100);
+  --text-accent: var(--palette-300);
+  --icon-primary: #FFFFFF;
+  --icon-on-primary: var(--palette-950);
+  --gradient-from: var(--palette-600);
+  --gradient-to: var(--palette-800);
+  --chart-primary: var(--palette-400);
+  --chart-secondary: var(--palette-600);
+  --chart-tertiary: var(--palette-800);
 }
 
 .palette-preview-dark {
@@ -53,6 +94,21 @@
   --secondary-fg: hsl(0 0% 98%);
   --accent-bg: hsl(0 0% 16%);
   color: hsl(0 0% 98%);
+
+  --surface-primary: var(--palette-800);
+  --surface-primary-strong: var(--palette-600);
+  --surface-primary-subtle: var(--palette-900);
+  --surface-primary-muted: var(--palette-700);
+  --text-on-primary: var(--palette-50);
+  --text-heading-primary: var(--palette-100);
+  --text-accent: var(--palette-300);
+  --icon-primary: #FFFFFF;
+  --icon-on-primary: var(--palette-950);
+  --gradient-from: var(--palette-600);
+  --gradient-to: var(--palette-800);
+  --chart-primary: var(--palette-400);
+  --chart-secondary: var(--palette-600);
+  --chart-tertiary: var(--palette-800);
 }
 
 .palette-preview-light {
@@ -66,4 +122,19 @@
   --secondary-fg: hsl(0 0% 9%);
   --accent-bg: hsl(0 0% 96%);
   color: hsl(0 0% 9%);
+
+  --surface-primary: var(--palette-100);
+  --surface-primary-strong: var(--palette-500);
+  --surface-primary-subtle: var(--palette-50);
+  --surface-primary-muted: var(--palette-200);
+  --text-on-primary: var(--palette-50);
+  --text-heading-primary: var(--palette-900);
+  --text-accent: var(--palette-600);
+  --icon-primary: #000000;
+  --icon-on-primary: var(--palette-50);
+  --gradient-from: var(--palette-400);
+  --gradient-to: var(--palette-600);
+  --chart-primary: var(--palette-600);
+  --chart-secondary: var(--palette-300);
+  --chart-tertiary: var(--palette-100);
 }

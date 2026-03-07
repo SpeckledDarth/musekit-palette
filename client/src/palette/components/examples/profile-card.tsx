@@ -8,7 +8,7 @@ export function ProfileCard({ primaryColor }: ExampleComponentProps) {
     <div
       className="h-full flex flex-col"
       style={{
-        backgroundColor: `${primaryColor}18`,
+        backgroundColor: "var(--surface-primary-subtle)",
         borderRadius: "var(--card-radius, 20px)",
         padding: "var(--card-padding, 24px)",
       }}
@@ -41,8 +41,8 @@ export function ProfileCard({ primaryColor }: ExampleComponentProps) {
           className="px-3 py-1 rounded-full font-medium shrink-0"
           style={{
             fontSize: "var(--small-font-size, 12px)",
-            backgroundColor: `${primaryColor}25`,
-            color: primaryColor,
+            backgroundColor: "var(--surface-primary)",
+            color: "var(--text-accent)",
           }}
           data-testid="badge-online"
         >

@@ -53,10 +53,10 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
               style={{
                 width: 60,
                 height: 60,
-                backgroundColor: `${primaryColor}15`,
+                backgroundColor: "var(--surface-primary-subtle)",
               }}
             >
-              <Icon style={{ width: 28, height: 28, color: primaryColor }} />
+              <Icon style={{ width: 28, height: 28, color: "var(--text-accent)" }} />
             </div>
             <span
               className="text-center font-medium leading-tight"

@@ -78,7 +78,7 @@ export function StatsChart({ primaryColor }: ExampleComponentProps) {
               cy={size / 2}
               r={radius}
               fill="none"
-              stroke={primaryColor}
+              stroke="var(--chart-primary)"
               strokeWidth={strokeWidth}
               strokeDasharray={`${seg.dashLength} ${circumference - seg.dashLength}`}
               strokeDashoffset={seg.dashOffset}
@@ -134,7 +134,7 @@ export function StatsChart({ primaryColor }: ExampleComponentProps) {
           <div key={seg.label} className="flex items-center gap-2" data-testid={`stat-legend-${seg.label.toLowerCase()}`}>
             <div
               className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: primaryColor, opacity: opacities[i] }}
+              style={{ backgroundColor: "var(--chart-primary)", opacity: opacities[i] }}
             />
             <span style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>
               {seg.label}

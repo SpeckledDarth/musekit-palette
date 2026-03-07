@@ -8,7 +8,7 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
     <div
       className="h-full flex flex-col"
       style={{
-        background: `linear-gradient(135deg, ${primaryColor}44, ${primaryColor}88)`,
+        background: "linear-gradient(135deg, var(--surface-primary), var(--surface-primary-muted))",
         borderRadius: "var(--card-radius, 20px)",
         padding: "var(--card-padding, 24px)",
         position: "relative",
@@ -28,10 +28,10 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
         preserveAspectRatio="xMidYMid slice"
         fill="none"
       >
-        <circle cx="250" cy="60" r="80" fill={primaryColor} opacity="0.2" />
-        <circle cx="50" cy="350" r="60" fill={primaryColor} opacity="0.15" />
-        <circle cx="200" cy="300" r="40" fill={primaryColor} opacity="0.25" />
-        <ellipse cx="100" cy="80" rx="50" ry="50" fill={primaryColor} opacity="0.1" />
+        <circle cx="250" cy="60" r="80" fill="var(--surface-primary-strong)" opacity="0.2" />
+        <circle cx="50" cy="350" r="60" fill="var(--surface-primary-strong)" opacity="0.15" />
+        <circle cx="200" cy="300" r="40" fill="var(--surface-primary-strong)" opacity="0.25" />
+        <ellipse cx="100" cy="80" rx="50" ry="50" fill="var(--surface-primary-strong)" opacity="0.1" />
         <circle cx="160" cy="180" r="55" fill="white" opacity="0.08" />
       </svg>
 
@@ -41,7 +41,7 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
         style={{
           position: "relative",
           zIndex: 1,
-          backgroundColor: primaryColor,
+          backgroundColor: "var(--surface-primary-strong)",
           borderRadius: "calc(var(--card-radius, 20px) * 0.6)",
           padding: "var(--card-padding, 24px)",
         }}
@@ -51,7 +51,8 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
           className="font-semibold tracking-widest uppercase mb-3"
           style={{
             fontSize: "calc(var(--small-font-size, 12px) * 0.83)",
-            color: "rgba(255, 255, 255, 0.7)",
+            color: "var(--text-on-primary)",
+            opacity: 0.7,
             letterSpacing: "0.1em",
           }}
         >
@@ -61,7 +62,7 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
           className="font-bold leading-tight mb-4"
           style={{
             fontSize: "var(--h2-font-size, 30px)",
-            color: "#ffffff",
+            color: "var(--text-on-primary)",
           }}
         >
           Design Principles Handbook
@@ -71,7 +72,8 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
           className="inline-flex items-center gap-1.5 font-medium transition-opacity hover:opacity-80"
           style={{
             fontSize: "var(--body-font-size, 15px)",
-            color: "rgba(255, 255, 255, 0.9)",
+            color: "var(--text-on-primary)",
+            opacity: 0.9,
           }}
           data-testid="link-continue-reading"
         >

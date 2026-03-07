@@ -5,7 +5,7 @@ import type { ExampleComponentProps } from "../../types";
 export function ButtonStates({ primaryColor }: ExampleComponentProps) {
   const states = ["Default", "Hover", "Active", "Disabled"];
   const variants = [
-    { name: "Primary", bgColor: primaryColor, textColor: "var(--contrast-high)", border: false },
+    { name: "Primary", bgColor: "var(--surface-primary-strong)", textColor: "var(--text-on-primary)", border: false },
     { name: "Secondary", bgColor: "var(--secondary-bg)", textColor: "var(--foreground-color)", border: false },
     { name: "Tertiary", bgColor: "transparent", textColor: "var(--foreground-color)", border: true },
   ];

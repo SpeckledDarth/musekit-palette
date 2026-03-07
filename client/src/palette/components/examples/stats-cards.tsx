@@ -40,7 +40,7 @@ export function StatsCards({ primaryColor }: ExampleComponentProps) {
             <div className="flex items-baseline gap-2 flex-wrap">
               <span
                 className="font-bold"
-                style={{ fontSize: "var(--h2-font-size, 30px)", color: primaryColor }}
+                style={{ fontSize: "var(--h2-font-size, 30px)", color: "var(--text-accent)" }}
               >
                 {stat.value}
               </span>

@@ -37,16 +37,20 @@ export function SettingsCards({ primaryColor }: ExampleComponentProps) {
             className="flex-1 flex flex-col p-5 cursor-pointer"
             style={{
               borderRadius: "calc(var(--card-radius, 20px) * 0.6)",
-              background: `linear-gradient(135deg, ${primaryColor}${i === 0 ? "88" : i === 1 ? "aa" : "dd"}, ${primaryColor})`,
-              color: "var(--contrast-high)",
+              background: i === 0
+                ? "linear-gradient(135deg, var(--palette-300), var(--palette-500))"
+                : i === 1
+                ? "linear-gradient(135deg, var(--palette-400), var(--palette-600))"
+                : "linear-gradient(135deg, var(--palette-500), var(--palette-700))",
+              color: "var(--text-on-primary)",
             }}
             data-testid={`setting-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
           >
             <div
               className="w-10 h-10 rounded-full flex items-center justify-center mb-4"
-              style={{ backgroundColor: "color-mix(in srgb, var(--contrast-high) 15%, transparent)" }}
+              style={{ backgroundColor: "color-mix(in srgb, var(--text-on-primary) 15%, transparent)" }}
             >
-              <Heart className="w-5 h-5" style={{ color: "var(--contrast-high)" }} />
+              <Heart className="w-5 h-5" style={{ color: "var(--text-on-primary)" }} />
             </div>
             <h4
               className="font-semibold mb-2"
@@ -56,7 +60,7 @@ export function SettingsCards({ primaryColor }: ExampleComponentProps) {
             </h4>
             <p
               className="leading-relaxed flex-1"
-              style={{ fontSize: "var(--small-font-size, 12px)", color: "color-mix(in srgb, var(--contrast-high) 80%, transparent)" }}
+              style={{ fontSize: "var(--small-font-size, 12px)", color: "color-mix(in srgb, var(--text-on-primary) 80%, transparent)" }}
             >
               {item.description}
             </p>

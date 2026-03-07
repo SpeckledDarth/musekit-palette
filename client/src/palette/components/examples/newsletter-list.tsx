@@ -33,9 +33,9 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
               className="flex-1 flex items-center gap-3 px-4 cursor-pointer transition-colors"
               style={{
                 borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
-                backgroundColor: isSelected ? `${primaryColor}10` : "transparent",
+                backgroundColor: isSelected ? "var(--surface-primary-subtle)" : "transparent",
                 border: isSelected
-                  ? `2px solid ${primaryColor}`
+                  ? "2px solid var(--surface-primary-strong)"
                   : "2px solid var(--border-color)",
               }}
               onClick={() => setSelected(i)}
@@ -52,9 +52,9 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
               {isSelected && (
                 <div
                   className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: primaryColor }}
+                  style={{ backgroundColor: "var(--surface-primary-strong)" }}
                 >
-                  <Check className="w-3.5 h-3.5" style={{ color: "var(--contrast-high)" }} />
+                  <Check className="w-3.5 h-3.5" style={{ color: "var(--icon-on-primary)" }} />
                 </div>
               )}
             </div>

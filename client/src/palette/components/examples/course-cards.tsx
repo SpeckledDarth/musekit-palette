@@ -33,7 +33,7 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
         </h3>
         <button
           className="flex items-center gap-1 font-medium transition-opacity hover:opacity-80"
-          style={{ fontSize: "var(--small-font-size, 12px)", color: primaryColor }}
+          style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--text-accent)" }}
           data-testid="link-view-all-courses"
         >
           View all
@@ -63,7 +63,7 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
             <div className="flex flex-col" style={{ padding: "calc(var(--card-padding, 24px) * 0.66)" }}>
               <h4
                 className="font-bold mb-1"
-                style={{ fontSize: "var(--body-font-size, 15px)", color: primaryColor }}
+                style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--text-accent)" }}
               >
                 {course.title}
               </h4>
@@ -78,8 +78,8 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
                   className="w-8 h-8 rounded-full flex items-center justify-center font-semibold"
                   style={{
                     fontSize: "calc(var(--small-font-size, 12px) * 0.83)",
-                    backgroundColor: `${primaryColor}15`,
-                    color: primaryColor,
+                    backgroundColor: "var(--surface-primary-subtle)",
+                    color: "var(--text-accent)",
                   }}
                 >
                   {course.avatar}

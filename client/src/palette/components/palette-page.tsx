@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Moon, Sun, Palette, PanelLeftClose, PanelLeft } from "lucide-react";
 import { ThemeContext, useThemeState, useTheme } from "../hooks/useTheme";
 import { usePalette } from "../hooks/usePalette";
+import { generateTailwindShades } from "../lib/color-utils";
 import { useSettings } from "../hooks/useSettings";
 import { ColorPalette } from "./color-palette";
 import { TokenControls } from "./token-controls";
@@ -59,6 +60,11 @@ function PalettePageInner() {
     root.style.setProperty("--small-font-size", tokens.smallFontSize);
     root.style.setProperty("--spacing-unit", tokens.spacingUnit);
     root.style.setProperty("--border-width", tokens.borderWidth);
+
+    const shades = generateTailwindShades(baseColor);
+    shades.forEach(({ shade, hex }) => {
+      root.style.setProperty(`--palette-${shade}`, `#${hex}`);
+    });
   }, [tokens, baseColor]);
 
   const handleCopy = (hex: string) => {

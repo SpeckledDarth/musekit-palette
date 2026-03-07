@@ -40,11 +40,11 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
                 style={{
                   width: 60,
                   height: 60,
-                  backgroundColor: primaryColor,
+                  backgroundColor: "var(--surface-primary-strong)",
                   borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
                 }}
               >
-                <item.icon style={{ width: 28, height: 28, color: "var(--contrast-high)" }} />
+                <item.icon style={{ width: 28, height: 28, color: "var(--icon-on-primary)" }} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-3">
@@ -61,7 +61,7 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
                 >
                   <div
                     className="h-full rounded-full transition-all"
-                    style={{ width: `${item.progress}%`, backgroundColor: primaryColor }}
+                    style={{ width: `${item.progress}%`, backgroundColor: "var(--surface-primary-strong)" }}
                   />
                 </div>
                 <div className="flex justify-between gap-2" style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>

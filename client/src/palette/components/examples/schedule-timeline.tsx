@@ -30,10 +30,10 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
         </h3>
         <button
           className="w-8 h-8 rounded-full flex items-center justify-center"
-          style={{ backgroundColor: `${primaryColor}15` }}
+          style={{ backgroundColor: "var(--surface-primary-subtle)" }}
           data-testid="button-schedule-add"
         >
-          <Plus className="w-4 h-4" style={{ color: primaryColor }} />
+          <Plus className="w-4 h-4" style={{ color: "var(--text-accent)" }} />
         </button>
       </div>
       <div className="flex-1 flex flex-col gap-2">
@@ -43,7 +43,7 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
             className="flex-1 flex gap-3 px-3 items-center"
             style={{
               borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
-              backgroundColor: `${primaryColor}12`,
+              backgroundColor: "var(--surface-primary-subtle)",
             }}
             data-testid={`schedule-event-${i}`}
           >

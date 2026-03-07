@@ -65,7 +65,7 @@ export function TrendChart({ primaryColor }: ExampleComponentProps) {
           className="font-bold"
           style={{
             fontSize: "var(--h1-font-size, 40px)",
-            color: primaryColor,
+            color: "var(--text-accent)",
           }}
           data-testid="trend-value"
         >

@@ -65,13 +65,13 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
                 borderRadius: "var(--card-radius, 20px)",
                 padding: "var(--card-padding, 24px)",
                 backgroundColor: plan.featured
-                  ? primaryColor
+                  ? "var(--surface-primary-strong)"
                   : "var(--background-color)",
                 border: plan.featured
                   ? "none"
                   : "var(--border-width, 1px) solid var(--border-color)",
                 color: plan.featured
-                  ? "var(--contrast-high)"
+                  ? "var(--text-on-primary)"
                   : "var(--foreground-color)",
               }}
               data-testid={`pricing-${plan.name.toLowerCase()}`}
@@ -80,16 +80,16 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
                 className="w-9 h-9 rounded-full flex items-center justify-center mb-3"
                 style={{
                   backgroundColor: plan.featured
-                    ? "rgba(255,255,255,0.2)"
-                    : `${primaryColor}15`,
+                    ? "color-mix(in srgb, var(--text-on-primary) 20%, transparent)"
+                    : "var(--surface-primary-subtle)",
                 }}
               >
                 <Icon
                   className="w-4 h-4"
                   style={{
                     color: plan.featured
-                      ? "var(--contrast-high)"
-                      : primaryColor,
+                      ? "var(--icon-on-primary)"
+                      : "var(--text-accent)",
                   }}
                 />
               </div>
@@ -131,10 +131,10 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
                   fontSize: "var(--small-font-size, 12px)",
                   borderRadius: "calc(var(--card-radius, 20px) / 2)",
                   backgroundColor: plan.featured
-                    ? "var(--contrast-high)"
+                    ? "var(--text-on-primary)"
                     : "transparent",
                   color: plan.featured
-                    ? "var(--contrast-dark)"
+                    ? "var(--text-heading-primary)"
                     : "var(--foreground-color)",
                   border: plan.featured
                     ? "none"

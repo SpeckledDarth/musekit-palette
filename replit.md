@@ -11,6 +11,32 @@ A design system dashboard inspired by Coolors.co's Tailwind page. Serves as a si
 - **State**: React hooks (localStorage persistence, Supabase-ready)
 - **Styling**: All CSS custom properties (no hardcoded Tailwind color classes in palette module)
 
+## Reactive Shade System
+When the user changes the primary color, `generateTailwindShades(baseColor)` runs in `palette-page.tsx`'s `useEffect` and injects `--palette-50` through `--palette-950` as CSS variables on `:root`. All 11 shade stops update reactively on every color change.
+
+### Semantic Color Tokens
+Defined in `tokens.css` for all 4 theme scopes (`:root`, `.dark`, `.palette-preview-light`, `.palette-preview-dark`):
+
+| Token | Light (`:root`) | Dark (`.dark`) |
+|-------|-----------------|----------------|
+| `--surface-primary` | `--palette-100` | `--palette-800` |
+| `--surface-primary-strong` | `--palette-500` | `--palette-600` |
+| `--surface-primary-subtle` | `--palette-50` | `--palette-900` |
+| `--surface-primary-muted` | `--palette-200` | `--palette-700` |
+| `--text-on-primary` | `--palette-50` | `--palette-50` |
+| `--text-heading-primary` | `--palette-900` | `--palette-100` |
+| `--text-accent` | `--palette-600` | `--palette-300` |
+| `--icon-primary` | `#000000` | `#FFFFFF` |
+| `--icon-on-primary` | `--palette-50` | `--palette-950` |
+| `--gradient-from` | `--palette-400` | `--palette-600` |
+| `--gradient-to` | `--palette-600` | `--palette-800` |
+| `--chart-primary` | `--palette-600` | `--palette-400` |
+| `--chart-secondary` | `--palette-300` | `--palette-600` |
+| `--chart-tertiary` | `--palette-100` | `--palette-800` |
+
+### Recharts Exception
+SVG `stroke`/`fill` attributes in recharts `<Line>`, `<Bar>` components cannot resolve CSS variables. These components still receive the raw `primaryColor` hex prop directly.
+
 ## Stack Compliance
 - All palette components have `"use client"` directives (Next.js App Router ready)
 - All imports within palette module use relative paths (no `@/` aliases)
@@ -41,10 +67,10 @@ client/src/
 │   ├── index.ts               # Barrel export (clean entry point)
 │   ├── types.ts               # All TypeScript interfaces
 │   ├── components/
-│   │   ├── palette-page.tsx   # Main page component (self-contained)
+│   │   ├── palette-page.tsx   # Main page component (shade injection + layout)
 │   │   ├── color-palette.tsx  # Color input + shade generation
 │   │   ├── token-controls.tsx # Design token sliders
-│   │   └── examples/          # 17 preview UI components
+│   │   └── examples/          # 18 preview UI components (all semantic-token driven)
 │   │       ├── hero-section.tsx
 │   │       ├── categories-grid.tsx
 │   │       ├── finance-cards.tsx
@@ -73,10 +99,10 @@ client/src/
 │   │   ├── course_*.png       # Course card thumbnails (3)
 │   │   └── book_cover_graphic.png  # Book preview decorative graphic
 │   ├── lib/
-│   │   ├── color-utils.ts     # Hex/HSL conversion, shade generation
+│   │   ├── color-utils.ts     # Hex/HSL conversion, shade generation, generateTailwindShades()
 │   │   └── supabase.ts        # Supabase client (optional)
 │   └── styles/
-│       └── tokens.css         # CSS custom property definitions
+│       └── tokens.css         # CSS custom property definitions + semantic shade tokens
 ├── components/ui/             # shadcn/ui base components
 ├── pages/
 │   └── home.tsx               # Renders PalettePage
