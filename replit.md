@@ -51,7 +51,7 @@ Defined in `tokens.css` for all 4 theme scopes (`:root`, `.dark`, `.palette-prev
 | `--icon-primary` | `#000000` | `#FFFFFF` |
 | `--icon-on-primary` | `--palette-50` | `--palette-950` |
 | `--accent-shade-a/b/c` | `300/500/700` | `100/300/500` |
-| `--accent-rand-1–5` | `300–700` | `300–700` (universal) |
+| `--accent-rand-1–5` | Dynamic (accentRange) | Dynamic (accentRange) |
 
 ### New Design Tokens (v2)
 | Token | CSS Variable | Default | Description |
@@ -61,6 +61,8 @@ Defined in `tokens.css` for all 4 theme scopes (`:root`, `.dark`, `.palette-prev
 | `shadowStyle` | `--shadow-style` | subtle | Box shadow (none/subtle/medium/strong) |
 | `letterSpacing` | `--letter-spacing` | 0px | Letter spacing |
 | `lineHeight` | `--line-height` | 1.5 | Line height |
+| `accentRangeMin` | (dynamic injection) | 300 | Min shade for accent/chart colors |
+| `accentRangeMax` | (dynamic injection) | 700 | Max shade for accent/chart colors |
 
 Shadow style mapping:
 - `none` → `none`
@@ -68,8 +70,12 @@ Shadow style mapping:
 - `medium` → `0 4px 12px rgba(0,0,0,0.12)`
 - `strong` → `0 8px 24px rgba(0,0,0,0.16)`
 
-### Accent Shade Model
-- Universal 300–700 range for both light and dark modes via `--accent-rand-1` through `--accent-rand-5`
+### Accent Range System
+- Designer-configurable shade range via `accentRangeMin` and `accentRangeMax` tokens (default: 300–700)
+- `--accent-rand-1` through `--accent-rand-5` are dynamically computed: 5 evenly-spaced shades across the selected range, each snapped to the nearest valid Tailwind shade
+- Chart tokens (`--chart-primary`, `--chart-secondary`, `--chart-tertiary`) are also dynamically derived from the accent range (75%/50%/25% of range span)
+- Controlled via AccentRangeControl component in Advanced Overrides → Accent Colors
+- Each style preset includes curated accent ranges (e.g., Playful: 200–600, Dashboard: 400–800)
 - Icon color is always white (`var(--contrast-high)`)
 
 ### Recharts Exception
@@ -104,6 +110,7 @@ The sidebar (300px fixed width) is organized as:
 3. **Style Preset** (always visible section) — 2-col grid of 8 clickable use-case preset cards
 4. **Fonts** (always visible section) — Body Font + Heading Font dropdowns (Google Fonts)
 5. **Advanced Overrides** (accordion, default closed)
+   - Sub: **Accent Colors** — Shade range picker (min/max) for accent-rand and chart tokens
    - Sub: **Typography Scale** — H1-Small font size sliders + letter spacing + line height
    - Sub: **Cards & Containers** — Card padding, radius, border width + shadow style selector
    - Sub: **Surfaces & Backgrounds** — Light/dark background color pickers
@@ -135,6 +142,7 @@ client/src/
 │   │   ├── style-preset-grid.tsx # 2-col grid of 8 preset cards
 │   │   ├── font-selector.tsx  # Body/Heading font dropdowns
 │   │   ├── export-import.tsx  # Export/Import/Reset buttons
+│   │   ├── accent-range-control.tsx # Shade range picker for accent/chart colors
 │   │   └── examples/          # 18 preview UI components
 │   ├── hooks/
 │   │   ├── useTheme.ts        # Light/dark mode context

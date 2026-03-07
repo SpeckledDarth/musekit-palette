@@ -22,6 +22,8 @@ export interface DesignTokens {
   shadowStyle: "none" | "subtle" | "medium" | "strong";
   letterSpacing: string;
   lineHeight: string;
+  accentRangeMin: number;
+  accentRangeMax: number;
 }
 
 export const defaultDesignTokens: DesignTokens = {
@@ -41,6 +43,8 @@ export const defaultDesignTokens: DesignTokens = {
   shadowStyle: "subtle",
   letterSpacing: "0px",
   lineHeight: "1.5",
+  accentRangeMin: 300,
+  accentRangeMax: 700,
 };
 
 export interface StylePreset {

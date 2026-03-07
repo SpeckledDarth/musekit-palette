@@ -42,10 +42,11 @@ export function useSettings() {
       .then(({ data }: { data: SettingsEntry[] | null }) => {
         if (data && data.length > 0) {
           const parsed: Partial<DesignTokens> = {};
+          const numericKeys = new Set(["accentRangeMin", "accentRangeMax"]);
           data.forEach((entry: SettingsEntry) => {
             const tokenKey = settingsKeyToTokenKey(entry.key);
             if (tokenKey in defaultDesignTokens) {
-              (parsed as any)[tokenKey] = entry.value;
+              (parsed as any)[tokenKey] = numericKeys.has(tokenKey) ? Number(entry.value) : entry.value;
             }
           });
           setTokens((prev) => ({ ...prev, ...parsed }));
@@ -60,7 +61,7 @@ export function useSettings() {
   }, [tokens]);
 
   const updateToken = useCallback(
-    (key: keyof DesignTokens, value: string) => {
+    (key: keyof DesignTokens, value: string | number) => {
       setTokens((prev) => ({ ...prev, [key]: value }));
 
       if (supabase) {

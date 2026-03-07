@@ -4,7 +4,7 @@ import type { DesignTokens } from "../types";
 
 interface TokenControlsProps {
   tokens: DesignTokens;
-  onUpdateToken: (key: keyof DesignTokens, value: string) => void;
+  onUpdateToken: (key: keyof DesignTokens, value: string | number) => void;
   section?: "typography" | "cards" | "spacing";
 }
 

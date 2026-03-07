@@ -22,6 +22,8 @@ export const stylePresets: StylePreset[] = [
       smallFontSize: "13px",
       letterSpacing: "0px",
       lineHeight: "1.6",
+      accentRangeMin: 300,
+      accentRangeMax: 700,
     },
   },
   {
@@ -43,6 +45,8 @@ export const stylePresets: StylePreset[] = [
       smallFontSize: "11px",
       letterSpacing: "0px",
       lineHeight: "1.4",
+      accentRangeMin: 400,
+      accentRangeMax: 800,
     },
   },
   {
@@ -64,6 +68,8 @@ export const stylePresets: StylePreset[] = [
       smallFontSize: "12px",
       letterSpacing: "0.5px",
       lineHeight: "1.5",
+      accentRangeMin: 300,
+      accentRangeMax: 800,
     },
   },
   {
@@ -85,6 +91,8 @@ export const stylePresets: StylePreset[] = [
       smallFontSize: "12px",
       letterSpacing: "0px",
       lineHeight: "1.5",
+      accentRangeMin: 200,
+      accentRangeMax: 600,
     },
   },
   {
@@ -106,6 +114,8 @@ export const stylePresets: StylePreset[] = [
       smallFontSize: "13px",
       letterSpacing: "0.3px",
       lineHeight: "1.6",
+      accentRangeMin: 200,
+      accentRangeMax: 600,
     },
   },
   {
@@ -127,6 +137,8 @@ export const stylePresets: StylePreset[] = [
       smallFontSize: "12px",
       letterSpacing: "0.2px",
       lineHeight: "1.5",
+      accentRangeMin: 400,
+      accentRangeMax: 700,
     },
   },
   {
@@ -148,6 +160,8 @@ export const stylePresets: StylePreset[] = [
       smallFontSize: "13px",
       letterSpacing: "0px",
       lineHeight: "1.7",
+      accentRangeMin: 300,
+      accentRangeMax: 700,
     },
   },
   {
@@ -169,6 +183,8 @@ export const stylePresets: StylePreset[] = [
       smallFontSize: "11px",
       letterSpacing: "0.5px",
       lineHeight: "1.4",
+      accentRangeMin: 400,
+      accentRangeMax: 800,
     },
   },
 ];

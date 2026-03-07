@@ -16,6 +16,7 @@ import { GradientControls } from "./gradient-controls";
 import { StylePresetGrid } from "./style-preset-grid";
 import { FontSelector } from "./font-selector";
 import { ExportImport } from "./export-import";
+import { AccentRangeControl } from "./accent-range-control";
 import { HeroSection } from "./examples/hero-section";
 import { CategoriesGrid } from "./examples/categories-grid";
 import { FinanceCards } from "./examples/finance-cards";
@@ -118,6 +119,36 @@ function PalettePageInner() {
       const value = shade === closest ? baseColor : `#${hex}`;
       root.style.setProperty(`--palette-${shade}`, value);
     });
+
+    const VALID_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+    const nearestShade = (n: number) => VALID_SHADES.reduce((prev, curr) =>
+      Math.abs(curr - n) < Math.abs(prev - n) ? curr : prev
+    );
+    const rangeMin = Math.max(50, Number(tokens.accentRangeMin) || 300);
+    const rangeMax = Math.min(950, Math.max(rangeMin, Number(tokens.accentRangeMax) || 700));
+    const rangeSpan = rangeMax - rangeMin;
+    for (let i = 0; i < 5; i++) {
+      const target = rangeMin + (rangeSpan * i) / 4;
+      const shade = nearestShade(target);
+      root.style.setProperty(`--accent-rand-${i + 1}`, `var(--palette-${shade})`);
+    }
+    const chartPrimary = nearestShade(rangeMin + rangeSpan * 0.75);
+    const chartSecondary = nearestShade(rangeMin + rangeSpan * 0.5);
+    const chartTertiary = nearestShade(rangeMin + rangeSpan * 0.25);
+    root.style.setProperty("--chart-primary", `var(--palette-${chartPrimary})`);
+    root.style.setProperty("--chart-secondary", `var(--palette-${chartSecondary})`);
+    root.style.setProperty("--chart-tertiary", `var(--palette-${chartTertiary})`);
+
+    if (previewRef.current) {
+      for (let i = 0; i < 5; i++) {
+        const target = rangeMin + (rangeSpan * i) / 4;
+        const shade = nearestShade(target);
+        previewRef.current.style.setProperty(`--accent-rand-${i + 1}`, `var(--palette-${shade})`);
+      }
+      previewRef.current.style.setProperty("--chart-primary", `var(--palette-${chartPrimary})`);
+      previewRef.current.style.setProperty("--chart-secondary", `var(--palette-${chartSecondary})`);
+      previewRef.current.style.setProperty("--chart-tertiary", `var(--palette-${chartTertiary})`);
+    }
 
     let gradFill: string;
     let gradFillText: string;
@@ -317,6 +348,18 @@ function PalettePageInner() {
               >
                 Fine-tune individual settings. These override the values set by your style preset.
               </p>
+
+              <SidebarAccordion title="Accent Colors" testId="accordion-accent-colors">
+                <AccentRangeControl
+                  min={tokens.accentRangeMin}
+                  max={tokens.accentRangeMax}
+                  baseColor={baseColor}
+                  onUpdate={(newMin, newMax) => {
+                    updateToken("accentRangeMin", newMin);
+                    updateToken("accentRangeMax", newMax);
+                  }}
+                />
+              </SidebarAccordion>
 
               <SidebarAccordion title="Typography Scale" testId="accordion-typography">
                 <TokenControls
