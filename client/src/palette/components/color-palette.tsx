@@ -1,14 +1,29 @@
 "use client";
 
-import { generateTailwindShades, getContrastColor } from "../lib/color-utils";
+import { generateTailwindShades, getContrastColor, hexToHSL } from "../lib/color-utils";
 
 interface ColorPaletteProps {
   baseColor: string;
   onCopy?: (hex: string) => void;
 }
 
+function findClosestShade(baseColor: string, shades: { shade: number; hex: string }[]): number {
+  const baseLightness = hexToHSL(baseColor).l;
+  let closest = shades[0].shade;
+  let minDiff = Infinity;
+  for (const { shade, hex } of shades) {
+    const diff = Math.abs(hexToHSL(hex).l - baseLightness);
+    if (diff < minDiff) {
+      minDiff = diff;
+      closest = shade;
+    }
+  }
+  return closest;
+}
+
 export function ColorPalette({ baseColor, onCopy }: ColorPaletteProps) {
   const shades = generateTailwindShades(baseColor);
+  const closestShade = findClosestShade(baseColor, shades);
 
   const copyToClipboard = (hex: string) => {
     navigator.clipboard.writeText(hex);
@@ -20,15 +35,26 @@ export function ColorPalette({ baseColor, onCopy }: ColorPaletteProps) {
       <div className="flex gap-0 rounded-lg overflow-hidden" data-testid="shade-swatches">
         {shades.map(({ shade, hex }) => {
           const contrast = getContrastColor(hex);
+          const isPrimary = shade === closestShade;
           return (
             <button
               key={shade}
               data-testid={`swatch-${shade}`}
               onClick={() => copyToClipboard(`#${hex}`)}
-              className="flex-1 flex flex-col items-center justify-end py-3 px-1 min-h-[100px] transition-transform hover:scale-105 hover:z-10 cursor-pointer"
+              className="relative flex-1 flex flex-col items-center justify-end py-3 px-1 min-h-[100px] transition-transform hover:scale-105 hover:z-10 cursor-pointer"
               style={{ backgroundColor: `#${hex}`, color: contrast }}
               title={`Click to copy #${hex}`}
             >
+              {isPrimary && (
+                <span
+                  className="absolute top-3 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full"
+                  style={{
+                    backgroundColor: contrast,
+                    boxShadow: "0 0 0 2px rgba(0,0,0,0.15)",
+                  }}
+                  data-testid="indicator-primary-shade"
+                />
+              )}
               <span className="text-[10px] font-mono opacity-80">{hex}</span>
               <span className="text-xs font-semibold mt-1">{shade}</span>
             </button>
