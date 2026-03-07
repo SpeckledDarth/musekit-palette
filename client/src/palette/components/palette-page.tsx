@@ -21,7 +21,7 @@ import { StatsCards } from "./examples/stats-cards";
 import { SettingsCards } from "./examples/settings-cards";
 import { ButtonStates } from "./examples/button-states";
 import { CalendarWidget } from "./examples/calendar-widget";
-import { PaginationPreview } from "./examples/pagination-preview";
+
 import { BookPreview } from "./examples/book-preview";
 import { StatsChart } from "./examples/stats-chart";
 import { TrendChart } from "./examples/trend-chart";
@@ -274,9 +274,7 @@ function PalettePageInner() {
                 <div>
                   <StatsChart primaryColor={baseColor} />
                 </div>
-                <div>
-                  <PaginationPreview primaryColor={baseColor} />
-                </div>
+
               </div>
             </div>
           </section>

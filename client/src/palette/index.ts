@@ -16,7 +16,7 @@ export { StatsCards } from "./components/examples/stats-cards";
 export { SettingsCards } from "./components/examples/settings-cards";
 export { ButtonStates } from "./components/examples/button-states";
 export { CalendarWidget } from "./components/examples/calendar-widget";
-export { PaginationPreview } from "./components/examples/pagination-preview";
+
 export { BookPreview } from "./components/examples/book-preview";
 export { StatsChart } from "./components/examples/stats-chart";
 export { TrendChart } from "./components/examples/trend-chart";
