@@ -43,8 +43,7 @@ function TokenSlider({ label, value, min, max, unit, onChange }: TokenSliderProp
         step={1}
         value={numericValue}
         onChange={(e) => onChange(`${e.target.value}${unit}`)}
-        className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
-        style={{ accentColor: "var(--palette-primary, #2200FF)" }}
+        className="w-full"
         data-testid={`slider-${label.toLowerCase().replace(/\s+/g, "-")}`}
       />
     </div>

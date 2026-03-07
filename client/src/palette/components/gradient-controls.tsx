@@ -78,7 +78,6 @@ export function GradientControls({ gradientConfig, onUpdate, baseColor }: Gradie
                   border: isSelected
                     ? "2px solid var(--foreground-color)"
                     : "2px solid transparent",
-                  opacity: isSelected ? 1 : 0.5,
                   minWidth: 36,
                 }}
                 title={`Shade ${shade}`}
@@ -121,8 +120,7 @@ export function GradientControls({ gradientConfig, onUpdate, baseColor }: Gradie
             step={1}
             value={gradientConfig.angle}
             onChange={(e) => onUpdate({ angle: Number(e.target.value) })}
-            className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
-            style={{ accentColor: "var(--palette-primary, #2200FF)" }}
+            className="w-full"
             data-testid="slider-gradient-angle"
           />
         </div>

@@ -147,49 +147,58 @@ function PalettePageInner() {
             <PanelLeftClose className="w-4 h-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-3">
-          <SidebarAccordion title="Primary Color" defaultOpen testId="accordion-color">
-            <div className="flex items-center gap-2">
-              <div
-                className="w-10 h-10 rounded-md cursor-pointer relative flex-shrink-0"
-                style={{ backgroundColor: baseColor, border: "1px solid var(--border-color)" }}
-                data-testid="color-preview-swatch"
-              >
-                <input
-                  type="color"
-                  value={baseColor}
-                  onChange={handleColorPicker}
-                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                  data-testid="input-color-picker"
-                />
-              </div>
-              <div
-                className="flex items-center rounded-md flex-1"
-                style={{
-                  backgroundColor: "var(--card-bg)",
-                  border: "1px solid var(--border-color)",
-                }}
-              >
-                <span className="pl-3 text-sm" style={{ color: "var(--muted-fg)" }}>#</span>
-                <input
-                  data-testid="input-hex-color"
-                  type="text"
-                  value={hexInput}
-                  onChange={(e) => handleHexInput(e.target.value)}
-                  onPaste={(e) => {
-                    e.preventDefault();
-                    const pasted = e.clipboardData.getData("text").replace("#", "").trim();
-                    handleHexInput(pasted);
-                  }}
-                  maxLength={6}
-                  className="w-full bg-transparent px-2 py-2 text-sm font-mono focus:outline-none"
-                  style={{ color: "var(--foreground-color)" }}
-                  placeholder="2200FF"
-                />
-              </div>
+        <div
+          className="px-3 py-3 shrink-0"
+          style={{ borderBottom: "1px solid var(--border-color)" }}
+        >
+          <p
+            className="text-[10px] font-semibold uppercase tracking-wider mb-2"
+            style={{ color: "var(--muted-fg)" }}
+          >
+            Primary Color
+          </p>
+          <div className="flex items-center gap-2" data-testid="accordion-color">
+            <div
+              className="w-10 h-10 rounded-md cursor-pointer relative flex-shrink-0"
+              style={{ backgroundColor: baseColor, border: "1px solid var(--border-color)" }}
+              data-testid="color-preview-swatch"
+            >
+              <input
+                type="color"
+                value={baseColor}
+                onChange={handleColorPicker}
+                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                data-testid="input-color-picker"
+              />
             </div>
-          </SidebarAccordion>
+            <div
+              className="flex items-center rounded-md flex-1"
+              style={{
+                backgroundColor: "var(--card-bg)",
+                border: "1px solid var(--border-color)",
+              }}
+            >
+              <span className="pl-3 text-sm" style={{ color: "var(--muted-fg)" }}>#</span>
+              <input
+                data-testid="input-hex-color"
+                type="text"
+                value={hexInput}
+                onChange={(e) => handleHexInput(e.target.value)}
+                onPaste={(e) => {
+                  e.preventDefault();
+                  const pasted = e.clipboardData.getData("text").replace("#", "").trim();
+                  handleHexInput(pasted);
+                }}
+                maxLength={6}
+                className="w-full bg-transparent px-2 py-2 text-sm font-mono focus:outline-none"
+                style={{ color: "var(--foreground-color)" }}
+                placeholder="2200FF"
+              />
+            </div>
+          </div>
+        </div>
 
+        <div className="flex-1 overflow-y-auto px-3">
           <SidebarAccordion title="Gradient" testId="accordion-gradient">
             <GradientControls
               gradientConfig={gradientConfig}
