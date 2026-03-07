@@ -6,7 +6,6 @@ import type { ExampleComponentProps } from "../../types";
 export function ProfileCard({ primaryColor }: ExampleComponentProps) {
   return (
     <div
-      className="flex flex-col h-full"
       style={{
         backgroundColor: `${primaryColor}18`,
         borderRadius: "var(--card-radius, 20px)",
@@ -14,11 +13,12 @@ export function ProfileCard({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-profile"
     >
-      <div className="flex-1 min-h-0 mb-4 overflow-hidden" style={{ borderRadius: "calc(var(--card-radius, 20px) * 0.6)" }}>
+      <div className="mb-4 overflow-hidden" style={{ borderRadius: "calc(var(--card-radius, 20px) * 0.6)" }}>
         <img
           src={profileSarahPath}
           alt="Sarah Jones"
-          className="w-full h-full object-cover"
+          className="w-full object-cover"
+          style={{ aspectRatio: "1 / 1" }}
           data-testid="img-profile-sarah"
         />
       </div>

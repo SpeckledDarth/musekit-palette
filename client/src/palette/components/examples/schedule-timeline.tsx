@@ -12,7 +12,6 @@ const events = [
 export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
   return (
     <div
-      className="flex flex-col h-full"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
