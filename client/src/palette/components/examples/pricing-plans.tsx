@@ -1,11 +1,36 @@
 "use client";
 
+import { User, Users, Building2 } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
 const plans = [
-  { name: "Individual", price: "$0", period: "per month", description: "Perfect for freelancers or hobbyists starting out.", cta: "Get started", featured: false },
-  { name: "Team", price: "$99", period: "per month", description: "Ideal for growing teams that need collaboration tools.", cta: "Get started", featured: true },
-  { name: "Enterprise", price: "$199", period: "per month", description: "Designed for large organizations with custom needs.", cta: "Contact us", featured: false },
+  {
+    name: "Individual",
+    price: "$29",
+    period: "/mo",
+    description: "Perfect for freelancers or hobbyists starting out with essential tools.",
+    cta: "Get started",
+    featured: false,
+    icon: User,
+  },
+  {
+    name: "Team",
+    price: "$49",
+    period: "/mo",
+    description: "Ideal for growing teams that need collaboration and management tools.",
+    cta: "Get started",
+    featured: true,
+    icon: Users,
+  },
+  {
+    name: "Enterprise",
+    price: "Contact us",
+    period: "",
+    description: "Designed for large organizations with custom needs and dedicated support.",
+    cta: "Contact us",
+    featured: false,
+    icon: Building2,
+  },
 ];
 
 export function PricingPlans({ primaryColor }: ExampleComponentProps) {
@@ -14,57 +39,113 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
-        borderRadius: "var(--card-radius, 8px)",
-        padding: "var(--card-padding, 20px)",
+        borderRadius: "var(--card-radius, 20px)",
+        padding: "var(--card-padding, 24px)",
       }}
       data-testid="example-pricing"
     >
       <h3
         className="font-semibold mb-4"
-        style={{ fontSize: "var(--h2-font-size, 14px)", color: "var(--foreground-color)" }}
+        style={{
+          fontSize: "var(--h2-font-size, 16px)",
+          color: "var(--foreground-color)",
+        }}
       >
         Pricing plans
       </h3>
       <div className="grid grid-cols-3 gap-3">
-        {plans.map((plan) => (
-          <div
-            key={plan.name}
-            className="flex flex-col"
-            style={{
-              borderRadius: "var(--card-radius, 8px)",
-              padding: "var(--card-padding, 20px)",
-              backgroundColor: plan.featured ? primaryColor : "var(--background-color)",
-              border: plan.featured ? "none" : "var(--border-width, 1px) solid var(--border-color)",
-              color: plan.featured ? "var(--contrast-high)" : "var(--foreground-color)",
-            }}
-            data-testid={`pricing-${plan.name.toLowerCase()}`}
-          >
-            <h4 className="font-semibold mb-2" style={{ fontSize: "var(--small-font-size, 10px)" }}>
-              {plan.name}
-            </h4>
-            <div className="flex items-baseline gap-0.5 mb-1">
-              <span className="text-xl font-bold">{plan.price}</span>
-              <span style={{ fontSize: "var(--small-font-size, 10px)", opacity: 0.7 }}>
-                {plan.period}
-              </span>
-            </div>
-            <p className="mb-4 leading-relaxed" style={{ fontSize: "var(--small-font-size, 10px)", opacity: 0.7 }}>
-              {plan.description}
-            </p>
-            <button
-              className="mt-auto py-2 rounded-md transition-colors font-medium"
+        {plans.map((plan) => {
+          const Icon = plan.icon;
+          return (
+            <div
+              key={plan.name}
+              className="flex flex-col"
               style={{
-                fontSize: "var(--small-font-size, 10px)",
-                backgroundColor: plan.featured ? "var(--contrast-high)" : "transparent",
-                color: plan.featured ? "var(--contrast-dark)" : "var(--foreground-color)",
-                border: plan.featured ? "none" : "var(--border-width, 1px) solid var(--border-color)",
+                borderRadius: "var(--card-radius, 20px)",
+                padding: "var(--card-padding, 24px)",
+                backgroundColor: plan.featured
+                  ? primaryColor
+                  : "var(--background-color)",
+                border: plan.featured
+                  ? "none"
+                  : "var(--border-width, 1px) solid var(--border-color)",
+                color: plan.featured
+                  ? "var(--contrast-high)"
+                  : "var(--foreground-color)",
               }}
-              data-testid={`button-pricing-${plan.name.toLowerCase()}`}
+              data-testid={`pricing-${plan.name.toLowerCase()}`}
             >
-              {plan.cta}
-            </button>
-          </div>
-        ))}
+              <div
+                className="w-9 h-9 rounded-full flex items-center justify-center mb-3"
+                style={{
+                  backgroundColor: plan.featured
+                    ? "rgba(255,255,255,0.2)"
+                    : `${primaryColor}15`,
+                }}
+              >
+                <Icon
+                  className="w-4 h-4"
+                  style={{
+                    color: plan.featured
+                      ? "var(--contrast-high)"
+                      : primaryColor,
+                  }}
+                />
+              </div>
+
+              <h4
+                className="font-semibold mb-1"
+                style={{ fontSize: "var(--body-font-size, 15px)" }}
+              >
+                {plan.name}
+              </h4>
+
+              <div className="flex items-baseline gap-0.5 mb-2">
+                <span className="text-xl font-bold">{plan.price}</span>
+                {plan.period && (
+                  <span
+                    style={{
+                      fontSize: "var(--small-font-size, 12px)",
+                      opacity: 0.7,
+                    }}
+                  >
+                    {plan.period}
+                  </span>
+                )}
+              </div>
+
+              <p
+                className="mb-4 leading-relaxed"
+                style={{
+                  fontSize: "var(--small-font-size, 12px)",
+                  opacity: 0.7,
+                }}
+              >
+                {plan.description}
+              </p>
+
+              <button
+                className="mt-auto py-2 transition-colors font-medium"
+                style={{
+                  fontSize: "var(--small-font-size, 12px)",
+                  borderRadius: "calc(var(--card-radius, 20px) / 2)",
+                  backgroundColor: plan.featured
+                    ? "var(--contrast-high)"
+                    : "transparent",
+                  color: plan.featured
+                    ? "var(--contrast-dark)"
+                    : "var(--foreground-color)",
+                  border: plan.featured
+                    ? "none"
+                    : "var(--border-width, 1px) solid var(--border-color)",
+                }}
+                data-testid={`button-pricing-${plan.name.toLowerCase()}`}
+              >
+                {plan.cta}
+              </button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

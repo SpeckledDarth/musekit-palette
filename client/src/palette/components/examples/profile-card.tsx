@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
 export function ProfileCard({ primaryColor }: ExampleComponentProps) {
@@ -9,39 +10,58 @@ export function ProfileCard({ primaryColor }: ExampleComponentProps) {
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
-        borderRadius: "var(--card-radius, 8px)",
-        padding: "var(--card-padding, 20px)",
+        borderRadius: "var(--card-radius, 20px)",
+        padding: "var(--card-padding, 24px)",
       }}
       data-testid="example-profile"
     >
-      <div className="relative mb-3">
+      <div className="relative mb-4">
         <div
-          className="w-16 h-16 rounded-full flex items-center justify-center text-xl font-bold"
-          style={{ backgroundColor: "var(--secondary-bg)", color: "var(--muted-fg)" }}
+          className="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold"
+          style={{ backgroundColor: `${primaryColor}18`, color: primaryColor }}
         >
           SJ
         </div>
         <div
-          className="absolute bottom-0 right-0 w-4 h-4 rounded-full"
-          style={{ backgroundColor: "var(--status-success)", border: "2px solid var(--card-bg)" }}
+          className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full"
+          style={{ backgroundColor: "var(--status-success)", border: "2.5px solid var(--card-bg)" }}
         />
       </div>
-      <h3 className="font-semibold" style={{ fontSize: "var(--body-font-size, 14px)", color: "var(--foreground-color)" }}>
+      <h3
+        className="font-semibold"
+        style={{ fontSize: "var(--h2-font-size, 16px)", color: "var(--foreground-color)" }}
+      >
         Sarah Jones
       </h3>
-      <p className="mt-0.5" style={{ fontSize: "var(--small-font-size, 10px)", color: "var(--muted-fg)" }}>
+      <p
+        className="mt-0.5"
+        style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}
+      >
         Product designer
       </p>
       <span
-        className="mt-2 px-2 py-0.5 rounded-full font-medium"
+        className="mt-3 px-3 py-1 rounded-full font-medium"
         style={{
-          fontSize: "var(--small-font-size, 10px)",
+          fontSize: "var(--small-font-size, 12px)",
           backgroundColor: `${primaryColor}15`,
           color: primaryColor,
         }}
+        data-testid="badge-online"
       >
         Online
       </span>
+      <button
+        className="mt-4 flex items-center justify-center rounded-full"
+        style={{
+          width: 36,
+          height: 36,
+          backgroundColor: `${primaryColor}15`,
+          color: primaryColor,
+        }}
+        data-testid="button-profile-arrow"
+      >
+        <ArrowRight className="w-4 h-4" />
+      </button>
     </div>
   );
 }

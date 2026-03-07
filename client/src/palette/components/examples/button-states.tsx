@@ -15,20 +15,24 @@ export function ButtonStates({ primaryColor }: ExampleComponentProps) {
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
-        borderRadius: "var(--card-radius, 8px)",
-        padding: "var(--card-padding, 20px)",
+        borderRadius: "var(--card-radius, 20px)",
+        padding: "var(--card-padding, 24px)",
       }}
       data-testid="example-button-states"
     >
-      <div className="grid grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-4 gap-3 mb-4">
         {states.map((state) => (
-          <div key={state} className="text-center font-medium" style={{ fontSize: "var(--small-font-size, 10px)", color: "var(--muted-fg)" }}>
+          <div
+            key={state}
+            className="text-center font-medium"
+            style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}
+          >
             {state}
           </div>
         ))}
       </div>
       {variants.map((variant) => (
-        <div key={variant.name} className="grid grid-cols-4 gap-2 mb-2">
+        <div key={variant.name} className="grid grid-cols-4 gap-3 mb-3 last:mb-0">
           {states.map((state) => {
             const isDisabled = state === "Disabled";
             const isHover = state === "Hover";
@@ -37,11 +41,12 @@ export function ButtonStates({ primaryColor }: ExampleComponentProps) {
               <button
                 key={state}
                 disabled={isDisabled}
-                className={`py-2 px-3 rounded-md font-medium transition-all ${
-                  isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
-                } ${isHover ? "brightness-110" : ""} ${isActive ? "brightness-90 scale-[0.98]" : ""}`}
+                className={`py-2.5 px-4 font-semibold transition-all ${
+                  isDisabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"
+                } ${isHover ? "brightness-110" : ""} ${isActive ? "brightness-90 scale-[0.97]" : ""}`}
                 style={{
-                  fontSize: "var(--small-font-size, 10px)",
+                  fontSize: "var(--small-font-size, 12px)",
+                  borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
                   backgroundColor: variant.bgColor,
                   color: variant.textColor,
                   border: variant.border ? "var(--border-width, 1px) solid var(--border-color)" : "none",

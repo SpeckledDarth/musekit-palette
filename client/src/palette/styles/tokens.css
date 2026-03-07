@@ -19,12 +19,12 @@
   --status-info: #3b82f6;
   --status-muted: #9ca3af;
 
-  --card-padding: 20px;
-  --card-radius: 8px;
-  --h1-font-size: 24px;
-  --h2-font-size: 14px;
-  --body-font-size: 14px;
-  --small-font-size: 10px;
+  --card-padding: 24px;
+  --card-radius: 20px;
+  --h1-font-size: 30px;
+  --h2-font-size: 16px;
+  --body-font-size: 15px;
+  --small-font-size: 12px;
   --spacing-unit: 16px;
   --border-width: 1px;
 }

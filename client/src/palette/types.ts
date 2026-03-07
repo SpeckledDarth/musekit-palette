@@ -23,12 +23,12 @@ export interface DesignTokens {
 }
 
 export const defaultDesignTokens: DesignTokens = {
-  cardPadding: "20px",
-  cardRadius: "8px",
-  h1FontSize: "24px",
-  h2FontSize: "14px",
-  bodyFontSize: "14px",
-  smallFontSize: "10px",
+  cardPadding: "24px",
+  cardRadius: "20px",
+  h1FontSize: "30px",
+  h2FontSize: "16px",
+  bodyFontSize: "15px",
+  smallFontSize: "12px",
   spacingUnit: "16px",
   borderWidth: "1px",
 };

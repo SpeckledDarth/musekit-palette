@@ -92,7 +92,7 @@ export function TokenControls({ tokens, onUpdateToken, onReset }: TokenControlsP
               label="Card Radius"
               value={tokens.cardRadius}
               min={0}
-              max={24}
+              max={32}
               unit="px"
               onChange={(v) => onUpdateToken("cardRadius", v)}
             />

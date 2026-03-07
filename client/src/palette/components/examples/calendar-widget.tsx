@@ -32,27 +32,41 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
-        borderRadius: "var(--card-radius, 8px)",
-        padding: "var(--card-padding, 20px)",
+        borderRadius: "var(--card-radius, 20px)",
+        padding: "var(--card-padding, 24px)",
       }}
       data-testid="example-calendar"
     >
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold" style={{ fontSize: "var(--h2-font-size, 14px)", color: "var(--foreground-color)" }}>
+      <div className="flex items-center justify-between gap-2 mb-5">
+        <button
+          className="w-8 h-8 rounded-full flex items-center justify-center"
+          style={{ backgroundColor: "var(--secondary-bg)" }}
+          data-testid="button-calendar-prev"
+        >
+          <ChevronLeft className="w-4 h-4" style={{ color: "var(--foreground-color)" }} />
+        </button>
+        <h3
+          className="font-semibold"
+          style={{ fontSize: "var(--h2-font-size, 16px)", color: "var(--foreground-color)" }}
+        >
           {monthName}
         </h3>
-        <div className="flex items-center gap-1">
-          <button className="p-1 rounded transition-colors" data-testid="button-calendar-prev">
-            <ChevronLeft className="w-4 h-4" style={{ color: "var(--muted-fg)" }} />
-          </button>
-          <button className="p-1 rounded transition-colors" data-testid="button-calendar-next">
-            <ChevronRight className="w-4 h-4" style={{ color: "var(--muted-fg)" }} />
-          </button>
-        </div>
+        <button
+          className="w-8 h-8 rounded-full flex items-center justify-center"
+          style={{ backgroundColor: "var(--secondary-bg)" }}
+          data-testid="button-calendar-next"
+        >
+          <ChevronRight className="w-4 h-4" style={{ color: "var(--foreground-color)" }} />
+        </button>
       </div>
-      <div className="grid grid-cols-7 gap-0">
+
+      <div className="grid grid-cols-7 gap-y-1">
         {dayNames.map((d) => (
-          <div key={d} className="text-center font-medium py-1" style={{ fontSize: "var(--small-font-size, 10px)", color: "var(--muted-fg)" }}>
+          <div
+            key={d}
+            className="text-center font-medium py-1.5"
+            style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}
+          >
             {d}
           </div>
         ))}
@@ -61,9 +75,11 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
           return (
             <button
               key={i}
-              className="text-center py-1.5 rounded-md transition-colors"
+              className="flex items-center justify-center mx-auto rounded-full transition-colors"
               style={{
-                fontSize: "var(--small-font-size, 10px)",
+                width: "32px",
+                height: "32px",
+                fontSize: "var(--small-font-size, 12px)",
                 backgroundColor: isToday ? primaryColor : "transparent",
                 color: !d.currentMonth
                   ? "var(--muted-fg)"
@@ -71,7 +87,7 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
                   ? "var(--contrast-high)"
                   : "var(--foreground-color)",
                 fontWeight: isToday ? 600 : 400,
-                opacity: !d.currentMonth ? 0.4 : 1,
+                opacity: !d.currentMonth ? 0.35 : 1,
               }}
               data-testid={`calendar-day-${d.day}-${d.currentMonth ? "current" : "other"}`}
             >

@@ -1,22 +1,14 @@
 "use client";
 
-import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
-import { TrendingUp } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
 import type { ExampleComponentProps } from "../../types";
 
 const data = [
-  { month: "Jan", income: 40, expenses: 24, savings: 16 },
-  { month: "Feb", income: 30, expenses: 18, savings: 12 },
-  { month: "Mar", income: 45, expenses: 28, savings: 17 },
-  { month: "Apr", income: 50, expenses: 30, savings: 20 },
-  { month: "May", income: 35, expenses: 22, savings: 13 },
-  { month: "Jun", income: 60, expenses: 35, savings: 25 },
-  { month: "Jul", income: 55, expenses: 32, savings: 23 },
+  { month: "Jul", income: 50, expenses: 30, savings: 20 },
   { month: "Aug", income: 70, expenses: 40, savings: 30 },
   { month: "Sep", income: 65, expenses: 38, savings: 27 },
   { month: "Oct", income: 80, expenses: 45, savings: 35 },
   { month: "Nov", income: 75, expenses: 42, savings: 33 },
-  { month: "Dec", income: 90, expenses: 50, savings: 40 },
 ];
 
 export function RevenueChart({ primaryColor }: ExampleComponentProps) {
@@ -25,77 +17,112 @@ export function RevenueChart({ primaryColor }: ExampleComponentProps) {
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
-        borderRadius: "var(--card-radius, 8px)",
-        padding: "var(--card-padding, 20px)",
+        borderRadius: "var(--card-radius, 20px)",
+        padding: "var(--card-padding, 24px)",
       }}
       data-testid="example-revenue-chart"
     >
       <div className="flex items-center justify-between gap-2 mb-1">
-        <h3 className="font-semibold" style={{ fontSize: "var(--h2-font-size, 14px)", color: "var(--foreground-color)" }}>
+        <h3
+          className="font-semibold"
+          style={{
+            fontSize: "var(--h2-font-size, 16px)",
+            color: "var(--foreground-color)",
+          }}
+        >
           Revenue
         </h3>
-        <div className="flex items-center gap-4" style={{ fontSize: "var(--small-font-size, 10px)", color: "var(--muted-fg)" }}>
+        <div
+          className="flex items-center gap-4 flex-wrap"
+          style={{
+            fontSize: "var(--small-font-size, 12px)",
+            color: "var(--muted-fg)",
+          }}
+        >
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: primaryColor }} />
+            <span
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: primaryColor }}
+            />
             Income
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--secondary-bg)" }} />
+            <span
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: `${primaryColor}40` }}
+            />
             Expenses
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: `${primaryColor}60` }} />
+            <span
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: `${primaryColor}20` }}
+            />
             Savings
           </span>
         </div>
       </div>
+
       <div className="flex items-baseline gap-2 mb-4">
-        <span className="text-2xl font-bold" style={{ color: "var(--foreground-color)" }}>$213.000</span>
-        <span className="text-xs font-medium flex items-center gap-0.5" style={{ color: "var(--status-success)" }}>
-          <TrendingUp className="w-3 h-3" />
+        <span
+          className="font-bold"
+          style={{
+            fontSize: "var(--h1-font-size, 30px)",
+            color: "var(--foreground-color)",
+          }}
+        >
+          $213.000
+        </span>
+        <span
+          className="font-medium flex items-center gap-0.5 px-2 py-0.5 rounded-full"
+          style={{
+            fontSize: "var(--small-font-size, 12px)",
+            color: "var(--status-success)",
+            backgroundColor: "color-mix(in srgb, var(--status-success) 10%, transparent)",
+          }}
+        >
           +20%
         </span>
       </div>
+
       <div className="h-[160px]">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data}>
-            <defs>
-              <linearGradient id="incomeGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={primaryColor} stopOpacity={0.3} />
-                <stop offset="100%" stopColor={primaryColor} stopOpacity={0.05} />
-              </linearGradient>
-            </defs>
+          <BarChart data={data} barCategoryGap="20%">
             <XAxis
               dataKey="month"
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 10, fill: "var(--muted-fg)" }}
+              tick={{
+                fontSize: 10,
+                fill: "var(--muted-fg)",
+              }}
             />
             <YAxis hide />
             <Tooltip
               contentStyle={{
                 backgroundColor: "var(--card-bg)",
                 border: "1px solid var(--border-color)",
-                borderRadius: "6px",
-                fontSize: "12px",
+                borderRadius: "calc(var(--card-radius, 20px) * 0.4)",
+                fontSize: "var(--small-font-size, 12px)",
               }}
+              cursor={{ fill: "transparent" }}
             />
-            <Area
-              type="monotone"
+            <Bar
               dataKey="income"
-              stroke={primaryColor}
-              strokeWidth={2}
-              fill="url(#incomeGradient)"
+              fill={primaryColor}
+              radius={[4, 4, 0, 0]}
             />
-            <Area
-              type="monotone"
+            <Bar
               dataKey="expenses"
-              stroke="var(--muted-fg)"
-              strokeWidth={1.5}
-              fill="transparent"
-              strokeDasharray="4 4"
+              fill={`${primaryColor}40`}
+              radius={[4, 4, 0, 0]}
             />
-          </AreaChart>
+            <Bar
+              dataKey="savings"
+              fill={`${primaryColor}20`}
+              radius={[4, 4, 0, 0]}
+            />
+          </BarChart>
         </ResponsiveContainer>
       </div>
     </div>

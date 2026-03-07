@@ -84,7 +84,7 @@ function PalettePageInner() {
       {copyMessage && (
         <div
           className="fixed top-20 right-4 z-50 px-4 py-2 rounded-md font-medium text-sm shadow-lg"
-          style={{ backgroundColor: baseColor, color: "#FFFFFF" }}
+          style={{ backgroundColor: baseColor, color: "var(--contrast-high)" }}
           data-testid="toast-copy"
         >
           {copyMessage}
@@ -136,23 +136,23 @@ function PalettePageInner() {
 
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
             <div
-              className="rounded-xl p-6"
+              className={`rounded-xl p-6 ${previewTheme === "dark" ? "palette-preview-dark" : "palette-preview-light"}`}
               style={{
                 border: "1px solid var(--border-color)",
-                backgroundColor: previewTheme === "dark" ? "hsl(0 0% 6%)" : "hsl(0 0% 100%)",
+                backgroundColor: "var(--background-color)",
               }}
               data-testid="examples-preview-area"
             >
-              <div className={previewTheme === "dark" ? "palette-preview-dark" : "palette-preview-light"}>
+              <div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   <div className="lg:col-span-2">
                     <HeroSection primaryColor={baseColor} />
                   </div>
                   <div>
-                    <ProfileCard primaryColor={baseColor} />
+                    <CategoriesGrid primaryColor={baseColor} />
                   </div>
                   <div>
-                    <CategoriesGrid primaryColor={baseColor} />
+                    <FinanceCards primaryColor={baseColor} />
                   </div>
                   <div>
                     <NewsletterList primaryColor={baseColor} />
@@ -161,7 +161,7 @@ function PalettePageInner() {
                     <ScheduleTimeline primaryColor={baseColor} />
                   </div>
                   <div>
-                    <FinanceCards primaryColor={baseColor} />
+                    <ProfileCard primaryColor={baseColor} />
                   </div>
                   <div className="lg:col-span-2">
                     <RevenueChart primaryColor={baseColor} />
@@ -172,17 +172,11 @@ function PalettePageInner() {
                   <div>
                     <TicketList primaryColor={baseColor} />
                   </div>
-                  <div className="lg:col-span-2">
-                    <CourseCards primaryColor={baseColor} />
-                  </div>
                   <div className="lg:col-span-3">
                     <StatsCards primaryColor={baseColor} />
                   </div>
                   <div className="lg:col-span-2">
                     <SettingsCards primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <ButtonStates primaryColor={baseColor} />
                   </div>
                   <div>
                     <CalendarWidget primaryColor={baseColor} />
@@ -191,10 +185,16 @@ function PalettePageInner() {
                     <BookPreview primaryColor={baseColor} />
                   </div>
                   <div>
+                    <StatsChart primaryColor={baseColor} />
+                  </div>
+                  <div>
                     <PaginationPreview primaryColor={baseColor} />
                   </div>
-                  <div className="lg:col-span-3">
-                    <StatsChart primaryColor={baseColor} />
+                  <div>
+                    <ButtonStates primaryColor={baseColor} />
+                  </div>
+                  <div className="lg:col-span-2">
+                    <CourseCards primaryColor={baseColor} />
                   </div>
                 </div>
               </div>
@@ -241,7 +241,7 @@ function PalettePageInner() {
           <div className="flex items-center gap-2">
             <button
               className="px-4 py-1.5 rounded-md text-xs font-medium"
-              style={{ backgroundColor: baseColor, color: "#FFFFFF" }}
+              style={{ backgroundColor: baseColor, color: "var(--contrast-high)" }}
               data-testid="button-generate"
             >
               Generate

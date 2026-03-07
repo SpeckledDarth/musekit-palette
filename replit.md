@@ -25,7 +25,9 @@ A design system dashboard inspired by Coolors.co's Tailwind page. Serves as a si
 - Light/Dark mode toggle for the main site
 - Light/Dark preview toggle for the example components area
 - Design Token controls panel (card padding, radius, font sizes, spacing, border width)
-- 17 example UI component previews that react to color and token changes
+- 17 example UI component previews matching Coolors.co Tailwind visual baseline
+- Default design tokens: 20px border-radius, 24px padding, 30/16/15/12px typography scale
+- All components use CSS variable tokens — no hardcoded colors or sizes
 - Copy hex values on click
 - Supabase-ready settings persistence (with upsert ON CONFLICT)
 
