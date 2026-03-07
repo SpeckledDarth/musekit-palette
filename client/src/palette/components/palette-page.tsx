@@ -7,7 +7,7 @@ import { usePalette } from "../hooks/usePalette";
 import { generateTailwindShades, isValidHex } from "../lib/color-utils";
 import { useSettings } from "../hooks/useSettings";
 import { useGradientConfig } from "../hooks/useGradientConfig";
-import { ColorPalette } from "./color-palette";
+import { ColorPalette, findClosestShade } from "./color-palette";
 import { TokenControls } from "./token-controls";
 import { SidebarAccordion } from "./sidebar-accordion";
 import { GradientControls } from "./gradient-controls";
@@ -91,8 +91,10 @@ function PalettePageInner() {
     root.style.setProperty("--border-width", tokens.borderWidth);
 
     const shades = generateTailwindShades(baseColor);
+    const closest = findClosestShade(baseColor, shades);
     shades.forEach(({ shade, hex }) => {
-      root.style.setProperty(`--palette-${shade}`, `#${hex}`);
+      const value = shade === closest ? baseColor : `#${hex}`;
+      root.style.setProperty(`--palette-${shade}`, value);
     });
 
     let gradFill: string;
@@ -148,16 +150,16 @@ function PalettePageInner() {
           </button>
         </div>
         <div
-          className="px-3 py-3 shrink-0"
+          className="px-4 py-3.5 shrink-0"
           style={{ borderBottom: "1px solid var(--border-color)" }}
         >
           <p
-            className="text-[10px] font-semibold uppercase tracking-wider mb-2"
+            className="text-[10px] font-semibold uppercase tracking-wider mb-2.5"
             style={{ color: "var(--muted-fg)" }}
           >
             Primary Color
           </p>
-          <div className="flex items-center gap-2" data-testid="accordion-color">
+          <div className="flex items-center gap-2.5" data-testid="accordion-color">
             <div
               className="w-10 h-10 rounded-md cursor-pointer relative flex-shrink-0"
               style={{ backgroundColor: baseColor, border: "1px solid var(--border-color)" }}
@@ -198,7 +200,7 @@ function PalettePageInner() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3">
+        <div className="flex-1 overflow-y-auto px-2">
           <SidebarAccordion title="Gradient" testId="accordion-gradient">
             <GradientControls
               gradientConfig={gradientConfig}

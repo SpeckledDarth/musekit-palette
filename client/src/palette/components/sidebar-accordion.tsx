@@ -19,20 +19,23 @@ export function SidebarAccordion({ title, defaultOpen = false, children, testId 
       data-testid={testId}
     >
       <button
-        className="w-full flex items-center justify-between py-3 px-1 transition-colors hover:opacity-80"
+        className="w-full flex items-center justify-between py-3.5 px-2 rounded-md transition-colors"
         onClick={() => setOpen((v) => !v)}
+        style={{ color: "var(--muted-fg)" }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = "var(--secondary-bg)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = "transparent";
+        }}
         data-testid={testId ? `${testId}-toggle` : undefined}
       >
-        <span
-          className="text-[10px] font-semibold uppercase tracking-wider"
-          style={{ color: "var(--muted-fg)" }}
-        >
+        <span className="text-[10px] font-semibold uppercase tracking-wider">
           {title}
         </span>
         <ChevronDown
           className="w-3.5 h-3.5 transition-transform duration-200"
           style={{
-            color: "var(--muted-fg)",
             transform: open ? "rotate(180deg)" : "rotate(0deg)",
           }}
         />
@@ -44,7 +47,7 @@ export function SidebarAccordion({ title, defaultOpen = false, children, testId 
           opacity: open ? 1 : 0,
         }}
       >
-        <div className="pb-4 px-1">
+        <div className="pb-4 px-2">
           {children}
         </div>
       </div>

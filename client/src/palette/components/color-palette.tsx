@@ -7,7 +7,7 @@ interface ColorPaletteProps {
   onCopy?: (hex: string) => void;
 }
 
-function findClosestShade(baseColor: string, shades: { shade: number; hex: string }[]): number {
+export function findClosestShade(baseColor: string, shades: { shade: number; hex: string }[]): number {
   const baseLightness = hexToHSL(baseColor).l;
   let closest = shades[0].shade;
   let minDiff = Infinity;
@@ -24,6 +24,11 @@ function findClosestShade(baseColor: string, shades: { shade: number; hex: strin
 export function ColorPalette({ baseColor, onCopy }: ColorPaletteProps) {
   const shades = generateTailwindShades(baseColor);
   const closestShade = findClosestShade(baseColor, shades);
+  const baseHex = baseColor.replace("#", "").toUpperCase();
+
+  const displayShades = shades.map((s) =>
+    s.shade === closestShade ? { ...s, hex: baseHex } : s
+  );
 
   const copyToClipboard = (hex: string) => {
     navigator.clipboard.writeText(hex);
@@ -33,7 +38,7 @@ export function ColorPalette({ baseColor, onCopy }: ColorPaletteProps) {
   return (
     <div data-testid="color-palette-section">
       <div className="flex gap-0 rounded-lg overflow-hidden" data-testid="shade-swatches">
-        {shades.map(({ shade, hex }) => {
+        {displayShades.map(({ shade, hex }) => {
           const contrast = getContrastColor(hex);
           const isPrimary = shade === closestShade;
           return (

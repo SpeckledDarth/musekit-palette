@@ -24,14 +24,18 @@ function TokenSlider({ label, value, min, max, unit, onChange }: TokenSliderProp
   const numericValue = Number.isNaN(parsed) ? min : Math.max(min, Math.min(max, parsed));
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <label className="text-xs font-medium" style={{ color: "var(--foreground-color)" }}>
           {label}
         </label>
         <span
-          className="text-xs font-mono px-1.5 py-0.5 rounded"
-          style={{ backgroundColor: "var(--secondary-bg)", color: "var(--muted-fg)" }}
+          className="inline-block text-xs font-mono px-1.5 py-0.5 rounded"
+          style={{
+            backgroundColor: "var(--secondary-bg)",
+            color: "var(--muted-fg)",
+            border: "1px solid var(--border-color)",
+          }}
         >
           {value}
         </span>
@@ -57,7 +61,7 @@ export function TokenControls({ tokens, onUpdateToken, onReset, section }: Token
   return (
     <div data-testid="token-controls">
       {showLayout && (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <TokenSlider
             label="Card Padding"
             value={tokens.cardPadding}
@@ -93,8 +97,18 @@ export function TokenControls({ tokens, onUpdateToken, onReset, section }: Token
           {section === "layout" && (
             <button
               onClick={onReset}
-              className="flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-md transition-colors hover:opacity-70 mt-2"
-              style={{ color: "var(--muted-fg)", border: "1px solid var(--border-color)" }}
+              className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md transition-colors mt-1"
+              style={{
+                color: "var(--muted-fg)",
+                border: "1px solid var(--border-color)",
+                backgroundColor: "transparent",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = "var(--secondary-bg)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "transparent";
+              }}
               data-testid="button-reset-tokens"
               title="Reset all tokens to defaults"
             >
@@ -106,7 +120,7 @@ export function TokenControls({ tokens, onUpdateToken, onReset, section }: Token
       )}
 
       {showTypography && (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <TokenSlider
             label="H1 Font Size"
             value={tokens.h1FontSize}

@@ -38,18 +38,28 @@ export function GradientControls({ gradientConfig, onUpdate, baseColor }: Gradie
         </span>
         <button
           onClick={() => onUpdate({ enabled: !gradientConfig.enabled })}
-          className="relative w-9 h-5 rounded-full transition-colors duration-200"
+          className="relative rounded-full transition-all duration-200"
           style={{
+            width: 40,
+            height: 22,
             backgroundColor: gradientConfig.enabled
               ? "var(--surface-primary-strong)"
-              : "var(--secondary-bg)",
+              : "transparent",
+            border: gradientConfig.enabled
+              ? "1.5px solid var(--surface-primary-strong)"
+              : "1.5px solid var(--muted-fg)",
           }}
           data-testid="toggle-gradient-enabled"
         >
           <span
-            className="absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200"
+            className="absolute rounded-full transition-all duration-200"
             style={{
-              transform: gradientConfig.enabled ? "translateX(18px)" : "translateX(2px)",
+              width: 16,
+              height: 16,
+              top: 2,
+              left: gradientConfig.enabled ? 20 : 2,
+              backgroundColor: gradientConfig.enabled ? "#FFFFFF" : "var(--muted-fg)",
+              boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
             }}
           />
         </button>
@@ -107,8 +117,12 @@ export function GradientControls({ gradientConfig, onUpdate, baseColor }: Gradie
               Angle
             </label>
             <span
-              className="text-xs font-mono px-1.5 py-0.5 rounded"
-              style={{ backgroundColor: "var(--secondary-bg)", color: "var(--muted-fg)" }}
+              className="inline-block text-xs font-mono px-1.5 py-0.5 rounded"
+              style={{
+                backgroundColor: "var(--secondary-bg)",
+                color: "var(--muted-fg)",
+                border: "1px solid var(--border-color)",
+              }}
             >
               {gradientConfig.angle}°
             </span>
