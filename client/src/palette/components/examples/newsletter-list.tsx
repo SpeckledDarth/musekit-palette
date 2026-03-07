@@ -24,7 +24,7 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-newsletter"
     >
-      <div className="space-y-2">
+      <div className="flex flex-col flex-1 justify-between">
         {newsletters.map((item, i) => {
           const isSelected = selected === i;
           return (

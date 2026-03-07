@@ -14,7 +14,7 @@ export function ProfileCard({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-profile"
     >
-      <div className="mb-4 overflow-hidden" style={{ borderRadius: "calc(var(--card-radius, 20px) * 0.6)", maxHeight: 200 }}>
+      <div className="flex-1 min-h-0 mb-4 overflow-hidden" style={{ borderRadius: "calc(var(--card-radius, 20px) * 0.6)" }}>
         <img
           src={profileSarahPath}
           alt="Sarah Jones"

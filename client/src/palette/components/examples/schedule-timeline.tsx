@@ -21,7 +21,7 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-schedule"
     >
-      <div className="flex items-center justify-between gap-2 mb-5">
+      <div className="flex items-center justify-between gap-2 mb-3">
         <h3
           className="font-semibold"
           style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
@@ -36,11 +36,11 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
           <Plus className="w-4 h-4" style={{ color: primaryColor }} />
         </button>
       </div>
-      <div className="space-y-3">
+      <div className="space-y-2">
         {events.map((event, i) => (
           <div
             key={i}
-            className="flex gap-3 px-3 py-2.5 items-center"
+            className="flex gap-3 px-3 py-2 items-center"
             style={{
               borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
               backgroundColor: `${primaryColor}12`,
@@ -61,11 +61,11 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
                 {event.period}
               </span>
             </div>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <h4 className="font-semibold" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
                 {event.title}
               </h4>
-              <p className="mt-1 leading-relaxed" style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>
+              <p className="mt-0.5 leading-snug line-clamp-2" style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>
                 {event.description}
               </p>
             </div>
