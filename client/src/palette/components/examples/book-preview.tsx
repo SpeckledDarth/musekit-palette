@@ -2,40 +2,51 @@
 
 import { ArrowRight } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
-import bookCoverGraphic from "../../assets/book_cover_graphic.png";
 
 export function BookPreview({ primaryColor }: ExampleComponentProps) {
   return (
     <div
+      className="h-full flex flex-col"
       style={{
-        backgroundColor: primaryColor,
+        background: `linear-gradient(135deg, ${primaryColor}44, ${primaryColor}88)`,
         borderRadius: "var(--card-radius, 20px)",
         padding: "var(--card-padding, 24px)",
         position: "relative",
         overflow: "hidden",
-        minHeight: "220px",
       }}
       data-testid="example-book"
     >
-      <img
-        src={bookCoverGraphic}
-        alt=""
-        aria-hidden="true"
+      <svg
         style={{
           position: "absolute",
-          top: "-10%",
-          right: "-10%",
-          width: "65%",
-          height: "120%",
-          objectFit: "contain",
-          opacity: 0.25,
-          mixBlendMode: "soft-light",
+          inset: 0,
+          width: "100%",
+          height: "100%",
           pointerEvents: "none",
-          filter: "brightness(1.5)",
         }}
-      />
+        viewBox="0 0 300 400"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+      >
+        <circle cx="250" cy="60" r="80" fill={primaryColor} opacity="0.2" />
+        <circle cx="50" cy="350" r="60" fill={primaryColor} opacity="0.15" />
+        <circle cx="200" cy="300" r="40" fill={primaryColor} opacity="0.25" />
+        <ellipse cx="100" cy="80" rx="50" ry="50" fill={primaryColor} opacity="0.1" />
+        <circle cx="160" cy="180" r="55" fill="white" opacity="0.08" />
+      </svg>
 
-      <div style={{ position: "relative", zIndex: 1 }}>
+      <div className="flex-1" />
+
+      <div
+        style={{
+          position: "relative",
+          zIndex: 1,
+          backgroundColor: primaryColor,
+          borderRadius: "calc(var(--card-radius, 20px) * 0.6)",
+          padding: "var(--card-padding, 24px)",
+        }}
+        data-testid="book-content-card"
+      >
         <p
           className="font-semibold tracking-widest uppercase mb-3"
           style={{
@@ -49,7 +60,7 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
         <h3
           className="font-bold leading-tight mb-4"
           style={{
-            fontSize: "var(--h1-font-size, 40px)",
+            fontSize: "var(--h2-font-size, 30px)",
             color: "#ffffff",
           }}
         >

@@ -20,6 +20,7 @@ export { PaginationPreview } from "./components/examples/pagination-preview";
 export { BookPreview } from "./components/examples/book-preview";
 export { StatsChart } from "./components/examples/stats-chart";
 export { TrendChart } from "./components/examples/trend-chart";
+export { SvgIllustration } from "./components/examples/svg-illustration";
 
 export { useTheme, useThemeState, ThemeContext } from "./hooks/useTheme";
 export type { ThemeContextType } from "./hooks/useTheme";

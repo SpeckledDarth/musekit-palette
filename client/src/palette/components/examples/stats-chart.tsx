@@ -4,21 +4,36 @@ import { ChevronDown } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
 const segments = [
-  { label: "Views", value: 45, offset: 0 },
-  { label: "Clicks", value: 30, offset: 45 },
-  { label: "Sales", value: 25, offset: 75 },
+  { label: "Views", value: 55, displayPct: "55%" },
+  { label: "Clicks", value: 30, displayPct: "30%" },
+  { label: "Sales", value: 15, displayPct: "15%" },
 ];
 
 export function StatsChart({ primaryColor }: ExampleComponentProps) {
-  const size = 140;
-  const strokeWidth = 18;
+  const size = 180;
+  const strokeWidth = 28;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-
   const opacities = [1, 0.5, 0.25];
+
+  let cumulativeOffset = 0;
+  const segmentData = segments.map((seg, i) => {
+    const dashLength = (seg.value / 100) * circumference;
+    const offset = cumulativeOffset;
+    cumulativeOffset += seg.value;
+
+    const midAngle = ((offset + seg.value / 2) / 100) * 360 - 90;
+    const midRad = (midAngle * Math.PI) / 180;
+    const bubbleRadius = radius + strokeWidth / 2 + 16;
+    const bx = size / 2 + bubbleRadius * Math.cos(midRad);
+    const by = size / 2 + bubbleRadius * Math.sin(midRad);
+
+    return { ...seg, dashLength, dashOffset: -(offset / 100) * circumference, opacity: opacities[i], bx, by };
+  });
 
   return (
     <div
+      className="h-full flex flex-col"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
@@ -27,7 +42,7 @@ export function StatsChart({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-stats-chart"
     >
-      <div className="flex items-center justify-between gap-2 mb-5">
+      <div className="flex items-center justify-between gap-2 mb-4">
         <h3
           className="font-semibold"
           style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
@@ -49,32 +64,72 @@ export function StatsChart({ primaryColor }: ExampleComponentProps) {
         </button>
       </div>
 
-      <div className="flex items-center justify-center mb-5">
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-          {segments.map((seg, i) => {
-            const dashLength = (seg.value / 100) * circumference;
-            const dashOffset = -((seg.offset / 100) * circumference);
-            return (
-              <circle
-                key={seg.label}
-                cx={size / 2}
-                cy={size / 2}
-                r={radius}
-                fill="none"
-                stroke={primaryColor}
-                strokeWidth={strokeWidth}
-                strokeDasharray={`${dashLength} ${circumference - dashLength}`}
-                strokeDashoffset={dashOffset}
-                strokeLinecap="round"
-                opacity={opacities[i]}
-                transform={`rotate(-90 ${size / 2} ${size / 2})`}
-              />
-            );
-          })}
+      <div className="flex-1 flex items-center justify-center">
+        <svg
+          width={size + 40}
+          height={size + 40}
+          viewBox={`-20 -20 ${size + 40} ${size + 40}`}
+          style={{ maxWidth: "100%", height: "auto" }}
+        >
+          {segmentData.map((seg) => (
+            <circle
+              key={seg.label}
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke={primaryColor}
+              strokeWidth={strokeWidth}
+              strokeDasharray={`${seg.dashLength} ${circumference - seg.dashLength}`}
+              strokeDashoffset={seg.dashOffset}
+              strokeLinecap="round"
+              opacity={seg.opacity}
+              transform={`rotate(-90 ${size / 2} ${size / 2})`}
+            />
+          ))}
+
+          <text
+            x={size / 2}
+            y={size / 2 - 10}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="var(--muted-fg)"
+            style={{ fontSize: "10px" }}
+          >
+            Total Count
+          </text>
+          <text
+            x={size / 2}
+            y={size / 2 + 12}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="var(--foreground-color)"
+            style={{ fontSize: "28px", fontWeight: 700 }}
+            data-testid="stats-total-count"
+          >
+            1.7K
+          </text>
+
+          {segmentData.map((seg) => (
+            <g key={`bubble-${seg.label}`}>
+              <circle cx={seg.bx} cy={seg.by} r="14" fill="var(--card-bg)" stroke="var(--border-color)" strokeWidth="1" />
+              <text
+                x={seg.bx}
+                y={seg.by}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill="var(--foreground-color)"
+                style={{ fontSize: "9px", fontWeight: 600 }}
+                data-testid={`stats-pct-${seg.label.toLowerCase()}`}
+              >
+                {seg.displayPct}
+              </text>
+            </g>
+          ))}
         </svg>
       </div>
 
-      <div className="flex items-center justify-center gap-5">
+      <div className="flex items-center justify-center gap-5 mt-2">
         {segments.map((seg, i) => (
           <div key={seg.label} className="flex items-center gap-2" data-testid={`stat-legend-${seg.label.toLowerCase()}`}>
             <div

@@ -25,6 +25,7 @@ import { PaginationPreview } from "./examples/pagination-preview";
 import { BookPreview } from "./examples/book-preview";
 import { StatsChart } from "./examples/stats-chart";
 import { TrendChart } from "./examples/trend-chart";
+import { SvgIllustration } from "./examples/svg-illustration";
 
 const SIDEBAR_WIDTH = 280;
 
@@ -263,6 +264,9 @@ function PalettePageInner() {
                 </div>
                 <div className="md:col-span-2">
                   <CalendarWidget primaryColor={baseColor} />
+                </div>
+                <div>
+                  <SvgIllustration primaryColor={baseColor} />
                 </div>
                 <div>
                   <BookPreview primaryColor={baseColor} />

@@ -25,7 +25,7 @@ A design system dashboard inspired by Coolors.co's Tailwind page. Serves as a si
 - Light/Dark mode toggle for the main site
 - Light/Dark preview toggle for the example components area
 - Design Token controls in a collapsible left sidebar (card padding, radius, font sizes incl. H3, spacing, border width)
-- 18 example UI component previews matching Coolors.co Tailwind visual baseline
+- 19 example UI component previews matching Coolors.co Tailwind visual baseline
 - Responsive grid: 3-col desktop, 2-col tablet, 1-col mobile with 30px gap
 - Font: Inter (Google Fonts) applied to preview area
 - All example components responsive internally (pricing/stats/course: 1→3 cols, categories/buttons: 2→4 cols)
@@ -58,6 +58,7 @@ client/src/
 │   │       ├── stats-cards.tsx
 │   │       ├── settings-cards.tsx
 │   │       ├── trend-chart.tsx
+│   │       ├── svg-illustration.tsx
 │   │       ├── button-states.tsx
 │   │       ├── calendar-widget.tsx
 │   │       ├── pagination-preview.tsx
