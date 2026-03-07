@@ -43,6 +43,11 @@ Defined in `tokens.css` for all 4 theme scopes (`:root`, `.dark`, `.palette-prev
 - **Light mode (300–950)**: Darker tones that are visible against the light background
 - **Dark mode (50–700)**: Lighter tones that are visible against the dark background
 - Three accent shade tokens (`--accent-shade-a`, `--accent-shade-b`, `--accent-shade-c`) provide varied spectrum usage across components
+- Eight randomizable accent tokens (`--accent-rand-1` through `--accent-rand-8`) auto-switch shade ranges per theme:
+  - Light: maps to `--palette-300` through `--palette-950`
+  - Dark: maps to `--palette-50` through `--palette-700`
+  - Used by `categories-grid` and `finance-cards` with Fisher-Yates shuffle for randomized assignment
+  - Icon color uses `var(--icon-on-primary)` which flips: light palette-50 (light icons on dark circles) / dark palette-950 (dark icons on light circles)
 
 ### Recharts Exception
 SVG `stroke`/`fill` attributes in recharts `<Line>`, `<Bar>` components cannot resolve CSS variables. These components still receive the raw `primaryColor` hex prop directly.

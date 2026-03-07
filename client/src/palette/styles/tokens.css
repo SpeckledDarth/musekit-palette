@@ -75,6 +75,15 @@ input[type="range"]::-moz-range-track {
   --accent-shade-b: var(--palette-500);
   --accent-shade-c: var(--palette-700);
 
+  --accent-rand-1: var(--palette-300);
+  --accent-rand-2: var(--palette-400);
+  --accent-rand-3: var(--palette-500);
+  --accent-rand-4: var(--palette-600);
+  --accent-rand-5: var(--palette-700);
+  --accent-rand-6: var(--palette-800);
+  --accent-rand-7: var(--palette-900);
+  --accent-rand-8: var(--palette-950);
+
   --contrast-high: #FFFFFF;
   --contrast-dark: #111111;
   --status-success: #22c55e;
@@ -126,6 +135,15 @@ input[type="range"]::-moz-range-track {
   --accent-shade-b: var(--palette-300);
   --accent-shade-c: var(--palette-500);
 
+  --accent-rand-1: var(--palette-50);
+  --accent-rand-2: var(--palette-100);
+  --accent-rand-3: var(--palette-200);
+  --accent-rand-4: var(--palette-300);
+  --accent-rand-5: var(--palette-400);
+  --accent-rand-6: var(--palette-500);
+  --accent-rand-7: var(--palette-600);
+  --accent-rand-8: var(--palette-700);
+
   --surface-primary: var(--palette-800);
   --surface-primary-strong: var(--palette-600);
   --surface-primary-subtle: var(--palette-900);
@@ -158,6 +176,15 @@ input[type="range"]::-moz-range-track {
   --accent-shade-a: var(--palette-100);
   --accent-shade-b: var(--palette-300);
   --accent-shade-c: var(--palette-500);
+
+  --accent-rand-1: var(--palette-50);
+  --accent-rand-2: var(--palette-100);
+  --accent-rand-3: var(--palette-200);
+  --accent-rand-4: var(--palette-300);
+  --accent-rand-5: var(--palette-400);
+  --accent-rand-6: var(--palette-500);
+  --accent-rand-7: var(--palette-600);
+  --accent-rand-8: var(--palette-700);
   color: hsl(0 0% 98%);
 
   --surface-primary: var(--palette-800);
@@ -192,6 +219,15 @@ input[type="range"]::-moz-range-track {
   --accent-shade-a: var(--palette-300);
   --accent-shade-b: var(--palette-500);
   --accent-shade-c: var(--palette-700);
+
+  --accent-rand-1: var(--palette-300);
+  --accent-rand-2: var(--palette-400);
+  --accent-rand-3: var(--palette-500);
+  --accent-rand-4: var(--palette-600);
+  --accent-rand-5: var(--palette-700);
+  --accent-rand-6: var(--palette-800);
+  --accent-rand-7: var(--palette-900);
+  --accent-rand-8: var(--palette-950);
   color: hsl(0 0% 9%);
 
   --surface-primary: var(--palette-100);

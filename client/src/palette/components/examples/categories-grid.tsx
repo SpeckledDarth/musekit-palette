@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
-const paletteShades = [300, 400, 500, 600, 700, 800];
+const accentRandTokens = [1, 2, 3, 4, 5, 6, 7, 8];
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -37,8 +37,8 @@ const categories = [
 
 export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
   const randomShades = useMemo(() => {
-    const shuffled = shuffle(paletteShades);
-    return categories.map((_, i) => `var(--palette-${shuffled[i % shuffled.length]})`);
+    const shuffled = shuffle(accentRandTokens);
+    return categories.map((_, i) => `var(--accent-rand-${shuffled[i % shuffled.length]})`);
   }, []);
 
   return (
@@ -73,7 +73,7 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
                 backgroundColor: randomShades[i],
               }}
             >
-              <Icon style={{ width: 28, height: 28, color: "var(--contrast-high)" }} />
+              <Icon style={{ width: 28, height: 28, color: "var(--icon-on-primary)" }} />
             </div>
             <span
               className="text-center font-medium leading-tight"
