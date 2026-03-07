@@ -1,30 +1,26 @@
-import { useState, useCallback, useEffect } from "react";
-import { generateTailwindShades, isValidHex, getContrastColor } from "@/lib/color-utils";
-import { useToast } from "@/hooks/use-toast";
+"use client";
 
-interface PaletteSlot {
-  name: string;
-  baseColor: string;
-  active: boolean;
-}
+import { useState, useCallback, useEffect } from "react";
+import { generateTailwindShades, isValidHex, getContrastColor } from "../lib/color-utils";
+import type { PaletteSlot } from "../types";
 
 interface ColorPaletteProps {
   baseColor: string;
   onColorChange: (color: string) => void;
+  onCopy?: (hex: string) => void;
 }
 
-export function ColorPalette({ baseColor, onColorChange }: ColorPaletteProps) {
-  const { toast } = useToast();
+export function ColorPalette({ baseColor, onColorChange, onCopy }: ColorPaletteProps) {
   const [inputValue, setInputValue] = useState(baseColor.replace("#", ""));
-
-  useEffect(() => {
-    setInputValue(baseColor.replace("#", ""));
-  }, [baseColor]);
   const [palettes, setPalettes] = useState<PaletteSlot[]>([
     { name: "Palette 1 (Blue)", baseColor, active: true },
     { name: "Palette 2 ()", baseColor: "", active: false },
     { name: "Palette 3 ()", baseColor: "", active: false },
   ]);
+
+  useEffect(() => {
+    setInputValue(baseColor.replace("#", ""));
+  }, [baseColor]);
 
   const shades = generateTailwindShades(baseColor);
 
@@ -44,15 +40,12 @@ export function ColorPalette({ baseColor, onColorChange }: ColorPaletteProps) {
 
   const copyToClipboard = (hex: string) => {
     navigator.clipboard.writeText(hex);
-    toast({ title: "Copied!", description: `${hex} copied to clipboard` });
+    onCopy?.(hex);
   };
 
   const selectPalette = (index: number) => {
     setPalettes((prev) =>
-      prev.map((p, i) => ({
-        ...p,
-        active: i === index,
-      }))
+      prev.map((p, i) => ({ ...p, active: i === index }))
     );
     const selected = palettes[index];
     if (selected.baseColor) {
@@ -69,11 +62,11 @@ export function ColorPalette({ baseColor, onColorChange }: ColorPaletteProps) {
             key={i}
             data-testid={`palette-tab-${i}`}
             onClick={() => selectPalette(i)}
-            className={`text-sm font-medium px-4 py-2 rounded-md transition-colors ${
-              palette.active
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+            className="text-sm font-medium px-4 py-2 rounded-md transition-colors"
+            style={{
+              backgroundColor: palette.active ? "var(--foreground-color)" : "transparent",
+              color: palette.active ? "var(--background-color)" : "var(--muted-fg)",
+            }}
           >
             {palette.name}
           </button>
@@ -83,12 +76,18 @@ export function ColorPalette({ baseColor, onColorChange }: ColorPaletteProps) {
       <div className="flex items-center gap-3 mb-6 flex-wrap">
         <div className="flex items-center gap-2">
           <div
-            className="w-10 h-10 rounded-md border border-border"
-            style={{ backgroundColor: baseColor }}
+            className="w-10 h-10 rounded-md"
+            style={{ backgroundColor: baseColor, border: "1px solid var(--border-color)" }}
             data-testid="color-preview-swatch"
           />
-          <div className="flex items-center bg-card border border-border rounded-md">
-            <span className="pl-3 text-muted-foreground text-sm">#</span>
+          <div
+            className="flex items-center rounded-md"
+            style={{
+              backgroundColor: "var(--card-bg)",
+              border: "1px solid var(--border-color)",
+            }}
+          >
+            <span className="pl-3 text-sm" style={{ color: "var(--muted-fg)" }}>#</span>
             <input
               data-testid="input-hex-color"
               type="text"

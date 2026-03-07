@@ -175,38 +175,6 @@
   }
 }
 
-.dark-preview {
-  --card: 0 0% 12%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 0 0% 18%;
-  --border: 0 0% 18%;
-  --foreground: 0 0% 98%;
-  --background: 0 0% 6%;
-  --muted-foreground: 0 0% 60%;
-  --secondary: 0 0% 18%;
-  --secondary-foreground: 0 0% 98%;
-  --accent: 0 0% 16%;
-  color: hsl(0 0% 98%);
-}
-
-.dark-preview .rounded-lg {
-  --tw-border-opacity: 1;
-}
-
-.light-preview {
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 9%;
-  --card-border: 0 0% 92%;
-  --border: 0 0% 92%;
-  --foreground: 0 0% 9%;
-  --background: 0 0% 100%;
-  --muted-foreground: 0 0% 45%;
-  --secondary: 0 0% 96%;
-  --secondary-foreground: 0 0% 9%;
-  --accent: 0 0% 96%;
-  color: hsl(0 0% 9%);
-}
-
 /**
  * Using the elevate system.
  * Automatic contrast adjustment.

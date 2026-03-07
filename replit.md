@@ -1,56 +1,81 @@
 # Tailwind Colors - Design System Dashboard
 
 ## Overview
-A design system dashboard inspired by Coolors.co's Tailwind page. Serves as a single source of truth CSS control center for a SaaS application. Users can input a hex color and see it applied across 17+ real-world UI component previews.
+A design system dashboard inspired by Coolors.co's Tailwind page. Serves as a single source of truth CSS control center for a SaaS application. Users can input a hex color and see it applied across 17+ real-world UI component previews. Designed to be extracted into a Turborepo monorepo as `packages/palette`.
 
 ## Architecture
-- **Frontend**: React + TypeScript with Vite, Tailwind CSS, shadcn/ui components
+- **Frontend**: React 18 + TypeScript with Vite, Tailwind CSS v3.4, shadcn/ui components
 - **Backend**: Express.js (minimal - primarily frontend-focused app)
-- **Routing**: wouter
+- **Routing**: wouter (Vite dev environment), ready for Next.js App Router
 - **Charts**: recharts
-- **State**: React useState (no backend persistence needed for MVP)
+- **State**: React hooks (localStorage persistence, Supabase-ready)
+- **Styling**: All CSS custom properties (no hardcoded Tailwind color classes in palette module)
+
+## Stack Compliance
+- All palette components have `"use client"` directives (Next.js App Router ready)
+- All imports within palette module use relative paths (no `@/` aliases)
+- CSS variable-driven theming: `var(--card-padding)`, `var(--card-radius)`, etc.
+- No hardcoded Tailwind color classes in palette components
+- Supabase settings hook ready (localStorage fallback until keys provided)
+- Settings use dot-prefix keys: `palette.cardPadding`, `palette.h1FontSize`, etc.
+- Clean barrel export from `client/src/palette/index.ts`
 
 ## Key Features
-- Color palette generator (hex input → Tailwind shades 50-950)
+- Color palette generator (hex input + native color picker -> Tailwind shades 50-950)
 - Light/Dark mode toggle for the main site
 - Light/Dark preview toggle for the example components area
-- 17 example UI component previews that react to color changes
+- Design Token controls panel (card padding, radius, font sizes, spacing, border width)
+- 17 example UI component previews that react to color and token changes
 - Copy hex values on click
+- Supabase-ready settings persistence (with upsert ON CONFLICT)
 
 ## Project Structure
 ```
 client/src/
-├── components/
-│   ├── theme-provider.tsx     # Light/dark mode context
-│   ├── color-palette.tsx      # Color input + shade generation
-│   └── examples/              # All preview UI components
-│       ├── hero-section.tsx
-│       ├── categories-grid.tsx
-│       ├── finance-cards.tsx
-│       ├── newsletter-list.tsx
-│       ├── schedule-timeline.tsx
-│       ├── profile-card.tsx
-│       ├── revenue-chart.tsx
-│       ├── pricing-plans.tsx
-│       ├── ticket-list.tsx
-│       ├── course-cards.tsx
-│       ├── stats-cards.tsx
-│       ├── settings-cards.tsx
-│       ├── button-states.tsx
-│       ├── calendar-widget.tsx
-│       ├── pagination-preview.tsx
-│       ├── book-preview.tsx
-│       └── stats-chart.tsx
-├── lib/
-│   ├── color-utils.ts         # Hex/HSL conversion, shade generation
-│   └── queryClient.ts
+├── palette/                    # Self-contained, portable palette module
+│   ├── index.ts               # Barrel export (clean entry point)
+│   ├── types.ts               # All TypeScript interfaces
+│   ├── components/
+│   │   ├── palette-page.tsx   # Main page component (self-contained)
+│   │   ├── color-palette.tsx  # Color input + shade generation
+│   │   ├── token-controls.tsx # Design token sliders
+│   │   └── examples/          # 17 preview UI components
+│   │       ├── hero-section.tsx
+│   │       ├── categories-grid.tsx
+│   │       ├── finance-cards.tsx
+│   │       ├── newsletter-list.tsx
+│   │       ├── schedule-timeline.tsx
+│   │       ├── profile-card.tsx
+│   │       ├── revenue-chart.tsx
+│   │       ├── pricing-plans.tsx
+│   │       ├── ticket-list.tsx
+│   │       ├── course-cards.tsx
+│   │       ├── stats-cards.tsx
+│   │       ├── settings-cards.tsx
+│   │       ├── button-states.tsx
+│   │       ├── calendar-widget.tsx
+│   │       ├── pagination-preview.tsx
+│   │       ├── book-preview.tsx
+│   │       └── stats-chart.tsx
+│   ├── hooks/
+│   │   ├── useTheme.ts        # Light/dark mode context
+│   │   ├── usePalette.ts      # Color state management
+│   │   └── useSettings.ts     # Design token persistence (localStorage + Supabase)
+│   ├── lib/
+│   │   ├── color-utils.ts     # Hex/HSL conversion, shade generation
+│   │   └── supabase.ts        # Supabase client (optional)
+│   └── styles/
+│       └── tokens.css         # CSS custom property definitions
+├── components/ui/             # shadcn/ui base components
 ├── pages/
-│   └── home.tsx               # Main dashboard page
-└── index.css                  # CSS variables, theme tokens, preview scoping
+│   └── home.tsx               # Renders PalettePage
+└── App.tsx                    # Router + providers
 
-## Design Tokens
-- Primary: #2200FF (deep blue/violet)
-- Font: Inter (sans), JetBrains Mono (mono)
-- Uses HSL-based CSS custom properties
-- Preview area uses scoped CSS classes (.dark-preview, .light-preview) 
+## Turborepo Extraction
+The entire `client/src/palette/` directory can be moved to `packages/palette/src/` in a Turborepo monorepo. It has:
+- No path alias dependencies
+- Clean barrel export
+- "use client" on all interactive components
+- Relative imports only
+- Self-contained PalettePage component
 ```

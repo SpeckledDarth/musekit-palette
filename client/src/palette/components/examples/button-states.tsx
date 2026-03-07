@@ -1,0 +1,59 @@
+"use client";
+
+import type { ExampleComponentProps } from "../../types";
+
+export function ButtonStates({ primaryColor }: ExampleComponentProps) {
+  const states = ["Default", "Hover", "Active", "Disabled"];
+  const variants = [
+    { name: "Primary", bgColor: primaryColor, textColor: "var(--contrast-high)", border: false },
+    { name: "Secondary", bgColor: "var(--secondary-bg)", textColor: "var(--foreground-color)", border: false },
+    { name: "Tertiary", bgColor: "transparent", textColor: "var(--foreground-color)", border: true },
+  ];
+
+  return (
+    <div
+      style={{
+        backgroundColor: "var(--card-bg)",
+        border: "var(--border-width, 1px) solid var(--border-color)",
+        borderRadius: "var(--card-radius, 8px)",
+        padding: "var(--card-padding, 20px)",
+      }}
+      data-testid="example-button-states"
+    >
+      <div className="grid grid-cols-4 gap-2 mb-3">
+        {states.map((state) => (
+          <div key={state} className="text-center font-medium" style={{ fontSize: "var(--small-font-size, 10px)", color: "var(--muted-fg)" }}>
+            {state}
+          </div>
+        ))}
+      </div>
+      {variants.map((variant) => (
+        <div key={variant.name} className="grid grid-cols-4 gap-2 mb-2">
+          {states.map((state) => {
+            const isDisabled = state === "Disabled";
+            const isHover = state === "Hover";
+            const isActive = state === "Active";
+            return (
+              <button
+                key={state}
+                disabled={isDisabled}
+                className={`py-2 px-3 rounded-md font-medium transition-all ${
+                  isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+                } ${isHover ? "brightness-110" : ""} ${isActive ? "brightness-90 scale-[0.98]" : ""}`}
+                style={{
+                  fontSize: "var(--small-font-size, 10px)",
+                  backgroundColor: variant.bgColor,
+                  color: variant.textColor,
+                  border: variant.border ? "var(--border-width, 1px) solid var(--border-color)" : "none",
+                }}
+                data-testid={`button-${variant.name.toLowerCase()}-${state.toLowerCase()}`}
+              >
+                {variant.name}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,68 @@
+:root {
+  --palette-primary: #2200FF;
+
+  --card-bg: hsl(0 0% 100%);
+  --card-fg: hsl(0 0% 9%);
+  --background-color: hsl(0 0% 100%);
+  --foreground-color: hsl(0 0% 9%);
+  --border-color: hsl(0 0% 92%);
+  --muted-fg: hsl(0 0% 45%);
+  --secondary-bg: hsl(0 0% 96%);
+  --secondary-fg: hsl(0 0% 9%);
+  --accent-bg: hsl(0 0% 96%);
+
+  --contrast-high: #FFFFFF;
+  --contrast-dark: #111111;
+  --status-success: #22c55e;
+  --status-danger: #ef4444;
+  --status-warning: #f59e0b;
+  --status-info: #3b82f6;
+  --status-muted: #9ca3af;
+
+  --card-padding: 20px;
+  --card-radius: 8px;
+  --h1-font-size: 24px;
+  --h2-font-size: 14px;
+  --body-font-size: 14px;
+  --small-font-size: 10px;
+  --spacing-unit: 16px;
+  --border-width: 1px;
+}
+
+.dark {
+  --card-bg: hsl(0 0% 12%);
+  --card-fg: hsl(0 0% 98%);
+  --background-color: hsl(0 0% 7%);
+  --foreground-color: hsl(0 0% 98%);
+  --border-color: hsl(0 0% 18%);
+  --muted-fg: hsl(0 0% 60%);
+  --secondary-bg: hsl(0 0% 18%);
+  --secondary-fg: hsl(0 0% 98%);
+  --accent-bg: hsl(0 0% 16%);
+}
+
+.palette-preview-dark {
+  --card-bg: hsl(0 0% 12%);
+  --card-fg: hsl(0 0% 98%);
+  --background-color: hsl(0 0% 6%);
+  --foreground-color: hsl(0 0% 98%);
+  --border-color: hsl(0 0% 18%);
+  --muted-fg: hsl(0 0% 60%);
+  --secondary-bg: hsl(0 0% 18%);
+  --secondary-fg: hsl(0 0% 98%);
+  --accent-bg: hsl(0 0% 16%);
+  color: hsl(0 0% 98%);
+}
+
+.palette-preview-light {
+  --card-bg: hsl(0 0% 100%);
+  --card-fg: hsl(0 0% 9%);
+  --background-color: hsl(0 0% 100%);
+  --foreground-color: hsl(0 0% 9%);
+  --border-color: hsl(0 0% 92%);
+  --muted-fg: hsl(0 0% 45%);
+  --secondary-bg: hsl(0 0% 96%);
+  --secondary-fg: hsl(0 0% 9%);
+  --accent-bg: hsl(0 0% 96%);
+  color: hsl(0 0% 9%);
+}

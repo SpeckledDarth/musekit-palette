@@ -1,8 +1,7 @@
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, Legend } from "recharts";
+"use client";
 
-interface StatsChartProps {
-  primaryColor: string;
-}
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
+import type { ExampleComponentProps } from "../../types";
 
 const data = [
   { month: "Jan", views: 4000, clicks: 2400, sales: 1200 },
@@ -19,12 +18,22 @@ const data = [
   { month: "Dec", views: 8500, clicks: 5100, sales: 2550 },
 ];
 
-export function StatsChart({ primaryColor }: StatsChartProps) {
+export function StatsChart({ primaryColor }: ExampleComponentProps) {
   return (
-    <div className="rounded-lg bg-card border border-card-border p-5" data-testid="example-stats-chart">
+    <div
+      style={{
+        backgroundColor: "var(--card-bg)",
+        border: "var(--border-width, 1px) solid var(--border-color)",
+        borderRadius: "var(--card-radius, 8px)",
+        padding: "var(--card-padding, 20px)",
+      }}
+      data-testid="example-stats-chart"
+    >
       <div className="flex items-center justify-between gap-2 mb-4">
-        <h3 className="text-sm font-semibold">Stats</h3>
-        <span className="text-xs text-muted-foreground">This year</span>
+        <h3 className="font-semibold" style={{ fontSize: "var(--h2-font-size, 14px)", color: "var(--foreground-color)" }}>
+          Stats
+        </h3>
+        <span style={{ fontSize: "var(--small-font-size, 10px)", color: "var(--muted-fg)" }}>This year</span>
       </div>
       <div className="h-[160px]">
         <ResponsiveContainer width="100%" height="100%">
@@ -33,41 +42,20 @@ export function StatsChart({ primaryColor }: StatsChartProps) {
               dataKey="month"
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+              tick={{ fontSize: 10, fill: "var(--muted-fg)" }}
             />
             <YAxis hide />
             <Tooltip
               contentStyle={{
-                backgroundColor: "hsl(var(--card))",
-                border: "1px solid hsl(var(--border))",
+                backgroundColor: "var(--card-bg)",
+                border: "1px solid var(--border-color)",
                 borderRadius: "6px",
                 fontSize: "12px",
               }}
             />
-            <Line
-              type="monotone"
-              dataKey="views"
-              stroke={primaryColor}
-              strokeWidth={2}
-              dot={false}
-              name="Views"
-            />
-            <Line
-              type="monotone"
-              dataKey="clicks"
-              stroke={`${primaryColor}80`}
-              strokeWidth={1.5}
-              dot={false}
-              name="Clicks"
-            />
-            <Line
-              type="monotone"
-              dataKey="sales"
-              stroke={`${primaryColor}40`}
-              strokeWidth={1.5}
-              dot={false}
-              name="Sales"
-            />
+            <Line type="monotone" dataKey="views" stroke={primaryColor} strokeWidth={2} dot={false} name="Views" />
+            <Line type="monotone" dataKey="clicks" stroke={`${primaryColor}80`} strokeWidth={1.5} dot={false} name="Clicks" />
+            <Line type="monotone" dataKey="sales" stroke={`${primaryColor}40`} strokeWidth={1.5} dot={false} name="Sales" />
           </LineChart>
         </ResponsiveContainer>
       </div>
