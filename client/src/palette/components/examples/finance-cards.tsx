@@ -1,12 +1,12 @@
 "use client";
 
-import { Home, GraduationCap, Heart } from "lucide-react";
+import { Camera, MessageSquareQuote, Heart } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
 const items = [
-  { title: "Home Renovation", total: "$10,000", spent: "$8,250", remaining: "$1,750", progress: 82, icon: Home },
-  { title: "Education & Courses", total: "$40,000", spent: "$19,500", remaining: "$20,500", progress: 49, icon: GraduationCap },
-  { title: "Health & Wellness", total: "$5,500", spent: "$3,000", remaining: "$2,500", progress: 55, icon: Heart },
+  { title: "Home Renovation", total: "$10.000", spent: "$8.250", remaining: "$1.750", progress: 82, icon: Camera },
+  { title: "Education & Courses", total: "$40.000", spent: "$19.500", remaining: "$20.500", progress: 49, icon: MessageSquareQuote },
+  { title: "Health & Wellness", total: "$5.500", spent: "$3.000", remaining: "$2.500", progress: 55, icon: Heart },
 ];
 
 export function FinanceCards({ primaryColor }: ExampleComponentProps) {
@@ -25,17 +25,20 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
           data-testid={`finance-card-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
         >
           <div
-            className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-            style={{ backgroundColor: `${primaryColor}15` }}
+            className="w-10 h-10 flex items-center justify-center flex-shrink-0"
+            style={{
+              backgroundColor: primaryColor,
+              borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
+            }}
           >
-            <item.icon className="w-5 h-5" style={{ color: primaryColor }} />
+            <item.icon className="w-5 h-5" style={{ color: "var(--contrast-high)" }} />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h4 className="font-medium" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
+              <h4 className="font-semibold" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
                 {item.title}
               </h4>
-              <span className="font-semibold" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
+              <span className="font-bold" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
                 {item.total}
               </span>
             </div>
@@ -49,8 +52,8 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
               />
             </div>
             <div className="flex justify-between gap-2" style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>
-              <span>Spent: {item.spent}</span>
-              <span>Remaining: {item.remaining}</span>
+              <span>{item.spent}</span>
+              <span>{item.remaining}</span>
             </div>
           </div>
         </div>
