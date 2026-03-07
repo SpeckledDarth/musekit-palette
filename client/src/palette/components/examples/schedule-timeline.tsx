@@ -38,15 +38,12 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
       <div className="space-y-4">
         {events.map((event, i) => (
           <div key={i} className="flex gap-4" data-testid={`schedule-event-${i}`}>
-            <div className="flex-shrink-0 w-16 text-right">
+            <div className="flex-shrink-0 w-20 text-right">
               <span
                 className="font-bold leading-none"
                 style={{ fontSize: "var(--h1-font-size, 40px)", color: "var(--foreground-color)" }}
               >
-                {event.hour.split(":")[0]}
-                <span style={{ fontSize: "calc(var(--h1-font-size, 40px) * 0.65)" }}>
-                  :{event.hour.split(":")[1]}
-                </span>
+                {event.hour.split(":")[0]}:{event.hour.split(":")[1]}
               </span>
               <span
                 className="block font-medium"
