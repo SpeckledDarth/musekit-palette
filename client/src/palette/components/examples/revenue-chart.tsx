@@ -26,7 +26,7 @@ export function RevenueChart({ primaryColor }: ExampleComponentProps) {
         <h3
           className="font-semibold"
           style={{
-            fontSize: "var(--h2-font-size, 16px)",
+            fontSize: "var(--h3-font-size, 16px)",
             color: "var(--foreground-color)",
           }}
         >
@@ -67,7 +67,7 @@ export function RevenueChart({ primaryColor }: ExampleComponentProps) {
         <span
           className="font-bold"
           style={{
-            fontSize: "var(--h1-font-size, 30px)",
+            fontSize: "var(--h1-font-size, 40px)",
             color: "var(--foreground-color)",
           }}
         >

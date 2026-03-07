@@ -47,13 +47,13 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
       <h3
         className="font-semibold mb-4"
         style={{
-          fontSize: "var(--h2-font-size, 16px)",
+          fontSize: "var(--h3-font-size, 16px)",
           color: "var(--foreground-color)",
         }}
       >
         Pricing plans
       </h3>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {plans.map((plan) => {
           const Icon = plan.icon;
           return (

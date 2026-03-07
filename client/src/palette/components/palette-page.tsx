@@ -39,6 +39,7 @@ function PalettePageInner() {
     root.style.setProperty("--card-radius", tokens.cardRadius);
     root.style.setProperty("--h1-font-size", tokens.h1FontSize);
     root.style.setProperty("--h2-font-size", tokens.h2FontSize);
+    root.style.setProperty("--h3-font-size", tokens.h3FontSize);
     root.style.setProperty("--body-font-size", tokens.bodyFontSize);
     root.style.setProperty("--small-font-size", tokens.smallFontSize);
     root.style.setProperty("--spacing-unit", tokens.spacingUnit);
@@ -140,12 +141,13 @@ function PalettePageInner() {
               style={{
                 border: "1px solid var(--border-color)",
                 backgroundColor: "var(--background-color)",
+                fontFamily: "'Inter', sans-serif",
               }}
               data-testid="examples-preview-area"
             >
               <div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  <div className="lg:col-span-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[30px]">
+                  <div className="md:col-span-2">
                     <HeroSection primaryColor={baseColor} />
                   </div>
                   <div>
@@ -163,19 +165,19 @@ function PalettePageInner() {
                   <div>
                     <ProfileCard primaryColor={baseColor} />
                   </div>
-                  <div className="lg:col-span-2">
+                  <div className="md:col-span-2">
                     <RevenueChart primaryColor={baseColor} />
                   </div>
-                  <div className="lg:col-span-3">
+                  <div className="md:col-span-2 lg:col-span-3">
                     <PricingPlans primaryColor={baseColor} />
                   </div>
                   <div>
                     <TicketList primaryColor={baseColor} />
                   </div>
-                  <div className="lg:col-span-3">
+                  <div className="md:col-span-2 lg:col-span-3">
                     <StatsCards primaryColor={baseColor} />
                   </div>
-                  <div className="lg:col-span-2">
+                  <div className="md:col-span-2">
                     <SettingsCards primaryColor={baseColor} />
                   </div>
                   <div>
@@ -193,7 +195,7 @@ function PalettePageInner() {
                   <div>
                     <ButtonStates primaryColor={baseColor} />
                   </div>
-                  <div className="lg:col-span-2">
+                  <div className="md:col-span-2">
                     <CourseCards primaryColor={baseColor} />
                   </div>
                 </div>

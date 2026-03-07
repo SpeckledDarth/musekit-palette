@@ -36,11 +36,11 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
     >
       <h3
         className="font-semibold mb-5"
-        style={{ fontSize: "var(--h2-font-size, 16px)", color: "var(--foreground-color)" }}
+        style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
       >
         Categories
       </h3>
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {categories.map(({ name, icon: Icon }) => (
           <div
             key={name}

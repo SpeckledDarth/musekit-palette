@@ -23,7 +23,7 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
       <div className="flex items-center justify-between gap-2 mb-5">
         <h3
           className="font-semibold"
-          style={{ fontSize: "var(--h2-font-size, 16px)", color: "var(--foreground-color)" }}
+          style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
         >
           Schedule
         </h3>
@@ -41,10 +41,10 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
             <div className="flex-shrink-0 w-16 text-right">
               <span
                 className="font-bold leading-none"
-                style={{ fontSize: "var(--h1-font-size, 30px)", color: "var(--foreground-color)" }}
+                style={{ fontSize: "var(--h1-font-size, 40px)", color: "var(--foreground-color)" }}
               >
                 {event.hour.split(":")[0]}
-                <span style={{ fontSize: "calc(var(--h1-font-size, 30px) * 0.65)" }}>
+                <span style={{ fontSize: "calc(var(--h1-font-size, 40px) * 0.65)" }}>
                   :{event.hour.split(":")[1]}
                 </span>
               </span>

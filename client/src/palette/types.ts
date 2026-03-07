@@ -16,6 +16,7 @@ export interface DesignTokens {
   cardRadius: string;
   h1FontSize: string;
   h2FontSize: string;
+  h3FontSize: string;
   bodyFontSize: string;
   smallFontSize: string;
   spacingUnit: string;
@@ -25,8 +26,9 @@ export interface DesignTokens {
 export const defaultDesignTokens: DesignTokens = {
   cardPadding: "24px",
   cardRadius: "20px",
-  h1FontSize: "30px",
-  h2FontSize: "16px",
+  h1FontSize: "40px",
+  h2FontSize: "30px",
+  h3FontSize: "16px",
   bodyFontSize: "15px",
   smallFontSize: "12px",
   spacingUnit: "16px",

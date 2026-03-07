@@ -27,7 +27,7 @@ export function HeroSection({ primaryColor }: ExampleComponentProps) {
         </div>
         <h2
           className="font-bold mb-2"
-          style={{ fontSize: "var(--h1-font-size, 30px)", color: "var(--contrast-high)", lineHeight: 1.15 }}
+          style={{ fontSize: "var(--h1-font-size, 40px)", color: "var(--contrast-high)", lineHeight: 1.15 }}
         >
           Increase your revenue by 3x
         </h2>

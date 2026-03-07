@@ -50,7 +50,7 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
               {isSelected && <Check className="w-3 h-3" style={{ color: "var(--contrast-high)" }} />}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-medium" style={{ fontSize: "var(--h2-font-size, 16px)", color: "var(--foreground-color)" }}>
+              <p className="font-medium" style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}>
                 {item.title}
               </p>
               <p style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>

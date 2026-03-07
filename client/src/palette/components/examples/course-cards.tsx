@@ -23,7 +23,7 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
       <div className="flex items-center justify-between gap-2 mb-4">
         <h3
           className="font-semibold"
-          style={{ fontSize: "var(--h2-font-size, 16px)", color: "var(--foreground-color)" }}
+          style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
         >
           Continue Watching
         </h3>
@@ -36,7 +36,7 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {courses.map((course) => (
           <div
             key={course.title}

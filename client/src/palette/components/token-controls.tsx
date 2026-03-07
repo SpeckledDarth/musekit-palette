@@ -19,7 +19,8 @@ interface TokenSliderProps {
 }
 
 function TokenSlider({ label, value, min, max, unit, onChange }: TokenSliderProps) {
-  const numericValue = parseFloat(value);
+  const parsed = parseFloat(value);
+  const numericValue = Number.isNaN(parsed) ? min : Math.max(min, Math.min(max, parsed));
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -128,18 +129,26 @@ export function TokenControls({ tokens, onUpdateToken, onReset }: TokenControlsP
             <TokenSlider
               label="H1 Font Size"
               value={tokens.h1FontSize}
-              min={16}
-              max={48}
+              min={24}
+              max={56}
               unit="px"
               onChange={(v) => onUpdateToken("h1FontSize", v)}
             />
             <TokenSlider
               label="H2 Font Size"
               value={tokens.h2FontSize}
-              min={12}
-              max={32}
+              min={16}
+              max={48}
               unit="px"
               onChange={(v) => onUpdateToken("h2FontSize", v)}
+            />
+            <TokenSlider
+              label="H3 Font Size"
+              value={tokens.h3FontSize}
+              min={12}
+              max={24}
+              unit="px"
+              onChange={(v) => onUpdateToken("h3FontSize", v)}
             />
             <TokenSlider
               label="Body Font Size"

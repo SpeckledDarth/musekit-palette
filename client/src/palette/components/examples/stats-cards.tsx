@@ -11,7 +11,7 @@ const stats = [
 
 export function StatsCards({ primaryColor }: ExampleComponentProps) {
   return (
-    <div className="grid grid-cols-3 gap-3" data-testid="example-stats">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" data-testid="example-stats">
       {stats.map((stat) => (
         <div
           key={stat.title}
@@ -31,7 +31,7 @@ export function StatsCards({ primaryColor }: ExampleComponentProps) {
           </p>
           <p
             className="font-bold"
-            style={{ fontSize: "var(--h1-font-size, 30px)", color: "var(--foreground-color)" }}
+            style={{ fontSize: "var(--h1-font-size, 40px)", color: "var(--foreground-color)" }}
           >
             {stat.value}
           </p>

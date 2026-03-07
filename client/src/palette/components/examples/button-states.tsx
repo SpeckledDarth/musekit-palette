@@ -20,7 +20,7 @@ export function ButtonStates({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-button-states"
     >
-      <div className="grid grid-cols-4 gap-3 mb-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
         {states.map((state) => (
           <div
             key={state}
@@ -32,7 +32,7 @@ export function ButtonStates({ primaryColor }: ExampleComponentProps) {
         ))}
       </div>
       {variants.map((variant) => (
-        <div key={variant.name} className="grid grid-cols-4 gap-3 mb-3 last:mb-0">
+        <div key={variant.name} className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3 last:mb-0">
           {states.map((state) => {
             const isDisabled = state === "Disabled";
             const isHover = state === "Hover";

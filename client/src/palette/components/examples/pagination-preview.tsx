@@ -23,7 +23,7 @@ export function PaginationPreview({ primaryColor }: ExampleComponentProps) {
         PAGE 22 OF 197
       </p>
       <div
-        className="flex items-center justify-center gap-1.5"
+        className="flex items-center justify-center gap-1.5 flex-wrap"
         style={{ borderRadius: "var(--card-radius, 20px)" }}
       >
         <button

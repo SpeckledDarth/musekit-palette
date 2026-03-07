@@ -29,7 +29,7 @@ export function ProfileCard({ primaryColor }: ExampleComponentProps) {
       </div>
       <h3
         className="font-semibold"
-        style={{ fontSize: "var(--h2-font-size, 16px)", color: "var(--foreground-color)" }}
+        style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
       >
         Sarah Jones
       </h3>

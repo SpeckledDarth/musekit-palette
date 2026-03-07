@@ -43,7 +43,7 @@ export function SettingsCards({ primaryColor }: ExampleComponentProps) {
             <item.icon className="w-5 h-5" style={{ color: primaryColor }} />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold" style={{ fontSize: "var(--h2-font-size, 16px)", color: "var(--foreground-color)" }}>
+            <h4 className="font-semibold" style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}>
               {item.title}
             </h4>
             <p className="mt-0.5 leading-relaxed" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--muted-fg)" }}>

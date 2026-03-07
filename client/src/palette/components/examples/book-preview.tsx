@@ -22,7 +22,7 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
       </p>
       <h3
         className="font-bold leading-tight mb-4"
-        style={{ fontSize: "var(--h1-font-size, 30px)", color: "var(--foreground-color)" }}
+        style={{ fontSize: "var(--h1-font-size, 40px)", color: "var(--foreground-color)" }}
       >
         Design Principles Handbook
       </h3>

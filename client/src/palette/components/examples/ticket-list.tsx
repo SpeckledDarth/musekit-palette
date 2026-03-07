@@ -51,7 +51,7 @@ export function TicketList({ primaryColor }: ExampleComponentProps) {
       <h3
         className="font-semibold mb-4"
         style={{
-          fontSize: "var(--h2-font-size, 16px)",
+          fontSize: "var(--h3-font-size, 16px)",
           color: "var(--foreground-color)",
         }}
       >

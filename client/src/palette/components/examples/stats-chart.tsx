@@ -30,7 +30,7 @@ export function StatsChart({ primaryColor }: ExampleComponentProps) {
       <div className="flex items-center justify-between gap-2 mb-5">
         <h3
           className="font-semibold"
-          style={{ fontSize: "var(--h2-font-size, 16px)", color: "var(--foreground-color)" }}
+          style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
         >
           Stats
         </h3>
