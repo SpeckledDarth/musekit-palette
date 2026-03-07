@@ -36,6 +36,7 @@ const plans = [
 export function PricingPlans({ primaryColor }: ExampleComponentProps) {
   return (
     <div
+      className="h-full flex flex-col"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
@@ -53,7 +54,7 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
       >
         Pricing plans
       </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
         {plans.map((plan) => {
           const Icon = plan.icon;
           return (
@@ -115,7 +116,7 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
               </div>
 
               <p
-                className="mb-4 leading-relaxed"
+                className="flex-1 leading-relaxed"
                 style={{
                   fontSize: "var(--small-font-size, 12px)",
                   opacity: 0.7,
@@ -125,7 +126,7 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
               </p>
 
               <button
-                className="mt-auto py-2 transition-colors font-medium"
+                className="mt-4 py-2 transition-colors font-medium"
                 style={{
                   fontSize: "var(--small-font-size, 12px)",
                   borderRadius: "calc(var(--card-radius, 20px) / 2)",

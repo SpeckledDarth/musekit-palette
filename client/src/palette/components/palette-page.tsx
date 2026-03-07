@@ -236,10 +236,10 @@ function PalettePageInner() {
                 <div>
                   <ProfileCard primaryColor={baseColor} />
                 </div>
-                <div className="md:col-span-2">
+                <div>
                   <RevenueChart primaryColor={baseColor} />
                 </div>
-                <div className="md:col-span-2 lg:col-span-3">
+                <div className="md:col-span-2">
                   <PricingPlans primaryColor={baseColor} />
                 </div>
                 <div>

@@ -14,6 +14,7 @@ const data = [
 export function RevenueChart({ primaryColor }: ExampleComponentProps) {
   return (
     <div
+      className="h-full flex flex-col"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
@@ -85,7 +86,7 @@ export function RevenueChart({ primaryColor }: ExampleComponentProps) {
         </span>
       </div>
 
-      <div className="h-[160px]">
+      <div className="flex-1 min-h-[160px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} barCategoryGap="20%">
             <XAxis
