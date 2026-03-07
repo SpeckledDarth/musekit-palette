@@ -52,26 +52,17 @@ function TokenSlider({ label, value, min, max, unit, onChange }: TokenSliderProp
 
 export function TokenControls({ tokens, onUpdateToken, onReset }: TokenControlsProps) {
   return (
-    <div
-      className="rounded-lg p-5"
-      style={{
-        backgroundColor: "var(--card-bg)",
-        border: "var(--border-width, 1px) solid var(--border-color)",
-      }}
-      data-testid="token-controls"
-    >
+    <div data-testid="token-controls">
       <div className="flex items-center justify-between gap-2 mb-5">
-        <h3 className="text-sm font-semibold" style={{ color: "var(--foreground-color)" }}>
-          Design Tokens
-        </h3>
         <button
           onClick={onReset}
-          className="p-1.5 rounded-md transition-colors"
-          style={{ color: "var(--muted-fg)" }}
+          className="flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-md transition-colors hover:opacity-70"
+          style={{ color: "var(--muted-fg)", border: "1px solid var(--border-color)" }}
           data-testid="button-reset-tokens"
           title="Reset to defaults"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-3 h-3" />
+          Reset
         </button>
       </div>
 

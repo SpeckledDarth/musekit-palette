@@ -24,7 +24,7 @@ A design system dashboard inspired by Coolors.co's Tailwind page. Serves as a si
 - Color palette generator (hex input + native color picker -> Tailwind shades 50-950)
 - Light/Dark mode toggle for the main site
 - Light/Dark preview toggle for the example components area
-- Design Token controls panel (card padding, radius, font sizes incl. H3, spacing, border width)
+- Design Token controls in a collapsible left sidebar (card padding, radius, font sizes incl. H3, spacing, border width)
 - 17 example UI component previews matching Coolors.co Tailwind visual baseline
 - Responsive grid: 3-col desktop, 2-col tablet, 1-col mobile with 30px gap
 - Font: Inter (Google Fonts) applied to preview area

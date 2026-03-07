@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Moon, Sun, Palette } from "lucide-react";
+import { Moon, Sun, Palette, PanelLeftClose, PanelLeft } from "lucide-react";
 import { ThemeContext, useThemeState, useTheme } from "../hooks/useTheme";
 import { usePalette } from "../hooks/usePalette";
 import { useSettings } from "../hooks/useSettings";
@@ -25,12 +25,25 @@ import { PaginationPreview } from "./examples/pagination-preview";
 import { BookPreview } from "./examples/book-preview";
 import { StatsChart } from "./examples/stats-chart";
 
+const SIDEBAR_WIDTH = 280;
+
 function PalettePageInner() {
   const { theme, toggleTheme } = useTheme();
   const { baseColor, updateColor } = usePalette("#2200FF");
   const { tokens, updateToken, resetTokens } = useSettings();
   const [previewTheme, setPreviewTheme] = useState<"light" | "dark">("light");
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+  );
+  const [sidebarOpen, setSidebarOpen] = useState(isDesktop);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -52,90 +65,149 @@ function PalettePageInner() {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "var(--background-color)" }}>
-      <header
-        className="sticky top-0 z-50"
+    <div className="min-h-screen flex" style={{ backgroundColor: "var(--background-color)" }}>
+      <aside
+        className="fixed top-0 left-0 h-full z-40 flex flex-col transition-transform duration-200 ease-in-out"
         style={{
-          backgroundColor: "var(--background-color)",
-          borderBottom: "1px solid var(--border-color)",
-          backdropFilter: "blur(8px)",
+          width: SIDEBAR_WIDTH,
+          backgroundColor: "var(--card-bg)",
+          borderRight: "1px solid var(--border-color)",
+          transform: sidebarOpen ? "translateX(0)" : `translateX(-${SIDEBAR_WIDTH}px)`,
         }}
+        data-testid="sidebar-tokens"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <Palette className="w-5 h-5" style={{ color: baseColor }} />
-            <h1 className="text-lg font-semibold" style={{ color: "var(--foreground-color)" }}>
-              Tailwind Colors
-            </h1>
-          </div>
-          <p className="hidden sm:block text-sm" style={{ color: "var(--muted-fg)" }}>
-            Create, preview and export your Tailwind CSS palette
-          </p>
+        <div
+          className="h-14 flex items-center justify-between px-4 shrink-0"
+          style={{ borderBottom: "1px solid var(--border-color)" }}
+        >
+          <span className="text-sm font-semibold" style={{ color: "var(--foreground-color)" }}>
+            Design Tokens
+          </span>
           <button
-            onClick={toggleTheme}
-            className="p-2 rounded-md transition-colors"
-            style={{ color: "var(--foreground-color)" }}
-            data-testid="button-theme-toggle"
+            onClick={() => setSidebarOpen(false)}
+            className="p-1.5 rounded-md transition-colors hover:opacity-70"
+            style={{ color: "var(--muted-fg)" }}
+            data-testid="button-sidebar-close"
           >
-            {theme === "light" ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+            <PanelLeftClose className="w-4 h-4" />
           </button>
         </div>
-      </header>
-
-      {copyMessage && (
-        <div
-          className="fixed top-20 right-4 z-50 px-4 py-2 rounded-md font-medium text-sm shadow-lg"
-          style={{ backgroundColor: baseColor, color: "var(--contrast-high)" }}
-          data-testid="toast-copy"
-        >
-          {copyMessage}
+        <div className="flex-1 overflow-y-auto p-4">
+          <TokenControls
+            tokens={tokens}
+            onUpdateToken={updateToken}
+            onReset={resetTokens}
+          />
         </div>
+      </aside>
+
+      {sidebarOpen && !isDesktop && (
+        <div
+          className="fixed inset-0 z-30 bg-black/30"
+          onClick={() => setSidebarOpen(false)}
+        />
       )}
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <section className="mb-12">
-          <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
-            <div />
-            <div
-              className="flex items-center gap-0 rounded-lg p-1"
-              style={{ backgroundColor: "var(--secondary-bg)" }}
-            >
-              <button
-                onClick={() => setPreviewTheme("light")}
-                className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                style={{
-                  backgroundColor: previewTheme === "light" ? "var(--background-color)" : "transparent",
-                  color: previewTheme === "light" ? "var(--foreground-color)" : "var(--muted-fg)",
-                  boxShadow: previewTheme === "light" ? "0 1px 2px rgba(0,0,0,0.05)" : "none",
-                }}
-                data-testid="button-preview-light"
-              >
-                Light
-              </button>
-              <button
-                onClick={() => setPreviewTheme("dark")}
-                className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                style={{
-                  backgroundColor: previewTheme === "dark" ? "var(--background-color)" : "transparent",
-                  color: previewTheme === "dark" ? "var(--foreground-color)" : "var(--muted-fg)",
-                  boxShadow: previewTheme === "dark" ? "0 1px 2px rgba(0,0,0,0.05)" : "none",
-                }}
-                data-testid="button-preview-dark"
-              >
-                Dark
-              </button>
+      <div
+        className="flex-1 min-w-0 flex flex-col transition-[margin] duration-200 ease-in-out"
+        style={{
+          marginLeft: sidebarOpen && isDesktop ? SIDEBAR_WIDTH : 0,
+        }}
+      >
+        <header
+          className="sticky top-0 z-20"
+          style={{
+            backgroundColor: "var(--background-color)",
+            borderBottom: "1px solid var(--border-color)",
+            backdropFilter: "blur(8px)",
+          }}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              {!sidebarOpen && (
+                <button
+                  onClick={() => setSidebarOpen(true)}
+                  className="p-1.5 rounded-md transition-colors hover:opacity-70"
+                  style={{ color: "var(--foreground-color)" }}
+                  data-testid="button-sidebar-open"
+                >
+                  <PanelLeft className="w-5 h-5" />
+                </button>
+              )}
+              <div className="flex items-center gap-2">
+                <Palette className="w-5 h-5" style={{ color: baseColor }} />
+                <h1 className="text-lg font-semibold" style={{ color: "var(--foreground-color)" }}>
+                  Tailwind Colors
+                </h1>
+              </div>
             </div>
+            <p className="hidden sm:block text-sm" style={{ color: "var(--muted-fg)" }}>
+              Create, preview and export your Tailwind CSS palette
+            </p>
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-md transition-colors"
+              style={{ color: "var(--foreground-color)" }}
+              data-testid="button-theme-toggle"
+            >
+              {theme === "light" ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+            </button>
           </div>
+        </header>
 
-          <ColorPalette baseColor={baseColor} onColorChange={updateColor} onCopy={handleCopy} />
-        </section>
+        {copyMessage && (
+          <div
+            className="fixed top-20 right-4 z-50 px-4 py-2 rounded-md font-medium text-sm shadow-lg"
+            style={{ backgroundColor: baseColor, color: "var(--contrast-high)" }}
+            data-testid="toast-copy"
+          >
+            {copyMessage}
+          </div>
+        )}
 
-        <section>
-          <h2 className="text-lg font-semibold mb-6" style={{ color: "var(--foreground-color)" }}>
-            Examples
-          </h2>
+        <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+          <section className="mb-12">
+            <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
+              <div />
+              <div
+                className="flex items-center gap-0 rounded-lg p-1"
+                style={{ backgroundColor: "var(--secondary-bg)" }}
+              >
+                <button
+                  onClick={() => setPreviewTheme("light")}
+                  className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
+                  style={{
+                    backgroundColor: previewTheme === "light" ? "var(--background-color)" : "transparent",
+                    color: previewTheme === "light" ? "var(--foreground-color)" : "var(--muted-fg)",
+                    boxShadow: previewTheme === "light" ? "0 1px 2px rgba(0,0,0,0.05)" : "none",
+                  }}
+                  data-testid="button-preview-light"
+                >
+                  Light
+                </button>
+                <button
+                  onClick={() => setPreviewTheme("dark")}
+                  className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
+                  style={{
+                    backgroundColor: previewTheme === "dark" ? "var(--background-color)" : "transparent",
+                    color: previewTheme === "dark" ? "var(--foreground-color)" : "var(--muted-fg)",
+                    boxShadow: previewTheme === "dark" ? "0 1px 2px rgba(0,0,0,0.05)" : "none",
+                  }}
+                  data-testid="button-preview-dark"
+                >
+                  Dark
+                </button>
+              </div>
+            </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
+            <ColorPalette baseColor={baseColor} onColorChange={updateColor} onCopy={handleCopy} />
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold mb-6" style={{ color: "var(--foreground-color)" }}>
+              Examples
+            </h2>
+
             <div
               className={`rounded-xl p-6 ${previewTheme === "dark" ? "palette-preview-dark" : "palette-preview-light"}`}
               style={{
@@ -145,126 +217,116 @@ function PalettePageInner() {
               }}
               data-testid="examples-preview-area"
             >
-              <div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[30px]">
-                  <div className="md:col-span-2">
-                    <HeroSection primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <CategoriesGrid primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <FinanceCards primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <NewsletterList primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <ScheduleTimeline primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <ProfileCard primaryColor={baseColor} />
-                  </div>
-                  <div className="md:col-span-2">
-                    <RevenueChart primaryColor={baseColor} />
-                  </div>
-                  <div className="md:col-span-2 lg:col-span-3">
-                    <PricingPlans primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <TicketList primaryColor={baseColor} />
-                  </div>
-                  <div className="md:col-span-2 lg:col-span-3">
-                    <StatsCards primaryColor={baseColor} />
-                  </div>
-                  <div className="md:col-span-2">
-                    <SettingsCards primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <CalendarWidget primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <BookPreview primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <StatsChart primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <PaginationPreview primaryColor={baseColor} />
-                  </div>
-                  <div>
-                    <ButtonStates primaryColor={baseColor} />
-                  </div>
-                  <div className="md:col-span-2">
-                    <CourseCards primaryColor={baseColor} />
-                  </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[30px]">
+                <div className="md:col-span-2">
+                  <HeroSection primaryColor={baseColor} />
+                </div>
+                <div>
+                  <CategoriesGrid primaryColor={baseColor} />
+                </div>
+                <div>
+                  <FinanceCards primaryColor={baseColor} />
+                </div>
+                <div>
+                  <NewsletterList primaryColor={baseColor} />
+                </div>
+                <div>
+                  <ScheduleTimeline primaryColor={baseColor} />
+                </div>
+                <div>
+                  <ProfileCard primaryColor={baseColor} />
+                </div>
+                <div className="md:col-span-2">
+                  <RevenueChart primaryColor={baseColor} />
+                </div>
+                <div className="md:col-span-2 lg:col-span-3">
+                  <PricingPlans primaryColor={baseColor} />
+                </div>
+                <div>
+                  <TicketList primaryColor={baseColor} />
+                </div>
+                <div className="md:col-span-2 lg:col-span-3">
+                  <StatsCards primaryColor={baseColor} />
+                </div>
+                <div className="md:col-span-2">
+                  <SettingsCards primaryColor={baseColor} />
+                </div>
+                <div>
+                  <CalendarWidget primaryColor={baseColor} />
+                </div>
+                <div>
+                  <BookPreview primaryColor={baseColor} />
+                </div>
+                <div>
+                  <StatsChart primaryColor={baseColor} />
+                </div>
+                <div>
+                  <PaginationPreview primaryColor={baseColor} />
+                </div>
+                <div>
+                  <ButtonStates primaryColor={baseColor} />
+                </div>
+                <div className="md:col-span-2">
+                  <CourseCards primaryColor={baseColor} />
                 </div>
               </div>
             </div>
+          </section>
+        </main>
 
-            <div className="space-y-4">
-              <TokenControls
-                tokens={tokens}
-                onUpdateToken={updateToken}
-                onReset={resetTokens}
-              />
+        <footer
+          className="sticky bottom-0 z-20"
+          style={{
+            backgroundColor: "var(--background-color)",
+            borderTop: "1px solid var(--border-color)",
+            backdropFilter: "blur(8px)",
+          }}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div
+                className="w-8 h-8 rounded-md cursor-pointer relative"
+                style={{ backgroundColor: baseColor }}
+                data-testid="footer-color-swatch"
+              >
+                <input
+                  type="color"
+                  value={baseColor}
+                  onChange={(e) => updateColor(e.target.value)}
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  data-testid="input-color-picker"
+                />
+              </div>
+              <span className="font-mono text-sm font-medium" style={{ color: "var(--foreground-color)" }} data-testid="text-current-hex">
+                {baseColor.replace("#", "").toUpperCase()}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                className="px-4 py-1.5 rounded-md text-xs font-medium"
+                style={{ backgroundColor: baseColor, color: "var(--contrast-high)" }}
+                data-testid="button-generate"
+              >
+                Generate
+              </button>
+              <button
+                className="px-4 py-1.5 rounded-md text-xs font-medium"
+                style={{ border: "1px solid var(--border-color)", color: "var(--foreground-color)" }}
+                data-testid="button-explore"
+              >
+                Explore
+              </button>
+              <button
+                className="px-4 py-1.5 rounded-md text-xs font-medium"
+                style={{ border: "1px solid var(--border-color)", color: "var(--foreground-color)" }}
+                data-testid="button-export"
+              >
+                Export
+              </button>
             </div>
           </div>
-        </section>
-      </main>
-
-      <footer
-        className="sticky bottom-0 z-50"
-        style={{
-          backgroundColor: "var(--background-color)",
-          borderTop: "1px solid var(--border-color)",
-          backdropFilter: "blur(8px)",
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-8 h-8 rounded-md cursor-pointer relative"
-              style={{ backgroundColor: baseColor }}
-              data-testid="footer-color-swatch"
-            >
-              <input
-                type="color"
-                value={baseColor}
-                onChange={(e) => updateColor(e.target.value)}
-                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                data-testid="input-color-picker"
-              />
-            </div>
-            <span className="font-mono text-sm font-medium" style={{ color: "var(--foreground-color)" }} data-testid="text-current-hex">
-              {baseColor.replace("#", "").toUpperCase()}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              className="px-4 py-1.5 rounded-md text-xs font-medium"
-              style={{ backgroundColor: baseColor, color: "var(--contrast-high)" }}
-              data-testid="button-generate"
-            >
-              Generate
-            </button>
-            <button
-              className="px-4 py-1.5 rounded-md text-xs font-medium"
-              style={{ border: "1px solid var(--border-color)", color: "var(--foreground-color)" }}
-              data-testid="button-explore"
-            >
-              Explore
-            </button>
-            <button
-              className="px-4 py-1.5 rounded-md text-xs font-medium"
-              style={{ border: "1px solid var(--border-color)", color: "var(--foreground-color)" }}
-              data-testid="button-export"
-            >
-              Export
-            </button>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
     </div>
   );
 }
