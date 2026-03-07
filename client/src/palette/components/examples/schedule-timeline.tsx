@@ -12,6 +12,7 @@ const events = [
 export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
   return (
     <div
+      className="h-full flex flex-col"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
@@ -35,7 +36,7 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
           <Plus className="w-4 h-4" style={{ color: primaryColor }} />
         </button>
       </div>
-      <div className="space-y-2">
+      <div className="flex-1 flex flex-col justify-between gap-2">
         {events.map((event, i) => (
           <div
             key={i}

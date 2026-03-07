@@ -15,6 +15,7 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
 
   return (
     <div
+      className="h-full flex flex-col"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
@@ -23,7 +24,7 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-newsletter"
     >
-      <div className="space-y-2">
+      <div className="flex-1 flex flex-col justify-between">
         {newsletters.map((item, i) => {
           const isSelected = selected === i;
           return (

@@ -6,7 +6,7 @@ import type { ExampleComponentProps } from "../../types";
 export function HeroSection({ primaryColor }: ExampleComponentProps) {
   return (
     <div
-      className="flex flex-col justify-between min-h-[240px]"
+      className="h-full flex flex-col justify-between min-h-[240px]"
       style={{
         background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
         borderRadius: "var(--card-radius, 20px)",

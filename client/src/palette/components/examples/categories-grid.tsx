@@ -26,6 +26,7 @@ const categories = [
 export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
   return (
     <div
+      className="h-full flex flex-col"
       style={{
         backgroundColor: "var(--card-bg)",
         border: "var(--border-width, 1px) solid var(--border-color)",
@@ -40,7 +41,7 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
       >
         Categories
       </h3>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-4 content-center">
         {categories.map(({ name, icon: Icon }) => (
           <div
             key={name}
