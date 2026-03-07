@@ -1,0 +1,62 @@
+CRITICAL STACK RULES — Do not deviate from these:
+
+Framework: Next.js 14.2.18 (App Router)
+  - Do NOT use Next.js 15. Stay on 14.2.x.
+  - Use App Router (/app directory), NOT Pages Router.
+  - All interactive components need "use client" at the top.
+
+React: ^18.3.0
+  - No React 19. No Server Components for interactive UI.
+
+Styling: Tailwind CSS v3.4.x + CSS Variables
+  - Do NOT use Tailwind v4. It breaks PostCSS.
+  - Use class strategy for dark mode: darkMode: 'class' in tailwind.config.
+  - All theming uses CSS custom properties (--card-padding, --card-radius, etc.).
+  - No hardcoded Tailwind color classes (no text-green-600, bg-red-100, etc.).
+  - Use CSS variable references: p-[var(--card-padding)], rounded-[var(--card-radius)], etc.
+
+UI Components: shadcn/ui pattern (copy-paste, not installed as a package)
+  - Radix UI primitives (@radix-ui/react-*) for accessible components.
+  - class-variance-authority (CVA) for component variants.
+  - clsx + tailwind-merge for className merging (cn() helper).
+  - lucide-react for icons.
+
+Database: Supabase (@supabase/supabase-js ^2.45.0)
+  - Settings stored in a `settings` table: id (uuid PK), key (text, unique), value (text).
+  - Keys use dot-prefix: palette.cardPadding, palette.h1FontSize, etc.
+  - Upsert with ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value.
+  - Secrets needed: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
+
+Notifications: sonner (toast library)
+
+TypeScript: ^5.5.0, strict mode
+
+Package versions that matter:
+  next: 14.2.18
+  react: ^18.3.0
+  react-dom: ^18.3.0
+  tailwindcss: ^3.4.0
+  @supabase/supabase-js: ^2.45.0
+  lucide-react: ^0.400.0
+  sonner: ^1.4.0
+  class-variance-authority: ^0.7.0
+  clsx: ^2.1.0
+  tailwind-merge: ^2.3.0
+  @radix-ui/react-dialog: ^1.1.7
+  @radix-ui/react-tabs: ^1.1.4
+  @radix-ui/react-switch: ^1.1.4
+  @radix-ui/react-select: ^2.1.7
+  @radix-ui/react-separator: ^1.1.3
+  @radix-ui/react-label: ^2.1.3
+  @radix-ui/react-slot: ^1.2.0
+  @radix-ui/react-tooltip: ^1.2.0
+
+KEY INTEGRATION REQUIREMENT:
+This page will eventually be extracted and integrated into a Turborepo monorepo
+as a package under packages/palette. When building:
+  - Keep all palette-related code in clearly separated files (types, hooks, components, styles).
+  - Export everything from a clean index.ts.
+  - No tight coupling to the app's routing or layout — the PalettePage component
+    should be self-contained and importable.
+  - Use relative imports within the palette code, not path aliases that would break
+    when moved to a different package.
