@@ -122,7 +122,7 @@ function PalettePageInner() {
             backdropFilter: "blur(8px)",
           }}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+          <div className="px-[30px] h-14 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               {!sidebarOpen && (
                 <button
@@ -165,7 +165,7 @@ function PalettePageInner() {
           </div>
         )}
 
-        <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+        <main className="flex-1 w-full px-[30px] py-8">
           <section className="mb-12">
             <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
               <div />
@@ -282,7 +282,7 @@ function PalettePageInner() {
             backdropFilter: "blur(8px)",
           }}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+          <div className="px-[30px] h-14 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div
                 className="w-8 h-8 rounded-md cursor-pointer relative"

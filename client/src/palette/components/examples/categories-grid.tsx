@@ -50,12 +50,12 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
             <div
               className="flex items-center justify-center rounded-full"
               style={{
-                width: 48,
-                height: 48,
+                width: 60,
+                height: 60,
                 backgroundColor: `${primaryColor}15`,
               }}
             >
-              <Icon style={{ width: 22, height: 22, color: primaryColor }} />
+              <Icon style={{ width: 28, height: 28, color: primaryColor }} />
             </div>
             <span
               className="text-center font-medium leading-tight"
