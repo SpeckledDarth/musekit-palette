@@ -1,7 +1,7 @@
-# Tailwind Colors - Design System Dashboard
+# Palette Pipeline - Design System Dashboard
 
 ## Overview
-A design system dashboard inspired by Coolors.co's Tailwind page. Serves as a single source of truth CSS control center for a SaaS application. Users can input a hex color and see it applied across 18 real-world UI component previews. Designed to be extracted into a Turborepo monorepo as `packages/palette`.
+A design system dashboard inspired by Coolors.co's Tailwind page. Serves as the **single source of truth** CSS control center for the Musekit SaaS platform. Users pick a primary color, select a style preset for their use case, customize fonts/spacing/shadows, and see changes applied across 18 real-world UI component previews. Designed to be extracted as `packages/palette` in a Turborepo monorepo.
 
 ## Architecture
 - **Frontend**: React 18 + TypeScript with Vite, Tailwind CSS v3.4, shadcn/ui components
@@ -11,8 +11,30 @@ A design system dashboard inspired by Coolors.co's Tailwind page. Serves as a si
 - **State**: React hooks (localStorage persistence, Supabase-ready)
 - **Styling**: All CSS custom properties (no hardcoded Tailwind color classes in palette module)
 
+## Style Preset System
+8 use-case presets that bundle typography, spacing, shadows, fonts, and border style into one-click configurations:
+
+| Preset | Fonts (Body / Heading) | Key Traits |
+|--------|----------------------|------------|
+| Clean & Airy | DM Sans / Inter | 24px padding, 20px radius, subtle shadow, general SaaS |
+| Compact & Dense | Inter / Inter | 16px padding, 8px radius, no shadow, tight spacing, analytics |
+| Bold & Modern | Outfit / Space Grotesk | 28px padding, 16px radius, strong shadow, large headings |
+| Minimal | Inter / Inter | 20px padding, 12px radius, no shadow, no borders, dev tools |
+| Playful & Friendly | Nunito / Nunito | 24px padding, 28px radius, medium shadow, community apps |
+| Corporate & Professional | Lato / Lato | 20px padding, 8px radius, subtle shadow, enterprise B2B |
+| Editorial & Content | Source Serif 4 / Playfair Display | 32px padding, 12px radius, serif headings, publishing |
+| Dashboard & Technical | JetBrains Mono / Space Grotesk | 16px padding, 4px radius, no shadow, admin panels |
+
+### Override Model
+1. **Default** = baseline token values (what we built as the initial design)
+2. **Style Preset** = one-click bundle that overrides Default with curated values
+3. **Advanced Overrides** = individual fine-tuning on top of the active preset
+4. **Reset to Defaults** = escape hatch back to baseline
+
+Presets are persisted to localStorage (key: `palette-style-preset`). The `useStylePreset` hook manages preset application/clearing.
+
 ## Reactive Shade System
-When the user changes the primary color, `generateTailwindShades(baseColor)` runs in `palette-page.tsx`'s `useEffect` and injects `--palette-50` through `--palette-950` as CSS variables on `:root`. All 11 shade stops update reactively on every color change.
+When the user changes the primary color, `generateTailwindShades(baseColor)` runs in `palette-page.tsx`'s `useEffect` and injects `--palette-50` through `--palette-950` as CSS variables on `:root`.
 
 ### Semantic Color Tokens
 Defined in `tokens.css` for all 4 theme scopes (`:root`, `.dark`, `.palette-preview-light`, `.palette-preview-dark`):
@@ -28,136 +50,110 @@ Defined in `tokens.css` for all 4 theme scopes (`:root`, `.dark`, `.palette-prev
 | `--text-accent` | `--palette-600` | `--palette-300` |
 | `--icon-primary` | `#000000` | `#FFFFFF` |
 | `--icon-on-primary` | `--palette-50` | `--palette-950` |
-| `--gradient-from` | `--palette-400` | `--palette-600` |
-| `--gradient-to` | `--palette-600` | `--palette-800` |
-| `--gradient-fill` | `linear-gradient(135deg, ...)` | `linear-gradient(135deg, ...)` |
-| `--gradient-fill-text` | `linear-gradient(90deg, ...)` | `linear-gradient(90deg, ...)` |
-| `--chart-primary` | `--palette-600` | `--palette-400` |
-| `--chart-secondary` | `--palette-300` | `--palette-600` |
-| `--chart-tertiary` | `--palette-100` | `--palette-800` |
-| `--accent-shade-a` | `--palette-300` | `--palette-100` |
-| `--accent-shade-b` | `--palette-500` | `--palette-300` |
-| `--accent-shade-c` | `--palette-700` | `--palette-500` |
+| `--accent-shade-a/b/c` | `300/500/700` | `100/300/500` |
+| `--accent-rand-1–5` | `300–700` | `300–700` (universal) |
+
+### New Design Tokens (v2)
+| Token | CSS Variable | Default | Description |
+|-------|-------------|---------|-------------|
+| `bodyFont` | `--body-font` | Inter | Body text font family |
+| `headingFont` | `--heading-font` | Inter | Heading font family |
+| `shadowStyle` | `--shadow-style` | subtle | Box shadow (none/subtle/medium/strong) |
+| `letterSpacing` | `--letter-spacing` | 0px | Letter spacing |
+| `lineHeight` | `--line-height` | 1.5 | Line height |
+
+Shadow style mapping:
+- `none` → `none`
+- `subtle` → `0 1px 3px rgba(0,0,0,0.08)`
+- `medium` → `0 4px 12px rgba(0,0,0,0.12)`
+- `strong` → `0 8px 24px rgba(0,0,0,0.16)`
 
 ### Accent Shade Model
-- **Light mode (300–950)**: Darker tones that are visible against the light background
-- **Dark mode (50–700)**: Lighter tones that are visible against the dark background
-- Three accent shade tokens (`--accent-shade-a`, `--accent-shade-b`, `--accent-shade-c`) provide varied spectrum usage across components
-- Five randomizable accent tokens (`--accent-rand-1` through `--accent-rand-5`) map to `--palette-300` through `--palette-700` — universal range for both light and dark modes
-  - Used by `categories-grid` and `finance-cards` with Fisher-Yates shuffle for randomized assignment
-  - Icon color is always white (`var(--contrast-high)`) — universal contrast against the 300–700 mid-spectrum range
+- Universal 300–700 range for both light and dark modes via `--accent-rand-1` through `--accent-rand-5`
+- Icon color is always white (`var(--contrast-high)`)
 
 ### Recharts Exception
 SVG `stroke`/`fill` attributes in recharts `<Line>`, `<Bar>` components cannot resolve CSS variables. These components still receive the raw `primaryColor` hex prop directly.
 
+## Font System
+- 12 curated Google Fonts: Inter, Plus Jakarta Sans, DM Sans, Poppins, Nunito, Lato, Merriweather, Playfair Display, Source Serif 4, JetBrains Mono, Space Grotesk, Outfit
+- Dynamic loading via `loadGoogleFont()` — injects `<link>` tags into `<head>` on demand
+- No duplicate loading — tracked via `loadedFonts` Set
+- `--body-font` and `--heading-font` CSS vars applied to the preview container
+- Font loader: `client/src/palette/lib/font-loader.ts`
+
 ## Card Background Standard
-All neutral cards use `rgba(255, 255, 255, 0.1)` (white at 10% transparency) via `--card-bg`. This creates a subtle glass overlay effect on any background color. Exceptions:
-- **hero-section**: Uses `var(--gradient-fill)` background
-- **settings-cards inner cards**: Use `var(--gradient-fill)` background
-- **book-preview**: Uses `var(--gradient-fill)` background
+All neutral cards use `rgba(255, 255, 255, 0.1)` via `--card-bg`. Exceptions: hero-section, settings-cards, book-preview use `var(--gradient-fill)`.
 
 ## Site Background Defaults
-- **Light mode**: `#FFFFFF` (pure white)
-- **Dark mode**: `#000000` (pure black)
-- Overridable via the **Background** accordion in the sidebar (`bgLight` / `bgDark` in `DesignTokens`)
-- CSS variable `--background-color` is injected on `:root` and preview container based on current theme and overrides
+- **Light mode**: `#FFFFFF`, **Dark mode**: `#000000`
+- Overridable in Advanced Overrides → Surfaces & Backgrounds
 
 ## Gradient System
-Configurable gradient system with sidebar controls:
-- **Toggle**: On/off switch enables/disables gradients globally
-- **Shade Stops**: Select 2–3 shade stops from the 50–950 spectrum (default: [400, 600])
-- **Angle**: Configurable gradient angle (default: 135°)
-- **CSS Variables**: `--gradient-fill` and `--gradient-fill-text` are injected reactively
-  - When enabled: `linear-gradient({angle}deg, var(--palette-{stop1}), var(--palette-{stop2}), ...)`
-  - When disabled: falls back to `var(--surface-primary-strong)` (solid color)
-- **Persistence**: Gradient config persisted to localStorage via `useGradientConfig` hook
-- **Components using gradients**: `hero-section.tsx`, `settings-cards.tsx`, `book-preview.tsx` — all use `var(--gradient-fill)`
+Configurable gradient system with sidebar controls (toggle, 2–3 shade stops, angle). Persisted via `useGradientConfig` hook.
 
-## Sidebar Accordion Layout
-The sidebar is organized into 5 collapsible accordion sections:
-1. **Primary Color** (always visible, fixed) — hex input field + native color picker swatch
-2. **Background** (default closed) — light/dark background color overrides with color pickers + hex inputs
-3. **Gradient** (default closed) — on/off toggle, shade stop chips (2–3 selectable), angle slider, gradient preview bar
-4. **Layout** (default closed) — card padding, card radius, spacing unit, border width sliders + Reset All button
-5. **Typography** (default closed) — H1/H2/H3/Body/Small font size sliders
+## Export / Import / Reset
+- **Export Config**: Downloads full state as `musekit-palette-config.json` (tokens, gradient, baseColor, preset)
+- **Import Config**: Reads JSON file and applies all settings
+- **Reset to Defaults**: Clears preset, resets all tokens and gradient config to baseline
 
-Each section is independently expandable/collapsible using the `SidebarAccordion` component.
+## Sidebar Layout
+The sidebar (300px fixed width) is organized as:
+1. **Brand Colors** (always visible) — Primary color picker + hex input
+2. **Gradients** (accordion) — On/off toggle, shade stop chips, angle slider, preview
+3. **Style Preset** (always visible section) — 2-col grid of 8 clickable use-case preset cards
+4. **Fonts** (always visible section) — Body Font + Heading Font dropdowns (Google Fonts)
+5. **Advanced Overrides** (accordion, default closed)
+   - Sub: **Typography Scale** — H1-Small font size sliders + letter spacing + line height
+   - Sub: **Cards & Containers** — Card padding, radius, border width + shadow style selector
+   - Sub: **Surfaces & Backgrounds** — Light/dark background color pickers
+   - Sub: **Spacing** — Spacing unit slider
+6. **Export / Import / Reset** (always visible at bottom)
 
 ## Stack Compliance
 - All palette components have `"use client"` directives (Next.js App Router ready)
 - All imports within palette module use relative paths (no `@/` aliases)
-- CSS variable-driven theming: `var(--card-padding)`, `var(--card-radius)`, etc.
-- No hardcoded Tailwind color classes in palette components
+- CSS variable-driven theming throughout
 - Supabase settings hook ready (localStorage fallback until keys provided)
-- Settings use dot-prefix keys: `palette.cardPadding`, `palette.h1FontSize`, etc.
+- Settings use dot-prefix keys: `palette.cardPadding`, `palette.bodyFont`, etc.
 - Clean barrel export from `client/src/palette/index.ts`
-
-## Key Features
-- Color palette generator (hex input + native color picker -> Tailwind shades 50-950)
-- Light/Dark mode toggle for the main site
-- Light/Dark preview toggle for the example components area
-- Sidebar with 5 collapsible accordion sections (Primary Color, Background, Gradient, Layout, Typography)
-- Background color override for light and dark modes
-- Configurable gradient system (on/off, 2–3 shade stops, angle control)
-- 18 example UI component previews matching Coolors.co Tailwind visual baseline
-- Responsive grid: 3-col desktop, 2-col tablet, 1-col mobile with 30px gap
-- Font: Inter (Google Fonts) applied to preview area
-- All example components responsive internally (pricing/stats/course: 1→3 cols, categories/buttons: 2→4 cols)
-- Default design tokens: 20px border-radius, 24px padding, 40/30/16/15/12px typography scale (H1/H2/H3/Body/Small)
-- All components use CSS variable tokens — no hardcoded colors or sizes
-- Copy hex values on click
-- Supabase-ready settings persistence (with upsert ON CONFLICT)
 
 ## Project Structure
 ```
 client/src/
-├── palette/                    # Self-contained, portable palette module
-│   ├── index.ts               # Barrel export (clean entry point)
-│   ├── types.ts               # All TypeScript interfaces (incl. GradientConfig, bgLight/bgDark)
+├── palette/
+│   ├── index.ts               # Barrel export
+│   ├── types.ts               # DesignTokens, StylePreset, GradientConfig interfaces + defaults
+│   ├── data/
+│   │   └── style-presets.ts   # 8 use-case preset definitions
 │   ├── components/
-│   │   ├── palette-page.tsx   # Main page component (shade + gradient + bg injection + layout)
+│   │   ├── palette-page.tsx   # Main page (injection, sidebar, preview grid)
 │   │   ├── color-palette.tsx  # Color input + shade generation
-│   │   ├── token-controls.tsx # Design token sliders (supports section prop: "layout" | "typography")
-│   │   ├── sidebar-accordion.tsx # Collapsible accordion section component
-│   │   ├── gradient-controls.tsx # Gradient toggle, shade stop chips, angle slider, preview
-│   │   └── examples/          # 18 preview UI components (all semantic-token driven)
-│   │       ├── hero-section.tsx      # Uses var(--gradient-fill)
-│   │       ├── categories-grid.tsx
-│   │       ├── finance-cards.tsx
-│   │       ├── newsletter-list.tsx
-│   │       ├── schedule-timeline.tsx
-│   │       ├── profile-card.tsx
-│   │       ├── revenue-chart.tsx
-│   │       ├── pricing-plans.tsx
-│   │       ├── ticket-list.tsx
-│   │       ├── course-cards.tsx
-│   │       ├── stats-cards.tsx
-│   │       ├── settings-cards.tsx    # Uses var(--gradient-fill)
-│   │       ├── trend-chart.tsx
-│   │       ├── svg-illustration.tsx
-│   │       ├── button-states.tsx
-│   │       ├── calendar-widget.tsx
-│   │       ├── book-preview.tsx      # Uses var(--gradient-fill)
-│   │       └── stats-chart.tsx
+│   │   ├── token-controls.tsx # Sliders + shadow selector (sections: typography/cards/spacing)
+│   │   ├── sidebar-accordion.tsx # Collapsible accordion component
+│   │   ├── gradient-controls.tsx # Gradient toggle, stops, angle, preview
+│   │   ├── style-preset-grid.tsx # 2-col grid of 8 preset cards
+│   │   ├── font-selector.tsx  # Body/Heading font dropdowns
+│   │   ├── export-import.tsx  # Export/Import/Reset buttons
+│   │   └── examples/          # 18 preview UI components
 │   ├── hooks/
 │   │   ├── useTheme.ts        # Light/dark mode context
 │   │   ├── usePalette.ts      # Color state management
 │   │   ├── useSettings.ts     # Design token persistence (localStorage + Supabase)
-│   │   └── useGradientConfig.ts # Gradient config persistence (localStorage)
-│   ├── assets/                 # Colocated images (portable with module)
-│   │   ├── profile_sarah.png  # Profile card headshot
-│   │   ├── avatar_*.png       # Ticket list user avatars (4)
-│   │   ├── course_*.png       # Course card thumbnails (3)
-│   │   └── book_cover_graphic.png  # Book preview decorative graphic
+│   │   ├── useGradientConfig.ts # Gradient config persistence
+│   │   └── useStylePreset.ts  # Preset selection, application, clearing
+│   ├── assets/                # Colocated images
 │   ├── lib/
-│   │   ├── color-utils.ts     # Hex/HSL conversion, shade generation, generateTailwindShades()
+│   │   ├── color-utils.ts     # Shade generation
+│   │   ├── font-loader.ts     # Google Fonts dynamic loading
 │   │   └── supabase.ts        # Supabase client (optional)
 │   └── styles/
-│       └── tokens.css         # CSS custom property definitions + semantic shade tokens + gradient defaults
+│       └── tokens.css         # CSS custom properties (all 4 scopes)
 ├── components/ui/             # shadcn/ui base components
 ├── pages/
 │   └── home.tsx               # Renders PalettePage
 └── App.tsx                    # Router + providers
+```
 
 ## Turborepo Extraction
 The entire `client/src/palette/` directory can be moved to `packages/palette/src/` in a Turborepo monorepo. It has:
@@ -166,4 +162,3 @@ The entire `client/src/palette/` directory can be moved to `packages/palette/src
 - "use client" on all interactive components
 - Relative imports only
 - Self-contained PalettePage component
-```

@@ -1,13 +1,11 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
 import type { DesignTokens } from "../types";
 
 interface TokenControlsProps {
   tokens: DesignTokens;
   onUpdateToken: (key: keyof DesignTokens, value: string) => void;
-  onReset: () => void;
-  section?: "layout" | "typography";
+  section?: "typography" | "cards" | "spacing";
 }
 
 interface TokenSliderProps {
@@ -15,11 +13,12 @@ interface TokenSliderProps {
   value: string;
   min: number;
   max: number;
+  step?: number;
   unit: string;
   onChange: (value: string) => void;
 }
 
-function TokenSlider({ label, value, min, max, unit, onChange }: TokenSliderProps) {
+function TokenSlider({ label, value, min, max, step = 1, unit, onChange }: TokenSliderProps) {
   const parsed = parseFloat(value);
   const numericValue = Number.isNaN(parsed) ? min : Math.max(min, Math.min(max, parsed));
 
@@ -44,7 +43,7 @@ function TokenSlider({ label, value, min, max, unit, onChange }: TokenSliderProp
         type="range"
         min={min}
         max={max}
-        step={1}
+        step={step}
         value={numericValue}
         onChange={(e) => onChange(`${e.target.value}${unit}`)}
         className="w-full"
@@ -54,72 +53,43 @@ function TokenSlider({ label, value, min, max, unit, onChange }: TokenSliderProp
   );
 }
 
-export function TokenControls({ tokens, onUpdateToken, onReset, section }: TokenControlsProps) {
-  const showLayout = !section || section === "layout";
-  const showTypography = !section || section === "typography";
+interface ShadowSelectorProps {
+  value: string;
+  onChange: (value: string) => void;
+}
 
+function ShadowSelector({ value, onChange }: ShadowSelectorProps) {
+  const options = ["none", "subtle", "medium", "strong"];
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="text-xs font-medium" style={{ color: "var(--foreground-color)" }}>
+        Shadow Style
+      </label>
+      <div className="grid grid-cols-4 gap-1">
+        {options.map((opt) => (
+          <button
+            key={opt}
+            onClick={() => onChange(opt)}
+            className="px-2 py-1.5 rounded text-[10px] font-medium capitalize transition-colors cursor-pointer"
+            style={{
+              backgroundColor: value === opt ? "var(--accent-shade-b)" : "var(--secondary-bg)",
+              color: value === opt ? "var(--contrast-high)" : "var(--muted-fg)",
+              border: value === opt ? "none" : "1px solid var(--border-color)",
+            }}
+            data-testid={`shadow-${opt}`}
+          >
+            {opt}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function TokenControls({ tokens, onUpdateToken, section }: TokenControlsProps) {
   return (
     <div data-testid="token-controls">
-      {showLayout && (
-        <div className="space-y-4">
-          <TokenSlider
-            label="Card Padding"
-            value={tokens.cardPadding}
-            min={8}
-            max={40}
-            unit="px"
-            onChange={(v) => onUpdateToken("cardPadding", v)}
-          />
-          <TokenSlider
-            label="Card Radius"
-            value={tokens.cardRadius}
-            min={0}
-            max={32}
-            unit="px"
-            onChange={(v) => onUpdateToken("cardRadius", v)}
-          />
-          <TokenSlider
-            label="Spacing Unit"
-            value={tokens.spacingUnit}
-            min={4}
-            max={32}
-            unit="px"
-            onChange={(v) => onUpdateToken("spacingUnit", v)}
-          />
-          <TokenSlider
-            label="Border Width"
-            value={tokens.borderWidth}
-            min={0}
-            max={4}
-            unit="px"
-            onChange={(v) => onUpdateToken("borderWidth", v)}
-          />
-          {section === "layout" && (
-            <button
-              onClick={onReset}
-              className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md transition-colors mt-1"
-              style={{
-                color: "var(--muted-fg)",
-                border: "1px solid var(--border-color)",
-                backgroundColor: "transparent",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "var(--secondary-bg)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "transparent";
-              }}
-              data-testid="button-reset-tokens"
-              title="Reset all tokens to defaults"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Reset All
-            </button>
-          )}
-        </div>
-      )}
-
-      {showTypography && (
+      {section === "typography" && (
         <div className="space-y-4">
           <TokenSlider
             label="H1 Font Size"
@@ -160,6 +130,70 @@ export function TokenControls({ tokens, onUpdateToken, onReset, section }: Token
             max={16}
             unit="px"
             onChange={(v) => onUpdateToken("smallFontSize", v)}
+          />
+          <TokenSlider
+            label="Letter Spacing"
+            value={tokens.letterSpacing}
+            min={-1}
+            max={3}
+            step={0.1}
+            unit="px"
+            onChange={(v) => onUpdateToken("letterSpacing", v)}
+          />
+          <TokenSlider
+            label="Line Height"
+            value={tokens.lineHeight}
+            min={1}
+            max={2.2}
+            step={0.1}
+            unit=""
+            onChange={(v) => onUpdateToken("lineHeight", v)}
+          />
+        </div>
+      )}
+
+      {section === "cards" && (
+        <div className="space-y-4">
+          <TokenSlider
+            label="Card Padding"
+            value={tokens.cardPadding}
+            min={8}
+            max={40}
+            unit="px"
+            onChange={(v) => onUpdateToken("cardPadding", v)}
+          />
+          <TokenSlider
+            label="Card Radius"
+            value={tokens.cardRadius}
+            min={0}
+            max={32}
+            unit="px"
+            onChange={(v) => onUpdateToken("cardRadius", v)}
+          />
+          <TokenSlider
+            label="Border Width"
+            value={tokens.borderWidth}
+            min={0}
+            max={4}
+            unit="px"
+            onChange={(v) => onUpdateToken("borderWidth", v)}
+          />
+          <ShadowSelector
+            value={tokens.shadowStyle}
+            onChange={(v) => onUpdateToken("shadowStyle", v)}
+          />
+        </div>
+      )}
+
+      {section === "spacing" && (
+        <div className="space-y-4">
+          <TokenSlider
+            label="Spacing Unit"
+            value={tokens.spacingUnit}
+            min={4}
+            max={32}
+            unit="px"
+            onChange={(v) => onUpdateToken("spacingUnit", v)}
           />
         </div>
       )}

@@ -7,10 +7,15 @@ import { usePalette } from "../hooks/usePalette";
 import { generateTailwindShades, isValidHex } from "../lib/color-utils";
 import { useSettings } from "../hooks/useSettings";
 import { useGradientConfig } from "../hooks/useGradientConfig";
+import { useStylePreset } from "../hooks/useStylePreset";
+import { loadGoogleFont } from "../lib/font-loader";
 import { ColorPalette, findClosestShade } from "./color-palette";
 import { TokenControls } from "./token-controls";
 import { SidebarAccordion } from "./sidebar-accordion";
 import { GradientControls } from "./gradient-controls";
+import { StylePresetGrid } from "./style-preset-grid";
+import { FontSelector } from "./font-selector";
+import { ExportImport } from "./export-import";
 import { HeroSection } from "./examples/hero-section";
 import { CategoriesGrid } from "./examples/categories-grid";
 import { FinanceCards } from "./examples/finance-cards";
@@ -25,19 +30,26 @@ import { StatsCards } from "./examples/stats-cards";
 import { SettingsCards } from "./examples/settings-cards";
 import { ButtonStates } from "./examples/button-states";
 import { CalendarWidget } from "./examples/calendar-widget";
-
 import { BookPreview } from "./examples/book-preview";
 import { StatsChart } from "./examples/stats-chart";
 import { TrendChart } from "./examples/trend-chart";
 import { SvgIllustration } from "./examples/svg-illustration";
 
-const SIDEBAR_WIDTH = 280;
+const SIDEBAR_WIDTH = 300;
+
+const SHADOW_MAP: Record<string, string> = {
+  none: "none",
+  subtle: "0 1px 3px rgba(0,0,0,0.08)",
+  medium: "0 4px 12px rgba(0,0,0,0.12)",
+  strong: "0 8px 24px rgba(0,0,0,0.16)",
+};
 
 function PalettePageInner() {
   const { theme, toggleTheme } = useTheme();
   const { baseColor, updateColor } = usePalette("#2200FF");
   const { tokens, updateToken, resetTokens } = useSettings();
-  const { gradientConfig, updateGradientConfig } = useGradientConfig();
+  const { gradientConfig, updateGradientConfig, resetGradientConfig } = useGradientConfig();
+  const { activePresetId, applyPreset, clearPreset } = useStylePreset(updateToken, resetTokens);
   const [previewTheme, setPreviewTheme] = useState<"light" | "dark">("light");
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -50,6 +62,11 @@ function PalettePageInner() {
   useEffect(() => {
     setHexInput(baseColor.replace("#", ""));
   }, [baseColor]);
+
+  useEffect(() => {
+    loadGoogleFont(tokens.bodyFont);
+    loadGoogleFont(tokens.headingFont);
+  }, [tokens.bodyFont, tokens.headingFont]);
 
   const handleHexInput = useCallback(
     (value: string) => {
@@ -89,6 +106,11 @@ function PalettePageInner() {
     root.style.setProperty("--small-font-size", tokens.smallFontSize);
     root.style.setProperty("--spacing-unit", tokens.spacingUnit);
     root.style.setProperty("--border-width", tokens.borderWidth);
+    root.style.setProperty("--body-font", `'${tokens.bodyFont}', sans-serif`);
+    root.style.setProperty("--heading-font", `'${tokens.headingFont}', sans-serif`);
+    root.style.setProperty("--shadow-style", SHADOW_MAP[tokens.shadowStyle] || SHADOW_MAP.subtle);
+    root.style.setProperty("--letter-spacing", tokens.letterSpacing);
+    root.style.setProperty("--line-height", tokens.lineHeight);
 
     const shades = generateTailwindShades(baseColor);
     const closest = findClosestShade(baseColor, shades);
@@ -126,6 +148,34 @@ function PalettePageInner() {
     setTimeout(() => setCopyMessage(null), 2000);
   };
 
+  const handleImport = (config: {
+    tokens?: Partial<typeof tokens>;
+    gradientConfig?: Partial<typeof gradientConfig>;
+    baseColor?: string;
+    presetId?: string | null;
+  }) => {
+    if (config.tokens) {
+      (Object.keys(config.tokens) as (keyof typeof tokens)[]).forEach((key) => {
+        const val = config.tokens![key];
+        if (val !== undefined) updateToken(key, val as string);
+      });
+    }
+    if (config.gradientConfig) {
+      updateGradientConfig(config.gradientConfig);
+    }
+    if (config.baseColor && isValidHex(config.baseColor)) {
+      updateColor(config.baseColor);
+    }
+    if (config.presetId) {
+      applyPreset(config.presetId);
+    }
+  };
+
+  const handleReset = () => {
+    clearPreset();
+    resetGradientConfig();
+  };
+
   return (
     <div className="min-h-screen flex" style={{ backgroundColor: "var(--background-color)" }}>
       <aside
@@ -143,7 +193,7 @@ function PalettePageInner() {
           style={{ borderBottom: "1px solid var(--border-color)" }}
         >
           <span className="text-sm font-semibold" style={{ color: "var(--foreground-color)" }}>
-            Design Tokens
+            Palette Pipeline
           </span>
           <button
             onClick={() => setSidebarOpen(false)}
@@ -154,182 +204,255 @@ function PalettePageInner() {
             <PanelLeftClose className="w-4 h-4" />
           </button>
         </div>
-        <div
-          className="px-4 py-3.5 shrink-0"
-          style={{ borderBottom: "1px solid var(--border-color)" }}
-        >
-          <p
-            className="text-[10px] font-semibold uppercase tracking-wider mb-2.5"
-            style={{ color: "var(--muted-fg)" }}
+
+        <div className="flex-1 overflow-y-auto">
+          <div
+            className="px-4 py-3.5 shrink-0"
+            style={{ borderBottom: "1px solid var(--border-color)" }}
           >
-            Primary Color
-          </p>
-          <div className="flex items-center gap-2.5" data-testid="accordion-color">
-            <div
-              className="w-10 h-10 rounded-md cursor-pointer relative flex-shrink-0"
-              style={{ backgroundColor: baseColor, border: "1px solid var(--border-color)" }}
-              data-testid="color-preview-swatch"
+            <p
+              className="text-[10px] font-semibold uppercase tracking-wider mb-1"
+              style={{ color: "var(--muted-fg)" }}
             >
-              <input
-                type="color"
-                value={baseColor}
-                onChange={handleColorPicker}
-                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                data-testid="input-color-picker"
-              />
-            </div>
-            <div
-              className="flex items-center rounded-md flex-1"
-              style={{
-                backgroundColor: "var(--card-bg)",
-                border: "1px solid var(--border-color)",
-              }}
+              1. Brand Colors
+            </p>
+            <p
+              className="text-[10px] mb-2.5"
+              style={{ color: "var(--muted-fg)" }}
             >
-              <span className="pl-3 text-sm" style={{ color: "var(--muted-fg)" }}>#</span>
-              <input
-                data-testid="input-hex-color"
-                type="text"
-                value={hexInput}
-                onChange={(e) => handleHexInput(e.target.value)}
-                onPaste={(e) => {
-                  e.preventDefault();
-                  const pasted = e.clipboardData.getData("text").replace("#", "").trim();
-                  handleHexInput(pasted);
+              Primary Color
+            </p>
+            <div className="flex items-center gap-2.5" data-testid="accordion-color">
+              <div
+                className="w-10 h-10 rounded-md cursor-pointer relative flex-shrink-0"
+                style={{ backgroundColor: baseColor, border: "1px solid var(--border-color)" }}
+                data-testid="color-preview-swatch"
+              >
+                <input
+                  type="color"
+                  value={baseColor}
+                  onChange={handleColorPicker}
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  data-testid="input-color-picker"
+                />
+              </div>
+              <div
+                className="flex items-center rounded-md flex-1"
+                style={{
+                  backgroundColor: "var(--card-bg)",
+                  border: "1px solid var(--border-color)",
                 }}
-                maxLength={6}
-                className="w-full bg-transparent px-2 py-2 text-sm font-mono focus:outline-none"
-                style={{ color: "var(--foreground-color)" }}
-                placeholder="2200FF"
-              />
+              >
+                <span className="pl-3 text-sm" style={{ color: "var(--muted-fg)" }}>#</span>
+                <input
+                  data-testid="input-hex-color"
+                  type="text"
+                  value={hexInput}
+                  onChange={(e) => handleHexInput(e.target.value)}
+                  onPaste={(e) => {
+                    e.preventDefault();
+                    const pasted = e.clipboardData.getData("text").replace("#", "").trim();
+                    handleHexInput(pasted);
+                  }}
+                  maxLength={6}
+                  className="w-full bg-transparent px-2 py-2 text-sm font-mono focus:outline-none"
+                  style={{ color: "var(--foreground-color)" }}
+                  placeholder="2200FF"
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="flex-1 overflow-y-auto px-2">
-          <SidebarAccordion title="Background" testId="accordion-background">
-            <div className="flex flex-col gap-3">
-              <div>
+          <div className="px-2">
+            <SidebarAccordion title="Gradients" testId="accordion-gradient">
+              <GradientControls
+                gradientConfig={gradientConfig}
+                onUpdate={updateGradientConfig}
+                baseColor={baseColor}
+              />
+            </SidebarAccordion>
+
+            <div style={{ borderBottom: "1px solid var(--border-color)" }}>
+              <div className="py-3.5 px-2">
                 <p
-                  className="text-[10px] font-medium uppercase tracking-wider mb-1.5"
+                  className="text-[10px] font-semibold uppercase tracking-wider mb-1"
                   style={{ color: "var(--muted-fg)" }}
                 >
-                  Light Background
+                  2. Style Preset
                 </p>
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className="w-8 h-8 rounded-md cursor-pointer relative flex-shrink-0"
-                    style={{ backgroundColor: tokens.bgLight, border: "1px solid var(--border-color)" }}
-                    data-testid="bg-light-swatch"
-                  >
-                    <input
-                      type="color"
-                      value={tokens.bgLight}
-                      onChange={(e) => updateToken("bgLight", e.target.value)}
-                      className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                      data-testid="input-bg-light-picker"
-                    />
-                  </div>
-                  <div
-                    className="flex items-center rounded-md flex-1"
-                    style={{
-                      backgroundColor: "var(--card-bg)",
-                      border: "1px solid var(--border-color)",
-                    }}
-                  >
-                    <span className="pl-2.5 text-xs" style={{ color: "var(--muted-fg)" }}>#</span>
-                    <input
-                      data-testid="input-bg-light-hex"
-                      type="text"
-                      value={tokens.bgLight.replace("#", "").toUpperCase()}
-                      onChange={(e) => {
-                        const cleaned = e.target.value.replace(/[^0-9A-Fa-f]/g, "").slice(0, 6);
-                        if (cleaned.length === 6) {
-                          updateToken("bgLight", `#${cleaned}`);
-                        }
-                      }}
-                      maxLength={6}
-                      className="w-full bg-transparent px-1.5 py-1.5 text-xs font-mono focus:outline-none"
-                      style={{ color: "var(--foreground-color)" }}
-                      placeholder="FFFFFF"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div>
                 <p
-                  className="text-[10px] font-medium uppercase tracking-wider mb-1.5"
+                  className="text-[10px] mb-3"
                   style={{ color: "var(--muted-fg)" }}
                 >
-                  Dark Background
+                  Choose the visual identity that matches your brand.
                 </p>
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className="w-8 h-8 rounded-md cursor-pointer relative flex-shrink-0"
-                    style={{ backgroundColor: tokens.bgDark, border: "1px solid var(--border-color)" }}
-                    data-testid="bg-dark-swatch"
-                  >
-                    <input
-                      type="color"
-                      value={tokens.bgDark}
-                      onChange={(e) => updateToken("bgDark", e.target.value)}
-                      className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                      data-testid="input-bg-dark-picker"
-                    />
-                  </div>
-                  <div
-                    className="flex items-center rounded-md flex-1"
-                    style={{
-                      backgroundColor: "var(--card-bg)",
-                      border: "1px solid var(--border-color)",
-                    }}
-                  >
-                    <span className="pl-2.5 text-xs" style={{ color: "var(--muted-fg)" }}>#</span>
-                    <input
-                      data-testid="input-bg-dark-hex"
-                      type="text"
-                      value={tokens.bgDark.replace("#", "").toUpperCase()}
-                      onChange={(e) => {
-                        const cleaned = e.target.value.replace(/[^0-9A-Fa-f]/g, "").slice(0, 6);
-                        if (cleaned.length === 6) {
-                          updateToken("bgDark", `#${cleaned}`);
-                        }
-                      }}
-                      maxLength={6}
-                      className="w-full bg-transparent px-1.5 py-1.5 text-xs font-mono focus:outline-none"
-                      style={{ color: "var(--foreground-color)" }}
-                      placeholder="000000"
-                    />
-                  </div>
-                </div>
+                <StylePresetGrid
+                  activePresetId={activePresetId}
+                  onSelectPreset={applyPreset}
+                />
               </div>
             </div>
-          </SidebarAccordion>
 
-          <SidebarAccordion title="Gradient" testId="accordion-gradient">
-            <GradientControls
+            <div style={{ borderBottom: "1px solid var(--border-color)" }}>
+              <div className="py-3.5 px-2">
+                <p
+                  className="text-[10px] font-semibold uppercase tracking-wider mb-3"
+                  style={{ color: "var(--muted-fg)" }}
+                >
+                  3. Fonts
+                </p>
+                <FontSelector
+                  bodyFont={tokens.bodyFont}
+                  headingFont={tokens.headingFont}
+                  onUpdateBodyFont={(v) => updateToken("bodyFont", v)}
+                  onUpdateHeadingFont={(v) => updateToken("headingFont", v)}
+                />
+              </div>
+            </div>
+
+            <SidebarAccordion title="Advanced Overrides" testId="accordion-overrides">
+              <p
+                className="text-[10px] mb-3"
+                style={{ color: "var(--muted-fg)" }}
+              >
+                Fine-tune individual settings. These override the values set by your style preset.
+              </p>
+
+              <SidebarAccordion title="Typography Scale" testId="accordion-typography">
+                <TokenControls
+                  tokens={tokens}
+                  onUpdateToken={updateToken}
+                  section="typography"
+                />
+              </SidebarAccordion>
+
+              <SidebarAccordion title="Cards & Containers" testId="accordion-cards">
+                <TokenControls
+                  tokens={tokens}
+                  onUpdateToken={updateToken}
+                  section="cards"
+                />
+              </SidebarAccordion>
+
+              <SidebarAccordion title="Surfaces & Backgrounds" testId="accordion-surfaces">
+                <div className="flex flex-col gap-3">
+                  <div>
+                    <p
+                      className="text-[10px] font-medium uppercase tracking-wider mb-1.5"
+                      style={{ color: "var(--muted-fg)" }}
+                    >
+                      Light Background
+                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className="w-8 h-8 rounded-md cursor-pointer relative flex-shrink-0"
+                        style={{ backgroundColor: tokens.bgLight, border: "1px solid var(--border-color)" }}
+                        data-testid="bg-light-swatch"
+                      >
+                        <input
+                          type="color"
+                          value={tokens.bgLight}
+                          onChange={(e) => updateToken("bgLight", e.target.value)}
+                          className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                          data-testid="input-bg-light-picker"
+                        />
+                      </div>
+                      <div
+                        className="flex items-center rounded-md flex-1"
+                        style={{
+                          backgroundColor: "var(--card-bg)",
+                          border: "1px solid var(--border-color)",
+                        }}
+                      >
+                        <span className="pl-2.5 text-xs" style={{ color: "var(--muted-fg)" }}>#</span>
+                        <input
+                          data-testid="input-bg-light-hex"
+                          type="text"
+                          value={tokens.bgLight.replace("#", "").toUpperCase()}
+                          onChange={(e) => {
+                            const cleaned = e.target.value.replace(/[^0-9A-Fa-f]/g, "").slice(0, 6);
+                            if (cleaned.length === 6) {
+                              updateToken("bgLight", `#${cleaned}`);
+                            }
+                          }}
+                          maxLength={6}
+                          className="w-full bg-transparent px-1.5 py-1.5 text-xs font-mono focus:outline-none"
+                          style={{ color: "var(--foreground-color)" }}
+                          placeholder="FFFFFF"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <p
+                      className="text-[10px] font-medium uppercase tracking-wider mb-1.5"
+                      style={{ color: "var(--muted-fg)" }}
+                    >
+                      Dark Background
+                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className="w-8 h-8 rounded-md cursor-pointer relative flex-shrink-0"
+                        style={{ backgroundColor: tokens.bgDark, border: "1px solid var(--border-color)" }}
+                        data-testid="bg-dark-swatch"
+                      >
+                        <input
+                          type="color"
+                          value={tokens.bgDark}
+                          onChange={(e) => updateToken("bgDark", e.target.value)}
+                          className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                          data-testid="input-bg-dark-picker"
+                        />
+                      </div>
+                      <div
+                        className="flex items-center rounded-md flex-1"
+                        style={{
+                          backgroundColor: "var(--card-bg)",
+                          border: "1px solid var(--border-color)",
+                        }}
+                      >
+                        <span className="pl-2.5 text-xs" style={{ color: "var(--muted-fg)" }}>#</span>
+                        <input
+                          data-testid="input-bg-dark-hex"
+                          type="text"
+                          value={tokens.bgDark.replace("#", "").toUpperCase()}
+                          onChange={(e) => {
+                            const cleaned = e.target.value.replace(/[^0-9A-Fa-f]/g, "").slice(0, 6);
+                            if (cleaned.length === 6) {
+                              updateToken("bgDark", `#${cleaned}`);
+                            }
+                          }}
+                          maxLength={6}
+                          className="w-full bg-transparent px-1.5 py-1.5 text-xs font-mono focus:outline-none"
+                          style={{ color: "var(--foreground-color)" }}
+                          placeholder="000000"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </SidebarAccordion>
+
+              <SidebarAccordion title="Spacing" testId="accordion-spacing">
+                <TokenControls
+                  tokens={tokens}
+                  onUpdateToken={updateToken}
+                  section="spacing"
+                />
+              </SidebarAccordion>
+            </SidebarAccordion>
+          </div>
+
+          <div className="px-4 pb-4">
+            <ExportImport
+              tokens={tokens}
               gradientConfig={gradientConfig}
-              onUpdate={updateGradientConfig}
               baseColor={baseColor}
+              activePresetId={activePresetId}
+              onImport={handleImport}
+              onReset={handleReset}
             />
-          </SidebarAccordion>
-
-          <SidebarAccordion title="Layout" testId="accordion-layout">
-            <TokenControls
-              tokens={tokens}
-              onUpdateToken={updateToken}
-              onReset={resetTokens}
-              section="layout"
-            />
-          </SidebarAccordion>
-
-          <SidebarAccordion title="Typography" testId="accordion-typography">
-            <TokenControls
-              tokens={tokens}
-              onUpdateToken={updateToken}
-              onReset={resetTokens}
-              section="typography"
-            />
-          </SidebarAccordion>
+          </div>
         </div>
       </aside>
 
@@ -369,12 +492,12 @@ function PalettePageInner() {
               <div className="flex items-center gap-2">
                 <Palette className="w-5 h-5" style={{ color: baseColor }} />
                 <h1 className="text-lg font-semibold" style={{ color: "var(--foreground-color)" }}>
-                  Tailwind Colors
+                  Palette Pipeline
                 </h1>
               </div>
             </div>
-            <p className="hidden sm:block text-sm" style={{ color: "var(--muted-fg)" }}>
-              Create, preview and export your Tailwind CSS palette
+            <p className="hidden sm:block text-xs" style={{ color: "var(--muted-fg)" }}>
+              Design system settings — single source of truth
             </p>
             <button
               onClick={toggleTheme}
@@ -446,7 +569,9 @@ function PalettePageInner() {
               style={{
                 border: "1px solid var(--border-color)",
                 backgroundColor: "var(--background-color)",
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "var(--body-font)",
+                letterSpacing: "var(--letter-spacing)",
+                lineHeight: "var(--line-height)",
               }}
               data-testid="examples-preview-area"
             >
@@ -505,7 +630,6 @@ function PalettePageInner() {
                 <div>
                   <StatsChart primaryColor={baseColor} />
                 </div>
-
               </div>
             </div>
           </section>

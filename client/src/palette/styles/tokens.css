@@ -47,6 +47,17 @@ input[type="range"]::-moz-range-track {
   background: hsl(0 0% 30%);
 }
 
+[data-testid="examples-preview-area"] h1,
+[data-testid="examples-preview-area"] h2,
+[data-testid="examples-preview-area"] h3,
+[data-testid="examples-preview-area"] h4 {
+  font-family: var(--heading-font);
+}
+
+[data-testid="examples-preview-area"] > div > div > * {
+  box-shadow: var(--shadow-style);
+}
+
 :root {
   --palette-primary: #2200FF;
   --palette-50: #EDEBFF;
@@ -80,6 +91,12 @@ input[type="range"]::-moz-range-track {
   --accent-rand-3: var(--palette-500);
   --accent-rand-4: var(--palette-600);
   --accent-rand-5: var(--palette-700);
+
+  --body-font: 'Inter', sans-serif;
+  --heading-font: 'Inter', sans-serif;
+  --shadow-style: 0 1px 3px rgba(0,0,0,0.08);
+  --letter-spacing: 0px;
+  --line-height: 1.5;
 
   --contrast-high: #FFFFFF;
   --contrast-dark: #111111;
@@ -138,6 +155,12 @@ input[type="range"]::-moz-range-track {
   --accent-rand-4: var(--palette-600);
   --accent-rand-5: var(--palette-700);
 
+  --body-font: 'Inter', sans-serif;
+  --heading-font: 'Inter', sans-serif;
+  --shadow-style: 0 1px 3px rgba(0,0,0,0.08);
+  --letter-spacing: 0px;
+  --line-height: 1.5;
+
   --surface-primary: var(--palette-800);
   --surface-primary-strong: var(--palette-600);
   --surface-primary-subtle: var(--palette-900);
@@ -176,6 +199,12 @@ input[type="range"]::-moz-range-track {
   --accent-rand-3: var(--palette-500);
   --accent-rand-4: var(--palette-600);
   --accent-rand-5: var(--palette-700);
+
+  --body-font: 'Inter', sans-serif;
+  --heading-font: 'Inter', sans-serif;
+  --shadow-style: 0 1px 3px rgba(0,0,0,0.08);
+  --letter-spacing: 0px;
+  --line-height: 1.5;
   color: hsl(0 0% 98%);
 
   --surface-primary: var(--palette-800);
@@ -216,6 +245,12 @@ input[type="range"]::-moz-range-track {
   --accent-rand-3: var(--palette-500);
   --accent-rand-4: var(--palette-600);
   --accent-rand-5: var(--palette-700);
+
+  --body-font: 'Inter', sans-serif;
+  --heading-font: 'Inter', sans-serif;
+  --shadow-style: 0 1px 3px rgba(0,0,0,0.08);
+  --letter-spacing: 0px;
+  --line-height: 1.5;
   color: hsl(0 0% 9%);
 
   --surface-primary: var(--palette-100);

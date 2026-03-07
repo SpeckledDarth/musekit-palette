@@ -17,6 +17,11 @@ export interface DesignTokens {
   borderWidth: string;
   bgLight: string;
   bgDark: string;
+  bodyFont: string;
+  headingFont: string;
+  shadowStyle: "none" | "subtle" | "medium" | "strong";
+  letterSpacing: string;
+  lineHeight: string;
 }
 
 export const defaultDesignTokens: DesignTokens = {
@@ -31,7 +36,19 @@ export const defaultDesignTokens: DesignTokens = {
   borderWidth: "1px",
   bgLight: "#FFFFFF",
   bgDark: "#000000",
+  bodyFont: "Inter",
+  headingFont: "Inter",
+  shadowStyle: "subtle",
+  letterSpacing: "0px",
+  lineHeight: "1.5",
 };
+
+export interface StylePreset {
+  id: string;
+  name: string;
+  description: string;
+  tokens: Partial<DesignTokens>;
+}
 
 export interface GradientConfig {
   enabled: boolean;
