@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
-const accentRandTokens = [1, 2, 3, 4, 5, 6, 7, 8];
+const accentRandTokens = [1, 2, 3, 4, 5];
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -73,7 +73,7 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
                 backgroundColor: randomShades[i],
               }}
             >
-              <Icon style={{ width: 28, height: 28, color: "var(--icon-on-primary)" }} />
+              <Icon style={{ width: 28, height: 28, color: "var(--contrast-high)" }} />
             </div>
             <span
               className="text-center font-medium leading-tight"

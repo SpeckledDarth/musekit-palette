@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Camera, MessageSquareQuote, Heart } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
-const accentRandTokens = [1, 2, 3, 4, 5, 6, 7, 8];
+const accentRandTokens = [1, 2, 3, 4, 5];
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -60,7 +60,7 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
                   borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
                 }}
               >
-                <item.icon style={{ width: 28, height: 28, color: "var(--icon-on-primary)" }} />
+                <item.icon style={{ width: 28, height: 28, color: "var(--contrast-high)" }} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-3">
