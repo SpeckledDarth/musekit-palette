@@ -26,11 +26,11 @@
   --popover: 0 0% 95%;
   --popover-foreground: 0 0% 9%;
   --popover-border: 0 0% 90%;
-  --primary: 217 91% 60%;
-  --primary-foreground: 0 0% 98%;
+  --primary: 248 100% 50%;
+  --primary-foreground: 0 0% 100%;
   --secondary: 0 0% 92%;
   --secondary-foreground: 0 0% 9%;
-  --muted: 217 10% 94%;
+  --muted: 248 10% 94%;
   --muted-foreground: 0 0% 45%;
   --accent: 217 8% 94%;
   --accent-foreground: 0 0% 9%;
@@ -43,9 +43,9 @@
   --chart-3: 197 37% 45%;
   --chart-4: 43 74% 50%;
   --chart-5: 27 87% 55%;
-  --font-sans: Open Sans, sans-serif;
+  --font-sans: Inter, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
+  --font-mono: JetBrains Mono, monospace;
   --radius: .5rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
@@ -173,6 +173,38 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+}
+
+.dark-preview {
+  --card: 0 0% 12%;
+  --card-foreground: 0 0% 98%;
+  --card-border: 0 0% 18%;
+  --border: 0 0% 18%;
+  --foreground: 0 0% 98%;
+  --background: 0 0% 6%;
+  --muted-foreground: 0 0% 60%;
+  --secondary: 0 0% 18%;
+  --secondary-foreground: 0 0% 98%;
+  --accent: 0 0% 16%;
+  color: hsl(0 0% 98%);
+}
+
+.dark-preview .rounded-lg {
+  --tw-border-opacity: 1;
+}
+
+.light-preview {
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 9%;
+  --card-border: 0 0% 92%;
+  --border: 0 0% 92%;
+  --foreground: 0 0% 9%;
+  --background: 0 0% 100%;
+  --muted-foreground: 0 0% 45%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 9%;
+  --accent: 0 0% 96%;
+  color: hsl(0 0% 9%);
 }
 
 /**
