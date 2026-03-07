@@ -1,9 +1,19 @@
 "use client";
 
+import { useMemo } from "react";
 import { Camera, MessageSquareQuote, Heart } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
-const cardShades = ["var(--accent-shade-a)", "var(--accent-shade-b)", "var(--accent-shade-c)"];
+const paletteShades = [300, 400, 500, 600, 700, 800];
+
+function shuffle<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 const items = [
   { title: "Home Renovation", total: "$10.000", spent: "$8.250", remaining: "$1.750", progress: 82, icon: Camera },
@@ -12,6 +22,10 @@ const items = [
 ];
 
 export function FinanceCards({ primaryColor }: ExampleComponentProps) {
+  const randomShades = useMemo(() => {
+    const shuffled = shuffle(paletteShades);
+    return items.map((_, i) => `var(--palette-${shuffled[i % shuffled.length]})`);
+  }, []);
   return (
     <div
       className="h-full flex flex-col"
@@ -42,11 +56,11 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
                 style={{
                   width: 60,
                   height: 60,
-                  backgroundColor: cardShades[i],
+                  backgroundColor: randomShades[i],
                   borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
                 }}
               >
-                <item.icon style={{ width: 28, height: 28, color: "var(--text-on-primary)" }} />
+                <item.icon style={{ width: 28, height: 28, color: "var(--contrast-high)" }} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-3">
@@ -63,7 +77,7 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
                 >
                   <div
                     className="h-full rounded-full transition-all"
-                    style={{ width: `${item.progress}%`, backgroundColor: cardShades[i] }}
+                    style={{ width: `${item.progress}%`, backgroundColor: randomShades[i] }}
                   />
                 </div>
                 <div className="flex justify-between gap-2" style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>

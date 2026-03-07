@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import {
   ShoppingCart,
   Coffee,
@@ -12,10 +13,16 @@ import {
 } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
-const shadesBg = [
-  "var(--accent-shade-a)", "var(--accent-shade-b)", "var(--accent-shade-c)", "var(--accent-shade-b)",
-  "var(--accent-shade-c)", "var(--accent-shade-a)", "var(--accent-shade-b)", "var(--accent-shade-c)",
-];
+const paletteShades = [300, 400, 500, 600, 700, 800];
+
+function shuffle<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 const categories = [
   { name: "Grocery Stores", icon: ShoppingCart },
@@ -29,6 +36,11 @@ const categories = [
 ];
 
 export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
+  const randomShades = useMemo(() => {
+    const shuffled = shuffle(paletteShades);
+    return categories.map((_, i) => `var(--palette-${shuffled[i % shuffled.length]})`);
+  }, []);
+
   return (
     <div
       className="h-full flex flex-col"
@@ -58,10 +70,10 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
               style={{
                 width: 60,
                 height: 60,
-                backgroundColor: `color-mix(in srgb, ${shadesBg[i % shadesBg.length]} 15%, transparent)`,
+                backgroundColor: randomShades[i],
               }}
             >
-              <Icon style={{ width: 28, height: 28, color: shadesBg[i % shadesBg.length] }} />
+              <Icon style={{ width: 28, height: 28, color: "var(--contrast-high)" }} />
             </div>
             <span
               className="text-center font-medium leading-tight"
