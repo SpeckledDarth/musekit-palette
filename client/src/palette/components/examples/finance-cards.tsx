@@ -11,49 +11,58 @@ const items = [
 
 export function FinanceCards({ primaryColor }: ExampleComponentProps) {
   return (
-    <div className="space-y-3" data-testid="example-finance-cards">
-      {items.map((item) => (
+    <div
+      style={{
+        backgroundColor: "var(--card-bg)",
+        border: "var(--border-width, 1px) solid var(--border-color)",
+        borderRadius: "var(--card-radius, 20px)",
+        padding: "var(--card-padding, 24px)",
+      }}
+      data-testid="example-finance-cards"
+    >
+      {items.map((item, i) => (
         <div
           key={item.title}
-          className="flex items-start gap-4"
-          style={{
-            backgroundColor: "var(--card-bg)",
-            border: "var(--border-width, 1px) solid var(--border-color)",
-            borderRadius: "var(--card-radius, 20px)",
-            padding: "var(--card-padding, 24px)",
-          }}
           data-testid={`finance-card-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
         >
-          <div
-            className="w-10 h-10 flex items-center justify-center flex-shrink-0"
-            style={{
-              backgroundColor: primaryColor,
-              borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
-            }}
-          >
-            <item.icon className="w-5 h-5" style={{ color: "var(--contrast-high)" }} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <h4 className="font-semibold" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
-                {item.title}
-              </h4>
-              <span className="font-bold" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
-                {item.total}
-              </span>
-            </div>
+          {i > 0 && (
             <div
-              className="w-full h-2 rounded-full mb-2"
-              style={{ backgroundColor: "var(--secondary-bg)" }}
+              className="my-4"
+              style={{ borderTop: "1px solid var(--border-color)" }}
+            />
+          )}
+          <div className="flex items-start gap-4">
+            <div
+              className="w-10 h-10 flex items-center justify-center flex-shrink-0"
+              style={{
+                backgroundColor: primaryColor,
+                borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
+              }}
             >
-              <div
-                className="h-full rounded-full transition-all"
-                style={{ width: `${item.progress}%`, backgroundColor: primaryColor }}
-              />
+              <item.icon className="w-5 h-5" style={{ color: "var(--contrast-high)" }} />
             </div>
-            <div className="flex justify-between gap-2" style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>
-              <span>{item.spent}</span>
-              <span>{item.remaining}</span>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h4 className="font-semibold" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
+                  {item.title}
+                </h4>
+                <span className="font-bold" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
+                  {item.total}
+                </span>
+              </div>
+              <div
+                className="w-full h-2 rounded-full mb-2"
+                style={{ backgroundColor: "var(--secondary-bg)" }}
+              >
+                <div
+                  className="h-full rounded-full transition-all"
+                  style={{ width: `${item.progress}%`, backgroundColor: primaryColor }}
+                />
+              </div>
+              <div className="flex justify-between gap-2" style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>
+                <span>{item.spent}</span>
+                <span>{item.remaining}</span>
+              </div>
             </div>
           </div>
         </div>
