@@ -36,7 +36,7 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
           <Plus className="w-4 h-4" style={{ color: primaryColor }} />
         </button>
       </div>
-      <div className="flex flex-col flex-1 justify-between gap-3">
+      <div className="space-y-3">
         {events.map((event, i) => (
           <div
             key={i}
