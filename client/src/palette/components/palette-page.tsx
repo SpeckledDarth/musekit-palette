@@ -1120,16 +1120,26 @@ function PalettePageInner({ embedded = false }: { embedded?: boolean }) {
 
   if (embedded) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Palette className="h-6 w-6" style={{ color: baseColor }} />
-              CSS Dashboard
-            </h1>
-            <p className="text-muted-foreground text-sm">
-              Design system settings — single source of truth
-            </p>
+          <div className="flex items-center gap-2 min-w-0">
+            {!sidebarOpen && (
+              <button
+                onClick={() => setSidebarOpen(true)}
+                className="chrome-btn chrome-btn-icon"
+                aria-label="Open sidebar"
+                data-testid="button-sidebar-open"
+              >
+                <PanelLeft className="w-5 h-5" />
+              </button>
+            )}
+            <Palette className="h-6 w-6 flex-shrink-0" style={{ color: baseColor }} />
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold">CSS Dashboard</h1>
+              <p className="text-muted-foreground text-sm">
+                Design system settings — single source of truth
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -1144,23 +1154,54 @@ function PalettePageInner({ embedded = false }: { embedded?: boolean }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(320px,400px)_1fr] gap-6">
-          <div className="space-y-1 rounded-lg border bg-card p-4 max-h-[calc(100vh-200px)] overflow-y-auto">
-            {renderControls()}
-          </div>
+        <div className="flex gap-6">
+          {sidebarOpen && (
+            <aside
+              className="flex-shrink-0 flex flex-col"
+              style={{
+                width: SIDEBAR_WIDTH,
+                borderRight: "1px solid var(--border-color)",
+              }}
+              data-testid="sidebar-tokens"
+            >
+              <div
+                className="h-10 flex items-center justify-between px-4 shrink-0"
+                style={{ borderBottom: "1px solid var(--border-color)" }}
+              >
+                <span className="text-xs font-semibold" style={{ color: "var(--foreground-color)" }}>
+                  Settings
+                </span>
+                <button
+                  onClick={() => setSidebarOpen(false)}
+                  className="chrome-btn chrome-btn-icon"
+                  aria-label="Close sidebar"
+                  data-testid="button-sidebar-close"
+                >
+                  <PanelLeftClose className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto" style={{ maxHeight: "calc(100vh - 220px)" }}>
+                {renderControls()}
+                <div className="px-4 pb-4">
+                  {renderExportImport()}
+                </div>
+              </div>
+            </aside>
+          )}
 
-          <div className="space-y-8">
-            <section>
-              {renderPreviewThemeToggle()}
-              <ColorPalette baseColor={baseColor} onCopy={handleCopy} />
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold mb-6" style={{ color: "var(--foreground-color)" }}>
-                Examples
-              </h2>
-              {renderExamples()}
-            </section>
+          <div className="flex-1 min-w-0">
+            <div className="space-y-8">
+              <section>
+                {renderPreviewThemeToggle()}
+                <ColorPalette baseColor={baseColor} onCopy={handleCopy} />
+              </section>
+              <section>
+                <h2 className="text-lg font-semibold mb-6" style={{ color: "var(--foreground-color)" }}>
+                  Examples
+                </h2>
+                {renderExamples()}
+              </section>
+            </div>
           </div>
         </div>
 
