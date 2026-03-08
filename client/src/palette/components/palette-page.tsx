@@ -268,6 +268,8 @@ function PalettePageInner() {
       previewRef.current.style.setProperty("--icon-on-primary", primaryIsBright ? "var(--palette-950)" : "var(--palette-50)");
       previewRef.current.style.setProperty("--text-heading-primary", primaryIsBright ? "var(--palette-50)" : "var(--palette-900)");
     }
+
+    document.body.classList.add('ready');
   }, [tokens, baseColor, gradientConfig, theme, previewTheme, semanticColors, isMobile]);
 
   const handleCopy = (hex: string) => {

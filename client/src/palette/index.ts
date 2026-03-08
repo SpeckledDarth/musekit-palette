@@ -26,6 +26,8 @@ export { SvgIllustration } from "./components/examples/svg-illustration";
 export { SemanticColors } from "./components/examples/semantic-colors";
 
 export { CssOutput } from "./components/css-output";
+export { ThemeToggle } from "./components/theme-toggle";
+export { ScrollToTop } from "./components/scroll-to-top";
 
 export { useTheme, useThemeState, ThemeContext } from "./hooks/useTheme";
 export type { ThemeContextType } from "./hooks/useTheme";
@@ -33,6 +35,8 @@ export { usePalette } from "./hooks/usePalette";
 export { useSettings } from "./hooks/useSettings";
 export { useGradientConfig } from "./hooks/useGradientConfig";
 export { useStylePreset } from "./hooks/useStylePreset";
+export { useChartConfig } from "./hooks/useChartConfig";
+export type { ChartConfig } from "./hooks/useChartConfig";
 
 export { generateTailwindShades, hexToHSL, hslToHex, isValidHex, getContrastColor, generateSemanticColors } from "./lib/color-utils";
 export { getSupabaseClient } from "./lib/supabase";

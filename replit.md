@@ -11,7 +11,7 @@ A design system dashboard inspired by Coolors.co's Tailwind page. Serves as the 
 - **State**: React hooks (localStorage persistence, Supabase-ready)
 - **Styling**: All CSS custom properties (no hardcoded Tailwind color classes in palette module)
 
-## Design Token System (v3)
+## Design Token System (v4)
 
 ### Core Tokens
 | Token | CSS Variable | Default | Description |
