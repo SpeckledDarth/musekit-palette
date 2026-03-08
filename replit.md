@@ -71,6 +71,22 @@ A design system dashboard inspired by Coolors.co's Tailwind page. Serves as the 
 | `bgLight` | (dynamic) | #FFFFFF |
 | `bgDark` | (dynamic) | #000000 |
 
+### Extended Token Categories (v4 — declaration-only, no UI controls yet)
+- **Interactive States**: hoverEffect, focusRingWidth, buttonClickFeedback, cardClickFeedback, pageTransitionFade
+- **Dark Mode Control**: darkModeOption, darkCardDepth, darkAccentBrightness
+- **Data Visualization**: chartBarThickness, chartBarRadius, chartLineWidth, chartLineCurve, chartDots, chartGridLines, chartGridStyle, chartAreaFill, chartAreaOpacity, chartColorStrategy
+- **Tables**: tableStyle, tableRowBorders, tableHeaderStyle
+- **Forms**: labelPosition, requiredFieldIndicator, errorMessageStyle
+- **Loading States**: skeletonStyle, emptyStateStyle
+- **Notifications**: toastPosition
+- **Accessibility**: contrastEnforcement, respectReducedMotion
+- **Print**: printStyles
+- **Scroll & Page**: smoothScroll, scrollToTopButton
+- **Layout Extras**: contentDensity, sectionSpacing, containerMaxWidth, pageHeaderStyle, stickyHeader
+- **Divider**: dividerStyle
+
+CSS variables for these tokens defined in all 4 theme scopes. All 8 presets include values for these properties. Token types include `boolean` and `number` (chartAreaOpacity) alongside strings — `updateToken` signature widened to `string | number | boolean`, with proper serialization/deserialization in `useSettings`.
+
 ## Semantic Color System
 - `generateSemanticColors(primaryHex)` in `color-utils.ts` — hybrid anchored-hue approach
 - Anchors: success=142°, warning=38°, danger=4°, info=primary hue
@@ -209,9 +225,9 @@ client/src/
 - All palette components have `"use client"` directives (Next.js App Router ready)
 - All imports within palette module use relative paths (no `@/` aliases)
 - No shadcn/ui or external component library dependencies
-- Only npm deps: `react`, `lucide-react`, `recharts`
+- Only npm deps: `react`, `lucide-react`, `recharts`, `@supabase/supabase-js`
 - CSS variable-driven theming throughout
-- Supabase settings hook ready (localStorage fallback)
+- Supabase settings hook ready (ESM import, `process.env.NEXT_PUBLIC_*`, localStorage fallback)
 - Clean barrel export from `client/src/palette/index.ts` — all components, hooks, utilities, and types exported
 - Accessibility: `aria-label` on all icon-only buttons, `role="switch"` on gradient toggle, `role="group"` on theme toggle
 - `SHADOW_MAP` shared constant in `types.ts` (single source of truth, no duplication)

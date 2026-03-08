@@ -8,7 +8,7 @@ import { stylePresets } from "../data/style-presets";
 const STORAGE_KEY = "palette-style-preset";
 
 export function useStylePreset(
-  updateToken: (key: keyof DesignTokens, value: string | number) => void,
+  updateToken: (key: keyof DesignTokens, value: string | number | boolean) => void,
   resetTokens: () => void
 ) {
   const [activePresetId, setActivePresetId] = useState<string | null>(() => {

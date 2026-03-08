@@ -1,0 +1,643 @@
+Prompt 22: musekit-palette — Housekeeping + Type Expansion + CSS Variable Defaults
+Module Repl
+musekit-palette (GitHub: SpeckledDarth/musekit-palette)
+
+Context
+Production Target
+This module is part of the MuseKit Turborepo monorepo. The production stack is:
+
+Next.js 14.2.18 (App Router) — the web application framework
+Supabase — database (PostgreSQL) and authentication
+Vercel — deployment platform
+Tailwind CSS v3.4.x — styling (with shadcn/ui CSS variable system)
+How This Module Fits
+The musekit-palette Repl is one of 8+ isolated module Repls. Each module builds its code independently, pushes to GitHub, and then the integration Repl pulls the code into packages/palette/ in the Turborepo monorepo. The integration Repl creates thin wiring in apps/web/ (1-5 line wrapper pages that import from @musekit/palette).
+
+Only the client/src/palette/ directory matters for integration. The Vite + Express setup in this Repl is development scaffolding — it does not ship to production. The React components, hooks, types, and CSS from client/src/palette/ will be extracted into packages/palette/src/ and served by Next.js.
+
+Other Module Patterns to Match
+All integrated modules follow this pattern:
+
+Package name: @musekit/palette (in the monorepo packages/palette/package.json)
+Entry point: src/index.ts exporting all public components, hooks, types, and utilities
+All React components have "use client" directives (required for Next.js App Router)
+Supabase client uses ESM imports (import { createClient } from "@supabase/supabase-js") — NOT require()
+Environment variables use process.env.NEXT_PUBLIC_SUPABASE_URL pattern — NOT import.meta.env (Vite-specific)
+All imports use relative paths (../lib/supabase) — NOT @/ aliases
+Current State of the App
+The core palette page lives at client/src/palette/ with 19 example preview components, 8 style presets, 5 hooks, color utilities, gradient system, and a comprehensive CSS variable system in tokens.css.
+
+What This Prompt Does
+Housekeeping fixes to package.json
+Fixes the Supabase client to use ESM imports and process.env (matching other modules)
+Expands the DesignTokens interface with missing setting categories (interactive states, dark mode control, data visualization, tables, forms, loading states, notifications, accessibility, print, scroll, layout, divider)
+Adds CSS variable defaults for every new property in tokens.css
+Updates all 8 presets with values for the new properties
+CRITICAL RULES:
+
+Do NOT delete, rename, or restructure any existing files
+Do NOT change any existing property names or types in DesignTokens
+Do NOT modify any example components — they already work
+Only ADD new properties, new defaults, new CSS variables, and new preset values
+Keep all existing CSS variable names exactly as they are
+Keep Tailwind on v3.4.x — do NOT upgrade to v4
+All imports must use relative paths — do NOT use @/ aliases
+Supabase client must use import (ESM) — do NOT use require()
+Environment variables must use process.env.NEXT_PUBLIC_* — do NOT use import.meta.env
+Part A: package.json Fixes
+File: package.json
+
+Two changes only:
+
+Change "name": "rest-express" to "name": "musekit-palette"
+Remove "@tailwindcss/vite": "^4.1.18" from devDependencies (this is a Tailwind v4 plugin that conflicts with tailwindcss: ^3.4.17 in the same file)
+Do NOT change any other dependencies.
+
+Part B: Fix Supabase Client for Next.js Compatibility
+File: client/src/palette/lib/supabase.ts
+
+The current Supabase client uses require() and Vite-specific import.meta.env sniffing. This must be replaced with the standard pattern used by all other MuseKit modules (ESM imports, process.env). This is required for Next.js App Router compatibility.
+
+Replace the entire file with:
+
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+let _client: SupabaseClient | null = null;
+export function getSupabaseClient(): SupabaseClient | null {
+  if (_client) return _client;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+  if (!url || !key) return null;
+  _client = createClient(url, key);
+  return _client;
+}
+What changed:
+
+Replaced require("@supabase/supabase-js") with import { createClient } from "@supabase/supabase-js" (ESM)
+Removed import.meta.env fallback (Vite-specific, not available in Next.js)
+Removed configureSupabase() function (not used by any consumer)
+Kept the lazy singleton pattern and graceful null return when credentials are missing
+Added SupabaseClient type for the return value
+Note: The @supabase/supabase-js package is already in package.json dependencies. No new installs needed.
+
+Part C: Remove configureSupabase Export
+File: client/src/palette/index.ts
+
+The configureSupabase function was removed in Part B. Update the Supabase export line:
+
+Change:
+
+export { getSupabaseClient } from "./lib/supabase";
+This line already exists and is correct — no change needed. But verify that configureSupabase is NOT exported anywhere. If index.ts has export { configureSupabase, getSupabaseClient }, remove configureSupabase from that export.
+
+Part D: Expand DesignTokens Interface
+File: client/src/palette/types.ts
+
+Add the following new properties to the existing DesignTokens interface. Do NOT remove or rename any existing properties — only append new ones after the existing transitionEasing property.
+
+// Add these properties AFTER the existing transitionEasing property:
+// === Interactive States ===
+hoverEffect: "lift" | "glow" | "scale" | "none";
+focusRingWidth: "1" | "2" | "3";
+buttonClickFeedback: boolean;
+cardClickFeedback: boolean;
+pageTransitionFade: boolean;
+// === Dark Mode Control ===
+darkModeOption: "user-choice" | "force-light" | "force-dark";
+darkCardDepth: "subtle" | "default" | "deep";
+darkAccentBrightness: "muted" | "default" | "vivid";
+// === Data Visualization ===
+chartBarThickness: "thin" | "default" | "thick";
+chartBarRadius: "none" | "sm" | "md";
+chartLineWidth: "1" | "2" | "3";
+chartLineCurve: "monotone" | "linear" | "step";
+chartDots: boolean;
+chartGridLines: "visible" | "hidden";
+chartGridStyle: "solid" | "dashed";
+chartAreaFill: boolean;
+chartAreaOpacity: number;       // 0 to 1
+chartColorStrategy: "monochromatic" | "complementary" | "multi";
+// === Tables ===
+tableStyle: "striped" | "clean";
+tableRowBorders: boolean;
+tableHeaderStyle: "bold" | "subtle";
+// === Forms ===
+labelPosition: "above" | "floating";
+requiredFieldIndicator: "asterisk" | "text" | "border";
+errorMessageStyle: "inline" | "tooltip";
+// === Loading States ===
+skeletonStyle: "pulse" | "shimmer" | "static";
+emptyStateStyle: "illustration" | "icon-only";
+// === Notifications ===
+toastPosition: "top-right" | "top-center" | "bottom-right" | "bottom-center";
+// === Accessibility ===
+contrastEnforcement: boolean;
+respectReducedMotion: boolean;
+// === Print ===
+printStyles: boolean;
+// === Scroll & Page ===
+smoothScroll: boolean;
+scrollToTopButton: boolean;
+// === Layout Extras ===
+contentDensity: "compact" | "default" | "spacious";
+sectionSpacing: "compact" | "default" | "spacious";
+containerMaxWidth: string;       // e.g. "1280px"
+pageHeaderStyle: "large" | "compact";
+stickyHeader: boolean;
+// === Divider ===
+dividerStyle: "line" | "gradient" | "none";
+Part E: Expand defaultDesignTokens
+File: client/src/palette/types.ts
+
+Add default values for every new property to the existing defaultDesignTokens constant. Append after the existing transitionEasing: "ease-out" entry:
+
+// Interactive States
+hoverEffect: "lift",
+focusRingWidth: "2",
+buttonClickFeedback: true,
+cardClickFeedback: false,
+pageTransitionFade: true,
+// Dark Mode Control
+darkModeOption: "user-choice",
+darkCardDepth: "default",
+darkAccentBrightness: "default",
+// Data Visualization
+chartBarThickness: "default",
+chartBarRadius: "sm",
+chartLineWidth: "2",
+chartLineCurve: "monotone",
+chartDots: true,
+chartGridLines: "visible",
+chartGridStyle: "dashed",
+chartAreaFill: false,
+chartAreaOpacity: 0.3,
+chartColorStrategy: "monochromatic",
+// Tables
+tableStyle: "striped",
+tableRowBorders: true,
+tableHeaderStyle: "bold",
+// Forms
+labelPosition: "above",
+requiredFieldIndicator: "asterisk",
+errorMessageStyle: "inline",
+// Loading States
+skeletonStyle: "pulse",
+emptyStateStyle: "illustration",
+// Notifications
+toastPosition: "top-right",
+// Accessibility
+contrastEnforcement: true,
+respectReducedMotion: true,
+// Print
+printStyles: true,
+// Scroll & Page
+smoothScroll: true,
+scrollToTopButton: true,
+// Layout Extras
+contentDensity: "default",
+sectionSpacing: "default",
+containerMaxWidth: "1280px",
+pageHeaderStyle: "large",
+stickyHeader: true,
+// Divider
+dividerStyle: "line",
+Also update SHADOW_MAP — no changes needed there, it's already correct.
+
+Part F: Update All 8 Presets
+File: client/src/palette/data/style-presets.ts
+
+Each of the 8 existing presets needs values for the new properties added to their tokens object. Add the values below to each preset's tokens. Existing preset values must NOT be changed — only append the new keys.
+
+clean-airy
+hoverEffect: "lift",
+focusRingWidth: "2",
+buttonClickFeedback: true,
+cardClickFeedback: false,
+pageTransitionFade: true,
+darkModeOption: "user-choice",
+darkCardDepth: "default",
+darkAccentBrightness: "default",
+chartBarThickness: "default",
+chartBarRadius: "sm",
+chartLineWidth: "2",
+chartLineCurve: "monotone",
+chartDots: true,
+chartGridLines: "visible",
+chartGridStyle: "dashed",
+chartAreaFill: false,
+chartAreaOpacity: 0.3,
+chartColorStrategy: "monochromatic",
+tableStyle: "clean",
+tableRowBorders: true,
+tableHeaderStyle: "bold",
+labelPosition: "above",
+requiredFieldIndicator: "asterisk",
+errorMessageStyle: "inline",
+skeletonStyle: "pulse",
+emptyStateStyle: "illustration",
+toastPosition: "top-right",
+contrastEnforcement: true,
+respectReducedMotion: true,
+printStyles: true,
+smoothScroll: true,
+scrollToTopButton: true,
+contentDensity: "spacious",
+sectionSpacing: "spacious",
+containerMaxWidth: "1280px",
+pageHeaderStyle: "large",
+stickyHeader: true,
+dividerStyle: "line",
+compact-dense
+hoverEffect: "none",
+focusRingWidth: "1",
+buttonClickFeedback: true,
+cardClickFeedback: false,
+pageTransitionFade: false,
+darkModeOption: "user-choice",
+darkCardDepth: "subtle",
+darkAccentBrightness: "default",
+chartBarThickness: "thin",
+chartBarRadius: "none",
+chartLineWidth: "1",
+chartLineCurve: "linear",
+chartDots: false,
+chartGridLines: "visible",
+chartGridStyle: "solid",
+chartAreaFill: false,
+chartAreaOpacity: 0.2,
+chartColorStrategy: "monochromatic",
+tableStyle: "striped",
+tableRowBorders: true,
+tableHeaderStyle: "bold",
+labelPosition: "above",
+requiredFieldIndicator: "asterisk",
+errorMessageStyle: "inline",
+skeletonStyle: "static",
+emptyStateStyle: "icon-only",
+toastPosition: "top-right",
+contrastEnforcement: true,
+respectReducedMotion: true,
+printStyles: true,
+smoothScroll: false,
+scrollToTopButton: false,
+contentDensity: "compact",
+sectionSpacing: "compact",
+containerMaxWidth: "1200px",
+pageHeaderStyle: "compact",
+stickyHeader: true,
+dividerStyle: "line",
+bold-modern
+hoverEffect: "scale",
+focusRingWidth: "3",
+buttonClickFeedback: true,
+cardClickFeedback: true,
+pageTransitionFade: true,
+darkModeOption: "user-choice",
+darkCardDepth: "deep",
+darkAccentBrightness: "vivid",
+chartBarThickness: "thick",
+chartBarRadius: "md",
+chartLineWidth: "3",
+chartLineCurve: "monotone",
+chartDots: true,
+chartGridLines: "hidden",
+chartGridStyle: "solid",
+chartAreaFill: true,
+chartAreaOpacity: 0.4,
+chartColorStrategy: "complementary",
+tableStyle: "clean",
+tableRowBorders: false,
+tableHeaderStyle: "bold",
+labelPosition: "above",
+requiredFieldIndicator: "border",
+errorMessageStyle: "inline",
+skeletonStyle: "shimmer",
+emptyStateStyle: "illustration",
+toastPosition: "bottom-right",
+contrastEnforcement: true,
+respectReducedMotion: true,
+printStyles: true,
+smoothScroll: true,
+scrollToTopButton: true,
+contentDensity: "spacious",
+sectionSpacing: "spacious",
+containerMaxWidth: "1440px",
+pageHeaderStyle: "large",
+stickyHeader: true,
+dividerStyle: "gradient",
+minimal
+hoverEffect: "none",
+focusRingWidth: "2",
+buttonClickFeedback: false,
+cardClickFeedback: false,
+pageTransitionFade: false,
+darkModeOption: "user-choice",
+darkCardDepth: "subtle",
+darkAccentBrightness: "muted",
+chartBarThickness: "default",
+chartBarRadius: "none",
+chartLineWidth: "2",
+chartLineCurve: "linear",
+chartDots: false,
+chartGridLines: "hidden",
+chartGridStyle: "solid",
+chartAreaFill: false,
+chartAreaOpacity: 0.2,
+chartColorStrategy: "monochromatic",
+tableStyle: "clean",
+tableRowBorders: false,
+tableHeaderStyle: "subtle",
+labelPosition: "above",
+requiredFieldIndicator: "text",
+errorMessageStyle: "tooltip",
+skeletonStyle: "static",
+emptyStateStyle: "icon-only",
+toastPosition: "top-center",
+contrastEnforcement: true,
+respectReducedMotion: true,
+printStyles: true,
+smoothScroll: true,
+scrollToTopButton: false,
+contentDensity: "default",
+sectionSpacing: "default",
+containerMaxWidth: "1280px",
+pageHeaderStyle: "compact",
+stickyHeader: false,
+dividerStyle: "none",
+playful-friendly
+hoverEffect: "scale",
+focusRingWidth: "3",
+buttonClickFeedback: true,
+cardClickFeedback: true,
+pageTransitionFade: true,
+darkModeOption: "user-choice",
+darkCardDepth: "default",
+darkAccentBrightness: "vivid",
+chartBarThickness: "thick",
+chartBarRadius: "md",
+chartLineWidth: "3",
+chartLineCurve: "monotone",
+chartDots: true,
+chartGridLines: "visible",
+chartGridStyle: "dashed",
+chartAreaFill: true,
+chartAreaOpacity: 0.4,
+chartColorStrategy: "multi",
+tableStyle: "striped",
+tableRowBorders: true,
+tableHeaderStyle: "bold",
+labelPosition: "floating",
+requiredFieldIndicator: "asterisk",
+errorMessageStyle: "inline",
+skeletonStyle: "shimmer",
+emptyStateStyle: "illustration",
+toastPosition: "bottom-center",
+contrastEnforcement: true,
+respectReducedMotion: true,
+printStyles: true,
+smoothScroll: true,
+scrollToTopButton: true,
+contentDensity: "spacious",
+sectionSpacing: "spacious",
+containerMaxWidth: "1280px",
+pageHeaderStyle: "large",
+stickyHeader: true,
+dividerStyle: "gradient",
+corporate-professional
+hoverEffect: "lift",
+focusRingWidth: "2",
+buttonClickFeedback: true,
+cardClickFeedback: false,
+pageTransitionFade: false,
+darkModeOption: "user-choice",
+darkCardDepth: "subtle",
+darkAccentBrightness: "muted",
+chartBarThickness: "default",
+chartBarRadius: "sm",
+chartLineWidth: "2",
+chartLineCurve: "monotone",
+chartDots: true,
+chartGridLines: "visible",
+chartGridStyle: "dashed",
+chartAreaFill: false,
+chartAreaOpacity: 0.3,
+chartColorStrategy: "monochromatic",
+tableStyle: "striped",
+tableRowBorders: true,
+tableHeaderStyle: "bold",
+labelPosition: "above",
+requiredFieldIndicator: "asterisk",
+errorMessageStyle: "inline",
+skeletonStyle: "pulse",
+emptyStateStyle: "icon-only",
+toastPosition: "top-right",
+contrastEnforcement: true,
+respectReducedMotion: true,
+printStyles: true,
+smoothScroll: true,
+scrollToTopButton: true,
+contentDensity: "default",
+sectionSpacing: "default",
+containerMaxWidth: "1200px",
+pageHeaderStyle: "compact",
+stickyHeader: true,
+dividerStyle: "line",
+editorial-content
+hoverEffect: "lift",
+focusRingWidth: "2",
+buttonClickFeedback: true,
+cardClickFeedback: false,
+pageTransitionFade: true,
+darkModeOption: "user-choice",
+darkCardDepth: "default",
+darkAccentBrightness: "default",
+chartBarThickness: "default",
+chartBarRadius: "sm",
+chartLineWidth: "2",
+chartLineCurve: "monotone",
+chartDots: true,
+chartGridLines: "visible",
+chartGridStyle: "dashed",
+chartAreaFill: false,
+chartAreaOpacity: 0.3,
+chartColorStrategy: "monochromatic",
+tableStyle: "clean",
+tableRowBorders: true,
+tableHeaderStyle: "subtle",
+labelPosition: "above",
+requiredFieldIndicator: "text",
+errorMessageStyle: "inline",
+skeletonStyle: "pulse",
+emptyStateStyle: "illustration",
+toastPosition: "top-center",
+contrastEnforcement: true,
+respectReducedMotion: true,
+printStyles: true,
+smoothScroll: true,
+scrollToTopButton: true,
+contentDensity: "spacious",
+sectionSpacing: "spacious",
+containerMaxWidth: "960px",
+pageHeaderStyle: "large",
+stickyHeader: false,
+dividerStyle: "gradient",
+dashboard-technical
+hoverEffect: "none",
+focusRingWidth: "1",
+buttonClickFeedback: true,
+cardClickFeedback: false,
+pageTransitionFade: false,
+darkModeOption: "user-choice",
+darkCardDepth: "deep",
+darkAccentBrightness: "default",
+chartBarThickness: "thin",
+chartBarRadius: "none",
+chartLineWidth: "1",
+chartLineCurve: "step",
+chartDots: false,
+chartGridLines: "visible",
+chartGridStyle: "solid",
+chartAreaFill: false,
+chartAreaOpacity: 0.2,
+chartColorStrategy: "monochromatic",
+tableStyle: "striped",
+tableRowBorders: true,
+tableHeaderStyle: "bold",
+labelPosition: "above",
+requiredFieldIndicator: "asterisk",
+errorMessageStyle: "inline",
+skeletonStyle: "static",
+emptyStateStyle: "icon-only",
+toastPosition: "top-right",
+contrastEnforcement: true,
+respectReducedMotion: true,
+printStyles: false,
+smoothScroll: false,
+scrollToTopButton: false,
+contentDensity: "compact",
+sectionSpacing: "compact",
+containerMaxWidth: "100%",
+pageHeaderStyle: "compact",
+stickyHeader: true,
+dividerStyle: "line",
+Part G: Add CSS Variables for New Properties
+File: client/src/palette/styles/tokens.css
+
+Add the following CSS custom properties to the :root block (after the existing --transition-easing line). Then duplicate them into .dark, .palette-preview-dark, and .palette-preview-light blocks with the same values (dark mode overrides noted where different).
+
+Add to :root (light mode defaults):
+/* Interactive States */
+--hover-transform: translateY(-2px);
+--hover-shadow: 0 4px 12px rgba(0,0,0,0.1);
+--transition-speed: 200ms;
+--focus-ring-width: 2px;
+--click-scale: 0.97;
+/* Layout */
+--content-density-gap: 1rem;
+--section-spacing-val: 3.5rem;
+--container-max-width: 1280px;
+/* Tables */
+--table-stripe-opacity: 0.04;
+--table-border-opacity: 1;
+/* Dark Mode Depth */
+--dark-depth-offset: 4%;
+--dark-accent-saturation: 100%;
+/* Charts */
+--chart-bar-size: 20;
+--chart-bar-radius: 2;
+--chart-line-width: 2;
+/* Divider */
+--divider-style: solid;
+--divider-color: var(--border-color);
+/* Skeleton */
+--skeleton-animation: pulse;
+Add to .dark and .palette-preview-dark blocks:
+Same variables, but override these where dark mode differs:
+
+--hover-shadow: 0 4px 12px rgba(0,0,0,0.3);
+Add to .palette-preview-light block:
+Same values as :root — copy them identically.
+
+Part H: Add Reduced Motion and Print Styles
+File: client/src/palette/styles/tokens.css
+
+Add these blocks at the end of the file (after the .chrome-btn-icon:hover rule):
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Print styles */
+@media print {
+  .no-print, nav, footer, [data-no-print] {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  * {
+    box-shadow: none !important;
+  }
+}
+/* Smooth scroll */
+html.smooth-scroll {
+  scroll-behavior: smooth;
+}
+/* Skeleton animations */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-pulse {
+  animation: skeleton-pulse 2s ease-in-out infinite;
+}
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--secondary-bg) 25%, var(--accent-bg) 50%, var(--secondary-bg) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+Verification Checklist
+After completing all parts, confirm each item with the actual file and line number:
+
+Housekeeping (Part A):
+
+ package.json — "name" is "musekit-palette" (not "rest-express")
+ package.json — "@tailwindcss/vite" is NOT present in devDependencies
+ package.json — "tailwindcss": "^3.4.17" is still present in devDependencies
+Supabase Client (Part B-C): 4. [ ] client/src/palette/lib/supabase.ts — Uses import { createClient } from "@supabase/supabase-js" (NOT require())
+
+ client/src/palette/lib/supabase.ts — Uses process.env.NEXT_PUBLIC_SUPABASE_URL (NOT import.meta.env)
+ client/src/palette/lib/supabase.ts — configureSupabase function is removed
+ client/src/palette/index.ts — Does NOT export configureSupabase
+Type Expansion (Part D-E): 8. [ ] client/src/palette/types.ts — DesignTokens interface has all new properties (count: 37 new properties added to existing 31 = 68 total)
+
+ client/src/palette/types.ts — defaultDesignTokens has a default for every property in DesignTokens
+ client/src/palette/types.ts — All existing properties are unchanged (cardPadding through transitionEasing)
+Presets (Part F): 11. [ ] client/src/palette/data/style-presets.ts — All 8 presets have values for every new property
+
+ client/src/palette/data/style-presets.ts — All existing preset values are unchanged
+CSS Variables (Part G-H): 13. [ ] client/src/palette/styles/tokens.css — :root block contains all new CSS variables
+
+ client/src/palette/styles/tokens.css — .dark block contains the new CSS variables
+ client/src/palette/styles/tokens.css — .palette-preview-dark block contains the new CSS variables
+ client/src/palette/styles/tokens.css — .palette-preview-light block contains the new CSS variables
+ client/src/palette/styles/tokens.css — Reduced motion, print, smooth scroll, and skeleton CSS rules are present at the end
+Integration Readiness: 18. [ ] No require() calls anywhere in client/src/palette/
+
+ No import.meta.env references anywhere in client/src/palette/
+ All .tsx component files have "use client" directive at the top
+ All imports use relative paths (no @/ aliases)
+Runtime: 22. [ ] TypeScript compiles without errors: npx tsc --noEmit
+
+ The app starts and the palette page loads without console errors
+ All 19 existing example components still render correctly
+ All 8 presets still apply correctly (no runtime errors from missing keys)

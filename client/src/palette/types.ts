@@ -38,6 +38,44 @@ export interface DesignTokens {
   badgePaddingY: string;
   transitionDuration: string;
   transitionEasing: string;
+  hoverEffect: "lift" | "glow" | "scale" | "none";
+  focusRingWidth: "1" | "2" | "3";
+  buttonClickFeedback: boolean;
+  cardClickFeedback: boolean;
+  pageTransitionFade: boolean;
+  darkModeOption: "user-choice" | "force-light" | "force-dark";
+  darkCardDepth: "subtle" | "default" | "deep";
+  darkAccentBrightness: "muted" | "default" | "vivid";
+  chartBarThickness: "thin" | "default" | "thick";
+  chartBarRadius: "none" | "sm" | "md";
+  chartLineWidth: "1" | "2" | "3";
+  chartLineCurve: "monotone" | "linear" | "step";
+  chartDots: boolean;
+  chartGridLines: "visible" | "hidden";
+  chartGridStyle: "solid" | "dashed";
+  chartAreaFill: boolean;
+  chartAreaOpacity: number;
+  chartColorStrategy: "monochromatic" | "complementary" | "multi";
+  tableStyle: "striped" | "clean";
+  tableRowBorders: boolean;
+  tableHeaderStyle: "bold" | "subtle";
+  labelPosition: "above" | "floating";
+  requiredFieldIndicator: "asterisk" | "text" | "border";
+  errorMessageStyle: "inline" | "tooltip";
+  skeletonStyle: "pulse" | "shimmer" | "static";
+  emptyStateStyle: "illustration" | "icon-only";
+  toastPosition: "top-right" | "top-center" | "bottom-right" | "bottom-center";
+  contrastEnforcement: boolean;
+  respectReducedMotion: boolean;
+  printStyles: boolean;
+  smoothScroll: boolean;
+  scrollToTopButton: boolean;
+  contentDensity: "compact" | "default" | "spacious";
+  sectionSpacing: "compact" | "default" | "spacious";
+  containerMaxWidth: string;
+  pageHeaderStyle: "large" | "compact";
+  stickyHeader: boolean;
+  dividerStyle: "line" | "gradient" | "none";
 }
 
 export const defaultDesignTokens: DesignTokens = {
@@ -73,6 +111,44 @@ export const defaultDesignTokens: DesignTokens = {
   badgePaddingY: "2px",
   transitionDuration: "150ms",
   transitionEasing: "ease-out",
+  hoverEffect: "lift",
+  focusRingWidth: "2",
+  buttonClickFeedback: true,
+  cardClickFeedback: false,
+  pageTransitionFade: true,
+  darkModeOption: "user-choice",
+  darkCardDepth: "default",
+  darkAccentBrightness: "default",
+  chartBarThickness: "default",
+  chartBarRadius: "sm",
+  chartLineWidth: "2",
+  chartLineCurve: "monotone",
+  chartDots: true,
+  chartGridLines: "visible",
+  chartGridStyle: "dashed",
+  chartAreaFill: false,
+  chartAreaOpacity: 0.3,
+  chartColorStrategy: "monochromatic",
+  tableStyle: "striped",
+  tableRowBorders: true,
+  tableHeaderStyle: "bold",
+  labelPosition: "above",
+  requiredFieldIndicator: "asterisk",
+  errorMessageStyle: "inline",
+  skeletonStyle: "pulse",
+  emptyStateStyle: "illustration",
+  toastPosition: "top-right",
+  contrastEnforcement: true,
+  respectReducedMotion: true,
+  printStyles: true,
+  smoothScroll: true,
+  scrollToTopButton: true,
+  contentDensity: "default",
+  sectionSpacing: "default",
+  containerMaxWidth: "1280px",
+  pageHeaderStyle: "large",
+  stickyHeader: true,
+  dividerStyle: "line",
 };
 
 export interface StylePreset {

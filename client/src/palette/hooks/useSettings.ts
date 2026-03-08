@@ -42,18 +42,25 @@ export function useSettings() {
       .then(({ data }: { data: SettingsEntry[] | null }) => {
         if (data && data.length > 0) {
           const parsed: Partial<DesignTokens> = {};
-          const numericKeys = new Set(["accentRangeMin", "accentRangeMax"]);
+          const numericKeys = new Set<string>(["accentRangeMin", "accentRangeMax", "chartAreaOpacity"]);
           data.forEach((entry: SettingsEntry) => {
             const tokenKey = settingsKeyToTokenKey(entry.key);
             if (tokenKey in defaultDesignTokens) {
-              (parsed as any)[tokenKey] = numericKeys.has(tokenKey) ? Number(entry.value) : entry.value;
+              const defaultVal = (defaultDesignTokens as any)[tokenKey];
+              let parsed_val: string | number | boolean = entry.value;
+              if (numericKeys.has(tokenKey)) {
+                parsed_val = Number(entry.value);
+              } else if (typeof defaultVal === "boolean") {
+                parsed_val = entry.value === "true";
+              }
+              (parsed as any)[tokenKey] = parsed_val;
             }
           });
           setTokens((prev) => ({ ...prev, ...parsed }));
         }
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .then(() => {}, () => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -61,7 +68,7 @@ export function useSettings() {
   }, [tokens]);
 
   const updateToken = useCallback(
-    (key: keyof DesignTokens, value: string | number) => {
+    (key: keyof DesignTokens, value: string | number | boolean) => {
       setTokens((prev) => ({ ...prev, [key]: value }));
 
       if (supabase) {
@@ -69,7 +76,7 @@ export function useSettings() {
         supabase
           .from("settings")
           .upsert(
-            { key: settingsKey, value },
+            { key: settingsKey, value: String(value) },
             { onConflict: "key" }
           )
           .then(() => {});

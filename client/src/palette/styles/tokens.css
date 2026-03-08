@@ -131,6 +131,25 @@ input[type="range"]::-moz-range-track {
   --transition-duration: 150ms;
   --transition-easing: ease-out;
 
+  --hover-transform: translateY(-2px);
+  --hover-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  --transition-speed: 200ms;
+  --focus-ring-width: 2px;
+  --click-scale: 0.97;
+  --content-density-gap: 1rem;
+  --section-spacing-val: 3.5rem;
+  --container-max-width: 1280px;
+  --table-stripe-opacity: 0.04;
+  --table-border-opacity: 1;
+  --dark-depth-offset: 4%;
+  --dark-accent-saturation: 100%;
+  --chart-bar-size: 20;
+  --chart-bar-radius: 2;
+  --chart-line-width: 2;
+  --divider-style: solid;
+  --divider-color: var(--border-color);
+  --skeleton-animation: pulse;
+
   --surface-primary: var(--palette-100);
   --surface-primary-strong: var(--palette-500);
   --surface-primary-subtle: var(--palette-50);
@@ -175,6 +194,25 @@ input[type="range"]::-moz-range-track {
   --shadow-style: 0 1px 3px rgba(0,0,0,0.08);
   --letter-spacing: 0px;
   --line-height: 1.5;
+
+  --hover-transform: translateY(-2px);
+  --hover-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  --transition-speed: 200ms;
+  --focus-ring-width: 2px;
+  --click-scale: 0.97;
+  --content-density-gap: 1rem;
+  --section-spacing-val: 3.5rem;
+  --container-max-width: 1280px;
+  --table-stripe-opacity: 0.04;
+  --table-border-opacity: 1;
+  --dark-depth-offset: 4%;
+  --dark-accent-saturation: 100%;
+  --chart-bar-size: 20;
+  --chart-bar-radius: 2;
+  --chart-line-width: 2;
+  --divider-style: solid;
+  --divider-color: var(--border-color);
+  --skeleton-animation: pulse;
 
   --surface-primary: var(--palette-700);
   --surface-primary-strong: var(--palette-500);
@@ -222,6 +260,25 @@ input[type="range"]::-moz-range-track {
   --line-height: 1.5;
   color: hsl(0 0% 98%);
 
+  --hover-transform: translateY(-2px);
+  --hover-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  --transition-speed: 200ms;
+  --focus-ring-width: 2px;
+  --click-scale: 0.97;
+  --content-density-gap: 1rem;
+  --section-spacing-val: 3.5rem;
+  --container-max-width: 1280px;
+  --table-stripe-opacity: 0.04;
+  --table-border-opacity: 1;
+  --dark-depth-offset: 4%;
+  --dark-accent-saturation: 100%;
+  --chart-bar-size: 20;
+  --chart-bar-radius: 2;
+  --chart-line-width: 2;
+  --divider-style: solid;
+  --divider-color: var(--border-color);
+  --skeleton-animation: pulse;
+
   --surface-primary: var(--palette-700);
   --surface-primary-strong: var(--palette-500);
   --surface-primary-subtle: var(--palette-800);
@@ -267,6 +324,25 @@ input[type="range"]::-moz-range-track {
   --letter-spacing: 0px;
   --line-height: 1.5;
   color: hsl(0 0% 9%);
+
+  --hover-transform: translateY(-2px);
+  --hover-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  --transition-speed: 200ms;
+  --focus-ring-width: 2px;
+  --click-scale: 0.97;
+  --content-density-gap: 1rem;
+  --section-spacing-val: 3.5rem;
+  --container-max-width: 1280px;
+  --table-stripe-opacity: 0.04;
+  --table-border-opacity: 1;
+  --dark-depth-offset: 4%;
+  --dark-accent-saturation: 100%;
+  --chart-bar-size: 20;
+  --chart-bar-radius: 2;
+  --chart-line-width: 2;
+  --divider-style: solid;
+  --divider-color: var(--border-color);
+  --skeleton-animation: pulse;
 
   --surface-primary: var(--palette-100);
   --surface-primary-strong: var(--palette-500);
@@ -333,4 +409,50 @@ input[type="range"]::-moz-range-track {
 
 .chrome-btn-icon:hover {
   background-color: var(--secondary-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print, nav, footer, [data-no-print] {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  * {
+    box-shadow: none !important;
+  }
+}
+
+html.smooth-scroll {
+  scroll-behavior: smooth;
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-pulse {
+  animation: skeleton-pulse 2s ease-in-out infinite;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--secondary-bg) 25%, var(--accent-bg) 50%, var(--secondary-bg) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
 }
