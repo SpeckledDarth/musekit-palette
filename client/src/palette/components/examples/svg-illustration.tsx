@@ -2,7 +2,7 @@
 
 import type { ExampleComponentProps } from "../../types";
 
-export function SvgIllustration({ primaryColor }: ExampleComponentProps) {
+export function SvgIllustration(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"

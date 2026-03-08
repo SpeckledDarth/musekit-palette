@@ -208,6 +208,11 @@ client/src/
 ## Stack Compliance
 - All palette components have `"use client"` directives (Next.js App Router ready)
 - All imports within palette module use relative paths (no `@/` aliases)
+- No shadcn/ui or external component library dependencies
+- Only npm deps: `react`, `lucide-react`, `recharts`
 - CSS variable-driven theming throughout
 - Supabase settings hook ready (localStorage fallback)
-- Clean barrel export from `client/src/palette/index.ts`
+- Clean barrel export from `client/src/palette/index.ts` — all components, hooks, utilities, and types exported
+- Accessibility: `aria-label` on all icon-only buttons, `role="switch"` on gradient toggle, `role="group"` on theme toggle
+- `SHADOW_MAP` shared constant in `types.ts` (single source of truth, no duplication)
+- `ExampleComponentProps` interface kept for all preview components; `primaryColor` only destructured in components that use it (recharts chart components)

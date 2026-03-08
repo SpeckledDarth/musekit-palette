@@ -9,7 +9,7 @@ const segments = [
   { label: "Sales", value: 15, displayPct: "15%" },
 ];
 
-export function StatsChart({ primaryColor }: ExampleComponentProps) {
+export function StatsChart(_props: ExampleComponentProps) {
   const size = 180;
   const strokeWidth = 28;
   const radius = (size - strokeWidth) / 2;

@@ -18,7 +18,7 @@ const settings = [
   },
 ];
 
-export function SettingsCards({ primaryColor }: ExampleComponentProps) {
+export function SettingsCards(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"

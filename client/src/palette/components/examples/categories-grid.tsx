@@ -35,7 +35,7 @@ const categories = [
   { name: "Gadgets", icon: Laptop },
 ];
 
-export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
+export function CategoriesGrid(_props: ExampleComponentProps) {
   const randomShades = useMemo(() => {
     const shuffled = shuffle(accentRandTokens);
     return categories.map((_, i) => `var(--accent-rand-${shuffled[i % shuffled.length]})`);

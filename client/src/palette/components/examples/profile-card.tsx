@@ -3,7 +3,7 @@
 import profileSarahPath from "../../assets/profile_sarah.png";
 import type { ExampleComponentProps } from "../../types";
 
-export function ProfileCard({ primaryColor }: ExampleComponentProps) {
+export function ProfileCard(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"

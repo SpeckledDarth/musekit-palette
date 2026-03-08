@@ -99,6 +99,13 @@ export interface SettingsEntry {
   value: string;
 }
 
+export const SHADOW_MAP: Record<string, string> = {
+  none: "none",
+  subtle: "0 1px 3px rgba(0,0,0,0.08)",
+  medium: "0 4px 12px rgba(0,0,0,0.12)",
+  strong: "0 8px 24px rgba(0,0,0,0.16)",
+};
+
 export interface ExampleComponentProps {
   primaryColor: string;
 }

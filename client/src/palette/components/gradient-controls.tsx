@@ -39,6 +39,9 @@ export function GradientControls({ gradientConfig, onUpdate, baseColor }: Gradie
         <button
           onClick={() => onUpdate({ enabled: !gradientConfig.enabled })}
           className="relative rounded-full transition-all duration-200"
+          role="switch"
+          aria-checked={gradientConfig.enabled}
+          aria-label="Toggle gradient"
           style={{
             width: 40,
             height: 22,

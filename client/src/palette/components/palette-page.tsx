@@ -9,7 +9,7 @@ import { useSettings } from "../hooks/useSettings";
 import { useGradientConfig } from "../hooks/useGradientConfig";
 import { useStylePreset } from "../hooks/useStylePreset";
 import type { DesignTokens } from "../types";
-import { defaultDesignTokens } from "../types";
+import { defaultDesignTokens, SHADOW_MAP } from "../types";
 import { loadGoogleFont } from "../lib/font-loader";
 import { ColorPalette, findClosestShade } from "./color-palette";
 import { TokenControls } from "./token-controls";
@@ -42,12 +42,6 @@ import { SemanticColors } from "./examples/semantic-colors";
 
 const SIDEBAR_WIDTH = 300;
 
-const SHADOW_MAP: Record<string, string> = {
-  none: "none",
-  subtle: "0 1px 3px rgba(0,0,0,0.08)",
-  medium: "0 4px 12px rgba(0,0,0,0.12)",
-  strong: "0 8px 24px rgba(0,0,0,0.16)",
-};
 
 const MOBILE_TOKEN_DEFAULTS: Partial<Record<keyof DesignTokens, string>> = {
   cardPadding: "16px",
@@ -323,6 +317,7 @@ function PalettePageInner() {
           <button
             onClick={() => setSidebarOpen(false)}
             className="chrome-btn chrome-btn-icon"
+            aria-label="Close sidebar"
             data-testid="button-sidebar-close"
           >
             <PanelLeftClose className="w-4 h-4" />
@@ -691,6 +686,7 @@ function PalettePageInner() {
                 <button
                   onClick={() => setSidebarOpen(true)}
                   className="chrome-btn chrome-btn-icon"
+                  aria-label="Open sidebar"
                   data-testid="button-sidebar-open"
                 >
                   <PanelLeft className="w-5 h-5" />
@@ -709,6 +705,7 @@ function PalettePageInner() {
             <button
               onClick={toggleTheme}
               className="chrome-btn chrome-btn-icon"
+              aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
               data-testid="button-theme-toggle"
             >
               {theme === "light" ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
@@ -728,10 +725,11 @@ function PalettePageInner() {
 
         <main className="flex-1 w-full px-4 sm:px-6 py-4 sm:py-8">
           <section className="mb-12">
-            <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
-              <div />
+            <div className="flex items-center justify-end gap-4 mb-6 flex-wrap">
               <div
                 className="flex items-center gap-0 rounded-lg p-1"
+                role="group"
+                aria-label="Preview theme"
                 style={{ backgroundColor: "var(--secondary-bg)" }}
               >
                 <button

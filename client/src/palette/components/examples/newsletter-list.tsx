@@ -10,7 +10,7 @@ const newsletters = [
   { title: "Trial users", subtitle: "Last message sent 4 days ago" },
 ];
 
-export function NewsletterList({ primaryColor }: ExampleComponentProps) {
+export function NewsletterList(_props: ExampleComponentProps) {
   const [selected, setSelected] = useState(1);
 
   return (

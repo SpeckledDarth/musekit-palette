@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
+import { SHADOW_MAP } from "../types";
 import type { DesignTokens } from "../types";
 
 interface CssOutputProps {
@@ -17,13 +18,6 @@ interface CssOutputProps {
 
 export function CssOutput({ tokens, baseColor, semanticColors }: CssOutputProps) {
   const [copied, setCopied] = useState(false);
-
-  const SHADOW_MAP: Record<string, string> = {
-    none: "none",
-    subtle: "0 1px 3px rgba(0,0,0,0.08)",
-    medium: "0 4px 12px rgba(0,0,0,0.12)",
-    strong: "0 8px 24px rgba(0,0,0,0.16)",
-  };
 
   const resolvedShadow = SHADOW_MAP[tokens.shadowStyle] || SHADOW_MAP.subtle;
 

@@ -21,7 +21,7 @@ const items = [
   { title: "Health & Wellness", total: "$5.500", spent: "$3.000", remaining: "$2.500", progress: 55, icon: Heart },
 ];
 
-export function FinanceCards({ primaryColor }: ExampleComponentProps) {
+export function FinanceCards(_props: ExampleComponentProps) {
   const randomShades = useMemo(() => {
     const shuffled = shuffle(accentRandTokens);
     return items.map((_, i) => `var(--accent-rand-${shuffled[i % shuffled.length]})`);

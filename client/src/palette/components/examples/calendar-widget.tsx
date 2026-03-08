@@ -29,7 +29,7 @@ const months = [
   { year: 2025, month: 8, todayDay: null },
 ];
 
-export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
+export function CalendarWidget(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"

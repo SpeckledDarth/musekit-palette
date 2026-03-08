@@ -3,7 +3,7 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
-export function HeroSection({ primaryColor }: ExampleComponentProps) {
+export function HeroSection(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col justify-between min-h-[240px]"

@@ -34,7 +34,7 @@ const alerts = [
   },
 ];
 
-export function SemanticColors({ primaryColor }: ExampleComponentProps) {
+export function SemanticColors(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"

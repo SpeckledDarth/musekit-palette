@@ -11,7 +11,7 @@ const events = [
   { hour: "7:30", period: "PM", title: "Product Design Review", description: "Collaborative session to go over latest UI/UX proposals and feedback." },
 ];
 
-export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
+export function ScheduleTimeline(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"

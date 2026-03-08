@@ -125,7 +125,7 @@ function getDarkStyles(variant: string, state: string): CellStyle {
   };
 }
 
-export function ButtonStates({ primaryColor }: ExampleComponentProps) {
+export function ButtonStates(_props: ExampleComponentProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isDark = useIsDarkPreview(containerRef);
   const states = ["Default", "Hover", "Active", "Disabled"];

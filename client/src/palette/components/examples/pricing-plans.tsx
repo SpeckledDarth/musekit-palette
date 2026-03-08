@@ -33,7 +33,7 @@ const plans = [
   },
 ];
 
-export function PricingPlans({ primaryColor }: ExampleComponentProps) {
+export function PricingPlans(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"

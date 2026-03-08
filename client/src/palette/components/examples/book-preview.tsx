@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import type { ExampleComponentProps } from "../../types";
 
-export function BookPreview({ primaryColor }: ExampleComponentProps) {
+export function BookPreview(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"

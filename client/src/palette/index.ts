@@ -23,15 +23,20 @@ export { BookPreview } from "./components/examples/book-preview";
 export { StatsChart } from "./components/examples/stats-chart";
 export { TrendChart } from "./components/examples/trend-chart";
 export { SvgIllustration } from "./components/examples/svg-illustration";
+export { SemanticColors } from "./components/examples/semantic-colors";
+
+export { CssOutput } from "./components/css-output";
 
 export { useTheme, useThemeState, ThemeContext } from "./hooks/useTheme";
 export type { ThemeContextType } from "./hooks/useTheme";
 export { usePalette } from "./hooks/usePalette";
 export { useSettings } from "./hooks/useSettings";
 export { useGradientConfig } from "./hooks/useGradientConfig";
+export { useStylePreset } from "./hooks/useStylePreset";
 
-export { generateTailwindShades, hexToHSL, hslToHex, isValidHex, getContrastColor } from "./lib/color-utils";
+export { generateTailwindShades, hexToHSL, hslToHex, isValidHex, getContrastColor, generateSemanticColors } from "./lib/color-utils";
 export { getSupabaseClient } from "./lib/supabase";
+export { loadGoogleFont } from "./lib/font-loader";
 
-export type { PaletteShade, DesignTokens, GradientConfig, SettingsEntry, ExampleComponentProps } from "./types";
-export { defaultDesignTokens, defaultGradientConfig } from "./types";
+export type { PaletteShade, DesignTokens, StylePreset, GradientConfig, SettingsEntry, ExampleComponentProps } from "./types";
+export { defaultDesignTokens, defaultGradientConfig, SHADOW_MAP } from "./types";

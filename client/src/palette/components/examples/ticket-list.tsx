@@ -41,7 +41,7 @@ const tickets = [
   },
 ];
 
-export function TicketList({ primaryColor }: ExampleComponentProps) {
+export function TicketList(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"

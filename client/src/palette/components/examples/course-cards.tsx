@@ -12,7 +12,7 @@ const courses = [
   { title: "Sound Effects", description: "Create and mix custom audio for games and film projects.", mentor: "Richard C.", avatar: "RC", image: courseSound },
 ];
 
-export function CourseCards({ primaryColor }: ExampleComponentProps) {
+export function CourseCards(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"

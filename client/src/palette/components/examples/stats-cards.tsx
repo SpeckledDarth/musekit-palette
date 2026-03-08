@@ -8,7 +8,7 @@ const stats = [
   { title: "Avg. Click Rate", value: "24.57%", prev: "28.62%", change: "-4.05%", positive: false },
 ];
 
-export function StatsCards({ primaryColor }: ExampleComponentProps) {
+export function StatsCards(_props: ExampleComponentProps) {
   return (
     <div
       className="h-full flex flex-col"
