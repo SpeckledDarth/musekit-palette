@@ -1,0 +1,247 @@
+Prompt 27: Add Embedded Mode to PalettePage for Admin Layout Integration
+Context
+Production Target
+Next.js 14.2.18 (App Router) + Supabase + Vercel
+This module lives at packages/palette/ in a Turborepo monorepo
+The palette is accessed at TWO routes:
+/palette — standalone, full-page mode (no admin shell wrapping it)
+/admin/setup/css-dashboard — embedded inside the admin layout (admin sidebar + header already present)
+Problem: Double Layout When Embedded
+When PalettePage renders inside the admin layout at /admin/setup/css-dashboard, the result is two sidebars and two headers:
+
+The admin shell provides: admin sidebar (left), admin header (top with breadcrumbs + search)
+PalettePage renders its own: fixed <aside> sidebar (300px, accordion sections), its own <header> ("Palette Pipeline" title, theme toggle)
+This creates a visually broken layout — two competing sidebars, two headers, and a design language mismatch. Every other admin setup page (Branding, Content, Pages, Pricing, etc.) renders as simple content inside the admin shell with consistent heading + card-based layout.
+
+Goal
+Add an embedded prop to PalettePage. When embedded={true}:
+
+Remove the outer min-h-screen flex wrapper
+Remove the fixed <aside> sidebar entirely
+Remove the <header> bar
+Remove the mobile overlay backdrop
+Remove the dynamic marginLeft on the main content div
+Move the sidebar accordion controls inline into the main content area, rendered as collapsible card sections
+Keep all functionality intact (color picker, presets, examples, export/import, theme toggle, all accordion sections)
+When embedded is false or omitted, render exactly as it does today (standalone mode — zero changes to current behavior).
+
+Reference: How Admin Setup Pages Look
+Every admin setup page follows this pattern (from packages/admin/src/pages/setup/branding.tsx):
+
+<div className="space-y-6 max-w-3xl">
+  <div className="flex items-center justify-between">
+    <div>
+      <h1 className="text-2xl font-bold flex items-center gap-2">
+        <Icon className="h-6 w-6" /> Page Title
+      </h1>
+      <p className="text-muted-foreground text-sm">
+        Description text.
+      </p>
+    </div>
+    <Button>Save Changes</Button>
+  </div>
+  <Card>
+    <CardHeader><CardTitle>Section Name</CardTitle></CardHeader>
+    <CardContent>
+      {/* form fields, controls */}
+    </CardContent>
+  </Card>
+</div>
+The palette's embedded mode should follow a SIMILAR layout concept — a page title/description at top, then the controls and preview organized in the content area. It does NOT need to use the admin module's Card components (the palette has its own styling system), but the overall structure should feel consistent: content flows vertically, no fixed-position sidebars, no competing headers.
+
+Changes Required
+File: src/components/palette-page.tsx
+1. Update the PalettePage export to accept an embedded prop
+// BEFORE (line ~1225):
+export function PalettePage() {
+  const themeState = useThemeState();
+  return (
+    <ThemeContext.Provider value={themeState}>
+      <PalettePageInner />
+    </ThemeContext.Provider>
+  );
+}
+// AFTER:
+interface PalettePageProps {
+  embedded?: boolean;
+}
+export function PalettePage({ embedded = false }: PalettePageProps) {
+  const themeState = useThemeState();
+  return (
+    <ThemeContext.Provider value={themeState}>
+      <PalettePageInner embedded={embedded} />
+    </ThemeContext.Provider>
+  );
+}
+2. Update PalettePageInner to accept and use the embedded prop
+Add embedded to the function signature:
+
+// BEFORE (line ~71):
+function PalettePageInner() {
+// AFTER:
+function PalettePageInner({ embedded = false }: { embedded?: boolean }) {
+3. Modify the return statement in PalettePageInner (line ~364)
+When embedded is true, render a different layout:
+
+Embedded layout structure:
+
+if (embedded) {
+  return (
+    <div className="space-y-6">
+      {/* Page heading — matches admin setup page style */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold flex items-center gap-2">
+            <Palette className="h-6 w-6" style={{ color: baseColor }} />
+            CSS Dashboard
+          </h1>
+          <p className="text-muted-foreground text-sm">
+            Design system settings — single source of truth
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button onClick={toggleTheme} className="chrome-btn chrome-btn-icon" aria-label="Toggle theme" data-testid="button-theme-toggle">
+            {theme === "light" ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+          </button>
+          <ExportImport tokens={tokens} gradientConfig={gradientConfig} baseColor={baseColor} activePresetId={activePresetId} onImport={handleImport} onReset={handleReset} />
+        </div>
+      </div>
+      {/* Controls section — accordion sections rendered inline as collapsible cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(320px,400px)_1fr] gap-6">
+        {/* Left column: controls */}
+        <div className="space-y-1 rounded-lg border bg-card p-4 max-h-[calc(100vh-200px)] overflow-y-auto">
+          {/* ALL the same accordion controls that are currently in the <aside> */}
+          {/* Brand color picker (lines ~396-450) */}
+          {/* SidebarAccordion: Gradients */}
+          {/* SidebarAccordion: Style Preset */}
+          {/* SidebarAccordion: Fonts */}
+          {/* SidebarAccordion: Status Colors */}
+          {/* SidebarAccordion: Advanced Overrides (with nested accordions) */}
+          {/* SidebarAccordion: CSS Output */}
+          {/* SidebarAccordion: Interactive States */}
+          {/* SidebarAccordion: Dark Mode */}
+          {/* SidebarAccordion: Data Visualization */}
+          {/* SidebarAccordion: Tables */}
+          {/* SidebarAccordion: Forms */}
+          {/* SidebarAccordion: Loading States */}
+          {/* SidebarAccordion: Notifications */}
+          {/* SidebarAccordion: Accessibility */}
+          {/* SidebarAccordion: Print */}
+          {/* SidebarAccordion: Scroll & Page */}
+          {/* SidebarAccordion: Layout */}
+          {/* SidebarAccordion: Divider */}
+        </div>
+        {/* Right column: preview */}
+        <div className="space-y-8">
+          {/* Light/Dark toggle + ColorPalette */}
+          <section>
+            <div className="flex items-center justify-end gap-4 mb-6">
+              {/* preview theme toggle (Light/Dark buttons) */}
+            </div>
+            <ColorPalette baseColor={baseColor} onCopy={handleCopy} />
+          </section>
+          {/* Examples section */}
+          <section>
+            <h2 className="text-lg font-semibold mb-6">Examples</h2>
+            {/* All 19 example components — same as current */}
+          </section>
+        </div>
+      </div>
+      {/* Copy toast */}
+      {copyMessage && (
+        <div className="fixed top-20 right-4 z-50 px-4 py-2 rounded-md font-medium text-sm shadow-lg"
+          style={{ backgroundColor: baseColor, color: "var(--contrast-high)" }}
+          data-testid="toast-copy">
+          {copyMessage}
+        </div>
+      )}
+    </div>
+  );
+}
+Key points for the embedded layout:
+
+The outer wrapper is <div className="space-y-6"> — no min-h-screen, no flex, no background color override
+No <aside> — the accordion controls render in a scrollable bordered panel as the left column of a 2-column grid
+No <header> — a simple heading row at the top matches the admin style
+The theme toggle button moves to the heading row (top right)
+Export/Import controls move to the heading row (top right, next to theme toggle)
+The ColorPalette and Examples render in the right column
+On smaller screens (lg: breakpoint), the grid collapses to single column (controls on top, preview below)
+All data-testid attributes are preserved
+All accordion sections remain functional and in the same order
+The SidebarAccordion component continues to work — it doesn't depend on being inside an <aside>
+4. Extract sidebar content into a shared function
+To avoid duplicating the accordion content, extract the sidebar controls (lines ~393 through ~1035) into a helper:
+
+function renderControls() {
+  return (
+    <>
+      {/* Brand color picker section */}
+      <div className="px-4 py-3.5 shrink-0" style={{ borderBottom: "1px solid var(--border-color)" }}>
+        {/* ... existing brand color picker code ... */}
+      </div>
+      {/* All SidebarAccordion sections — exact same JSX as current */}
+      <SidebarAccordion title="Gradients" testId="accordion-gradient">
+        {/* ... */}
+      </SidebarAccordion>
+      {/* ... all other accordions ... */}
+    </>
+  );
+}
+Then use {renderControls()} in BOTH the standalone <aside> and the embedded controls panel. This avoids code duplication.
+
+5. Override sidebar state for embedded mode
+In embedded mode, the sidebarOpen and setSidebarOpen state are unused (no sidebar to open/close). The isDesktop and isMobile states are still useful for responsive behavior in the controls panel. No changes needed to hooks/state — just don't render sidebar open/close buttons in embedded mode.
+
+What NOT to Change
+Standalone mode: When embedded is false or omitted, the component must render EXACTLY as it does today. Zero visual or behavioral changes.
+Hooks: usePalette, useSettings, useGradientConfig, useStylePreset, useTheme — no changes.
+Example components: All 19 examples render identically in both modes.
+SidebarAccordion component: No changes to sidebar-accordion.tsx.
+ExportImport component: No changes to export-import.tsx.
+Other files: Only palette-page.tsx changes. No other files in the palette package are modified.
+index.ts exports: The PalettePage export signature changes (adds optional embedded prop), but this is backwards-compatible.
+Verification
+After applying changes:
+
+Standalone mode (/palette or <PalettePage />):
+
+Must look and behave EXACTLY as before — fixed sidebar, header, full-page layout
+All accordion sections work
+All examples render
+Theme toggle works
+Export/Import works
+Embedded mode (<PalettePage embedded />):
+
+No fixed sidebar — controls render inline in a scrollable panel
+No header bar — page heading at top matches admin style
+Controls panel scrolls independently
+All accordion sections work and expand/collapse
+Color picker works
+All examples render in the preview area
+Theme toggle works (in heading row)
+Export/Import works (in heading row)
+All data-testid attributes present
+Grep checks:
+
+grep -n "embedded" src/components/palette-page.tsx — should show prop definition, destructuring, conditional branch
+grep -n "min-h-screen" src/components/palette-page.tsx — should only appear in the standalone branch
+grep -n "fixed top-0 left-0" src/components/palette-page.tsx — should only appear in the standalone branch
+Integration Note
+After this prompt is applied and pushed to GitHub, the integration Repl will:
+
+Pull the updated package
+Convert any @/ aliases to relative paths (if any)
+Update apps/web/src/app/admin/setup/css-dashboard/page.tsx to pass embedded:
+"use client";
+import { PalettePage } from "@musekit/palette";
+export default function Page() {
+  return <PalettePage embedded />;
+}
+The standalone route at apps/web/src/app/palette/page.tsx remains unchanged:
+
+"use client";
+import { PalettePage } from "@musekit/palette";
+export default function Page() {
+  return <PalettePage />;
+}
