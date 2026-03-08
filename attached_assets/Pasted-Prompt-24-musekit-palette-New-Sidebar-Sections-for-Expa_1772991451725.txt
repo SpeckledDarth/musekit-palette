@@ -1,0 +1,653 @@
+Prompt 24: musekit-palette — New Sidebar Sections for Expanded Settings
+Module Repl
+musekit-palette (GitHub: SpeckledDarth/musekit-palette)
+
+Context
+Production Target
+This module is part of the MuseKit Turborepo monorepo. Production stack: Next.js 14.2.18 (App Router) + Supabase + Vercel. Only the client/src/palette/ directory ships — the Vite + Express setup is development scaffolding.
+
+Integration Flow
+When this module is pulled into the monorepo, client/src/palette/ becomes packages/palette/src/. The Next.js app imports components via @musekit/palette. The palette page will be mounted at /admin/setup/palette via a thin wrapper page in apps/web/. All components need "use client" directives. All imports must be relative paths.
+
+Current State
+Prompt 22 expanded the DesignTokens interface with 37 new properties across 12 categories (interactive states, dark mode, data visualization, tables, forms, loading states, notifications, accessibility, print, scroll & page, layout, divider). Prompt 23 added useChartConfig, ThemeToggle, ScrollToTop, and FOUC prevention.
+
+What This Prompt Does
+Adds sidebar accordion sections for every new settings category so admins can control them from the palette page UI. Also wires the new tokens to the CSS variable injection useEffect.
+
+CRITICAL RULES:
+
+Do NOT delete or restructure existing sidebar sections or example components
+Do NOT change the existing useEffect CSS variable logic — only APPEND new setProperty calls
+All new sections use the existing SidebarAccordion component
+Match the existing coding style: inline styles with CSS variables, no additional shadcn/ui components beyond what's already used
+Controls: use <select> for enum settings, <input type="checkbox"> styled as toggles for booleans, <input type="range"> for numeric ranges
+Use only relative imports (no @/ aliases)
+All new components must have "use client" at the top
+Do NOT use require() — use ESM import statements
+Assumes Prompts 22 and 23 are complete.
+
+What to Build
+Overview of New Accordion Sections
+Add these sections to the sidebar in palette-page.tsx, after the existing sections (Export/Import, Presets, Gradient, etc.). Each section is a <SidebarAccordion> with form controls that call updateToken(key, value) for the relevant DesignTokens property.
+
+Section	Settings	Control Types
+Interactive States	hoverEffect, focusRingWidth, buttonClickFeedback, cardClickFeedback, pageTransitionFade	1 select, 1 select, 3 checkboxes
+Dark Mode	darkModeOption, darkCardDepth, darkAccentBrightness	3 selects
+Data Visualization	chartBarThickness, chartBarRadius, chartLineWidth, chartLineCurve, chartDots, chartGridLines, chartGridStyle, chartAreaFill, chartAreaOpacity, chartColorStrategy	6 selects, 2 checkboxes, 1 range, 1 select
+Tables	tableStyle, tableRowBorders, tableHeaderStyle	1 select, 1 checkbox, 1 select
+Forms	labelPosition, requiredFieldIndicator, errorMessageStyle	3 selects
+Loading States	skeletonStyle, emptyStateStyle	2 selects
+Notifications	toastPosition	1 select
+Accessibility	contrastEnforcement, respectReducedMotion	2 checkboxes
+Print	printStyles	1 checkbox
+Scroll & Page	smoothScroll, scrollToTopButton	2 checkboxes
+Layout	contentDensity, sectionSpacing, containerMaxWidth, pageHeaderStyle, stickyHeader	2 selects, 1 text input, 1 select, 1 checkbox
+Divider	dividerStyle	1 select
+Implementation
+Step 1: Create a Reusable Control Helper
+Inside palette-page.tsx (or in a new file client/src/palette/components/setting-controls.tsx if you prefer), create small helper components to reduce repetition. These are used only by the new sidebar sections:
+
+"use client";
+import type { DesignTokens } from "../types";
+interface SelectControlProps {
+  label: string;
+  tokenKey: keyof DesignTokens;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (key: keyof DesignTokens, value: string | number) => void;
+}
+export function SelectControl({ label, tokenKey, value, options, onChange }: SelectControlProps) {
+  return (
+    <div className="flex items-center justify-between" style={{ marginBottom: 8 }}>
+      <label
+        className="text-[11px] font-medium"
+        style={{ color: "var(--muted-fg)" }}
+      >
+        {label}
+      </label>
+      <select
+        value={value}
+        onChange={(e) => onChange(tokenKey, e.target.value)}
+        className="text-[11px] rounded px-2 py-1 outline-none"
+        style={{
+          backgroundColor: "var(--secondary-bg)",
+          color: "var(--foreground-color)",
+          border: "1px solid var(--border-color)",
+          maxWidth: 140,
+        }}
+      >
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>{opt.label}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+interface ToggleControlProps {
+  label: string;
+  tokenKey: keyof DesignTokens;
+  checked: boolean;
+  onChange: (key: keyof DesignTokens, value: boolean) => void;
+}
+export function ToggleControl({ label, tokenKey, checked, onChange }: ToggleControlProps) {
+  return (
+    <div className="flex items-center justify-between" style={{ marginBottom: 8 }}>
+      <label
+        className="text-[11px] font-medium"
+        style={{ color: "var(--muted-fg)" }}
+      >
+        {label}
+      </label>
+      <button
+        onClick={() => onChange(tokenKey, !checked)}
+        className="relative rounded-full transition-colors"
+        style={{
+          width: 36,
+          height: 20,
+          backgroundColor: checked ? "var(--surface-primary-strong)" : "var(--secondary-bg)",
+          border: "1px solid var(--border-color)",
+          cursor: "pointer",
+        }}
+        data-testid={`toggle-${tokenKey}`}
+      >
+        <span
+          className="absolute top-0.5 rounded-full transition-transform"
+          style={{
+            width: 16,
+            height: 16,
+            backgroundColor: checked ? "var(--text-on-primary)" : "var(--muted-fg)",
+            transform: checked ? "translateX(17px)" : "translateX(1px)",
+            transition: "transform 150ms ease, background-color 150ms ease",
+          }}
+        />
+      </button>
+    </div>
+  );
+}
+interface RangeControlProps {
+  label: string;
+  tokenKey: keyof DesignTokens;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  displayValue?: string;
+  onChange: (key: keyof DesignTokens, value: number) => void;
+}
+export function RangeControl({ label, tokenKey, value, min, max, step, displayValue, onChange }: RangeControlProps) {
+  return (
+    <div style={{ marginBottom: 8 }}>
+      <div className="flex items-center justify-between" style={{ marginBottom: 4 }}>
+        <label
+          className="text-[11px] font-medium"
+          style={{ color: "var(--muted-fg)" }}
+        >
+          {label}
+        </label>
+        <span className="text-[10px]" style={{ color: "var(--muted-fg)" }}>
+          {displayValue ?? value}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(tokenKey, Number(e.target.value))}
+      />
+    </div>
+  );
+}
+interface TextInputControlProps {
+  label: string;
+  tokenKey: keyof DesignTokens;
+  value: string;
+  placeholder?: string;
+  onChange: (key: keyof DesignTokens, value: string) => void;
+}
+export function TextInputControl({ label, tokenKey, value, placeholder, onChange }: TextInputControlProps) {
+  return (
+    <div className="flex items-center justify-between" style={{ marginBottom: 8 }}>
+      <label
+        className="text-[11px] font-medium"
+        style={{ color: "var(--muted-fg)" }}
+      >
+        {label}
+      </label>
+      <input
+        type="text"
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(tokenKey, e.target.value)}
+        className="text-[11px] rounded px-2 py-1 outline-none"
+        style={{
+          backgroundColor: "var(--secondary-bg)",
+          color: "var(--foreground-color)",
+          border: "1px solid var(--border-color)",
+          maxWidth: 120,
+        }}
+      />
+    </div>
+  );
+}
+Step 2: Add Accordion Sections to Sidebar
+In client/src/palette/components/palette-page.tsx, inside the PalettePageInner function's sidebar JSX (the scrollable left panel), add the following sections. Import SidebarAccordion (already imported) and the control helpers.
+
+If creating setting-controls.tsx as a separate file, import from it:
+
+import { SelectControl, ToggleControl, RangeControl, TextInputControl } from "./setting-controls";
+Add these sections in the sidebar, after the existing sections:
+
+{/* === Interactive States === */}
+<SidebarAccordion title="Interactive States" testId="section-interactive">
+  <SelectControl
+    label="Hover Effect"
+    tokenKey="hoverEffect"
+    value={tokens.hoverEffect}
+    options={[
+      { value: "lift", label: "Lift" },
+      { value: "glow", label: "Glow" },
+      { value: "scale", label: "Scale" },
+      { value: "none", label: "None" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Focus Ring Width"
+    tokenKey="focusRingWidth"
+    value={tokens.focusRingWidth}
+    options={[
+      { value: "1", label: "1px" },
+      { value: "2", label: "2px" },
+      { value: "3", label: "3px" },
+    ]}
+    onChange={updateToken}
+  />
+  <ToggleControl label="Button Click Feedback" tokenKey="buttonClickFeedback" checked={tokens.buttonClickFeedback} onChange={updateToken} />
+  <ToggleControl label="Card Click Feedback" tokenKey="cardClickFeedback" checked={tokens.cardClickFeedback} onChange={updateToken} />
+  <ToggleControl label="Page Transition Fade" tokenKey="pageTransitionFade" checked={tokens.pageTransitionFade} onChange={updateToken} />
+</SidebarAccordion>
+{/* === Dark Mode === */}
+<SidebarAccordion title="Dark Mode" testId="section-dark-mode">
+  <SelectControl
+    label="Dark Mode"
+    tokenKey="darkModeOption"
+    value={tokens.darkModeOption}
+    options={[
+      { value: "user-choice", label: "User Choice" },
+      { value: "force-light", label: "Force Light" },
+      { value: "force-dark", label: "Force Dark" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Card Depth"
+    tokenKey="darkCardDepth"
+    value={tokens.darkCardDepth}
+    options={[
+      { value: "subtle", label: "Subtle" },
+      { value: "default", label: "Default" },
+      { value: "deep", label: "Deep" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Accent Brightness"
+    tokenKey="darkAccentBrightness"
+    value={tokens.darkAccentBrightness}
+    options={[
+      { value: "muted", label: "Muted" },
+      { value: "default", label: "Default" },
+      { value: "vivid", label: "Vivid" },
+    ]}
+    onChange={updateToken}
+  />
+</SidebarAccordion>
+{/* === Data Visualization === */}
+<SidebarAccordion title="Data Visualization" testId="section-charts">
+  <SelectControl
+    label="Bar Thickness"
+    tokenKey="chartBarThickness"
+    value={tokens.chartBarThickness}
+    options={[
+      { value: "thin", label: "Thin" },
+      { value: "default", label: "Default" },
+      { value: "thick", label: "Thick" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Bar Radius"
+    tokenKey="chartBarRadius"
+    value={tokens.chartBarRadius}
+    options={[
+      { value: "none", label: "None" },
+      { value: "sm", label: "Small" },
+      { value: "md", label: "Medium" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Line Width"
+    tokenKey="chartLineWidth"
+    value={tokens.chartLineWidth}
+    options={[
+      { value: "1", label: "1px" },
+      { value: "2", label: "2px" },
+      { value: "3", label: "3px" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Line Curve"
+    tokenKey="chartLineCurve"
+    value={tokens.chartLineCurve}
+    options={[
+      { value: "monotone", label: "Smooth" },
+      { value: "linear", label: "Linear" },
+      { value: "step", label: "Step" },
+    ]}
+    onChange={updateToken}
+  />
+  <ToggleControl label="Show Dots" tokenKey="chartDots" checked={tokens.chartDots} onChange={updateToken} />
+  <SelectControl
+    label="Grid Lines"
+    tokenKey="chartGridLines"
+    value={tokens.chartGridLines}
+    options={[
+      { value: "visible", label: "Visible" },
+      { value: "hidden", label: "Hidden" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Grid Style"
+    tokenKey="chartGridStyle"
+    value={tokens.chartGridStyle}
+    options={[
+      { value: "dashed", label: "Dashed" },
+      { value: "solid", label: "Solid" },
+    ]}
+    onChange={updateToken}
+  />
+  <ToggleControl label="Area Fill" tokenKey="chartAreaFill" checked={tokens.chartAreaFill} onChange={updateToken} />
+  <RangeControl
+    label="Area Opacity"
+    tokenKey="chartAreaOpacity"
+    value={tokens.chartAreaOpacity}
+    min={0}
+    max={1}
+    step={0.1}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Color Strategy"
+    tokenKey="chartColorStrategy"
+    value={tokens.chartColorStrategy}
+    options={[
+      { value: "monochromatic", label: "Monochromatic" },
+      { value: "complementary", label: "Complementary" },
+      { value: "multi", label: "Multi-color" },
+    ]}
+    onChange={updateToken}
+  />
+</SidebarAccordion>
+{/* === Tables === */}
+<SidebarAccordion title="Tables" testId="section-tables">
+  <SelectControl
+    label="Table Style"
+    tokenKey="tableStyle"
+    value={tokens.tableStyle}
+    options={[
+      { value: "striped", label: "Striped" },
+      { value: "clean", label: "Clean" },
+    ]}
+    onChange={updateToken}
+  />
+  <ToggleControl label="Row Borders" tokenKey="tableRowBorders" checked={tokens.tableRowBorders} onChange={updateToken} />
+  <SelectControl
+    label="Header Style"
+    tokenKey="tableHeaderStyle"
+    value={tokens.tableHeaderStyle}
+    options={[
+      { value: "bold", label: "Bold" },
+      { value: "subtle", label: "Subtle" },
+    ]}
+    onChange={updateToken}
+  />
+</SidebarAccordion>
+{/* === Forms === */}
+<SidebarAccordion title="Forms" testId="section-forms">
+  <SelectControl
+    label="Label Position"
+    tokenKey="labelPosition"
+    value={tokens.labelPosition}
+    options={[
+      { value: "above", label: "Above" },
+      { value: "floating", label: "Floating" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Required Indicator"
+    tokenKey="requiredFieldIndicator"
+    value={tokens.requiredFieldIndicator}
+    options={[
+      { value: "asterisk", label: "Asterisk (*)" },
+      { value: "text", label: "Text (Required)" },
+      { value: "border", label: "Border" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Error Style"
+    tokenKey="errorMessageStyle"
+    value={tokens.errorMessageStyle}
+    options={[
+      { value: "inline", label: "Inline" },
+      { value: "tooltip", label: "Tooltip" },
+    ]}
+    onChange={updateToken}
+  />
+</SidebarAccordion>
+{/* === Loading States === */}
+<SidebarAccordion title="Loading States" testId="section-loading">
+  <SelectControl
+    label="Skeleton Style"
+    tokenKey="skeletonStyle"
+    value={tokens.skeletonStyle}
+    options={[
+      { value: "pulse", label: "Pulse" },
+      { value: "shimmer", label: "Shimmer" },
+      { value: "static", label: "Static" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Empty State"
+    tokenKey="emptyStateStyle"
+    value={tokens.emptyStateStyle}
+    options={[
+      { value: "illustration", label: "Illustration" },
+      { value: "icon-only", label: "Icon Only" },
+    ]}
+    onChange={updateToken}
+  />
+</SidebarAccordion>
+{/* === Notifications === */}
+<SidebarAccordion title="Notifications" testId="section-notifications">
+  <SelectControl
+    label="Toast Position"
+    tokenKey="toastPosition"
+    value={tokens.toastPosition}
+    options={[
+      { value: "top-right", label: "Top Right" },
+      { value: "top-center", label: "Top Center" },
+      { value: "bottom-right", label: "Bottom Right" },
+      { value: "bottom-center", label: "Bottom Center" },
+    ]}
+    onChange={updateToken}
+  />
+</SidebarAccordion>
+{/* === Accessibility === */}
+<SidebarAccordion title="Accessibility" testId="section-a11y">
+  <ToggleControl label="Contrast Enforcement" tokenKey="contrastEnforcement" checked={tokens.contrastEnforcement} onChange={updateToken} />
+  <ToggleControl label="Respect Reduced Motion" tokenKey="respectReducedMotion" checked={tokens.respectReducedMotion} onChange={updateToken} />
+</SidebarAccordion>
+{/* === Print === */}
+<SidebarAccordion title="Print" testId="section-print">
+  <ToggleControl label="Print Styles" tokenKey="printStyles" checked={tokens.printStyles} onChange={updateToken} />
+</SidebarAccordion>
+{/* === Scroll & Page === */}
+<SidebarAccordion title="Scroll & Page" testId="section-scroll">
+  <ToggleControl label="Smooth Scroll" tokenKey="smoothScroll" checked={tokens.smoothScroll} onChange={updateToken} />
+  <ToggleControl label="Scroll to Top Button" tokenKey="scrollToTopButton" checked={tokens.scrollToTopButton} onChange={updateToken} />
+</SidebarAccordion>
+{/* === Layout === */}
+<SidebarAccordion title="Layout" testId="section-layout">
+  <SelectControl
+    label="Content Density"
+    tokenKey="contentDensity"
+    value={tokens.contentDensity}
+    options={[
+      { value: "compact", label: "Compact" },
+      { value: "default", label: "Default" },
+      { value: "spacious", label: "Spacious" },
+    ]}
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Section Spacing"
+    tokenKey="sectionSpacing"
+    value={tokens.sectionSpacing}
+    options={[
+      { value: "compact", label: "Compact" },
+      { value: "default", label: "Default" },
+      { value: "spacious", label: "Spacious" },
+    ]}
+    onChange={updateToken}
+  />
+  <TextInputControl
+    label="Max Width"
+    tokenKey="containerMaxWidth"
+    value={tokens.containerMaxWidth}
+    placeholder="e.g. 1280px"
+    onChange={updateToken}
+  />
+  <SelectControl
+    label="Page Header"
+    tokenKey="pageHeaderStyle"
+    value={tokens.pageHeaderStyle}
+    options={[
+      { value: "large", label: "Large" },
+      { value: "compact", label: "Compact" },
+    ]}
+    onChange={updateToken}
+  />
+  <ToggleControl label="Sticky Header" tokenKey="stickyHeader" checked={tokens.stickyHeader} onChange={updateToken} />
+</SidebarAccordion>
+{/* === Divider === */}
+<SidebarAccordion title="Divider" testId="section-divider">
+  <SelectControl
+    label="Divider Style"
+    tokenKey="dividerStyle"
+    value={tokens.dividerStyle}
+    options={[
+      { value: "line", label: "Line" },
+      { value: "gradient", label: "Gradient" },
+      { value: "none", label: "None" },
+    ]}
+    onChange={updateToken}
+  />
+</SidebarAccordion>
+Step 3: Wire New Tokens to CSS Variable Injection
+In client/src/palette/components/palette-page.tsx, find the large useEffect that sets CSS variables on the root element (starts around line 128 with root.style.setProperty("--palette-primary", baseColor)). Add the following setProperty calls at the end of that effect, before the document.body.classList.add('ready') line (added in Prompt 23):
+
+// Interactive States
+const hoverTransformMap: Record<string, string> = {
+  lift: "translateY(-2px)",
+  glow: "none",
+  scale: "scale(1.02)",
+  none: "none",
+};
+const hoverShadowMap: Record<string, string> = {
+  lift: "0 4px 12px rgba(0,0,0,0.1)",
+  glow: `0 0 12px ${baseColor}40`,
+  scale: "none",
+  none: "none",
+};
+root.style.setProperty("--hover-transform", hoverTransformMap[tokens.hoverEffect] || "none");
+root.style.setProperty("--hover-shadow", hoverShadowMap[tokens.hoverEffect] || "none");
+root.style.setProperty("--focus-ring-width", `${tokens.focusRingWidth}px`);
+root.style.setProperty("--click-scale", tokens.buttonClickFeedback ? "0.97" : "1");
+// Layout
+const densityGapMap: Record<string, string> = { compact: "0.5rem", default: "1rem", spacious: "1.5rem" };
+const sectionSpacingMap: Record<string, string> = { compact: "2rem", default: "3.5rem", spacious: "5rem" };
+root.style.setProperty("--content-density-gap", densityGapMap[tokens.contentDensity] || "1rem");
+root.style.setProperty("--section-spacing-val", sectionSpacingMap[tokens.sectionSpacing] || "3.5rem");
+root.style.setProperty("--container-max-width", tokens.containerMaxWidth);
+// Tables
+root.style.setProperty("--table-stripe-opacity", tokens.tableStyle === "striped" ? "0.04" : "0");
+root.style.setProperty("--table-border-opacity", tokens.tableRowBorders ? "1" : "0");
+// Dark Mode Depth
+const depthMap: Record<string, string> = { subtle: "2%", default: "4%", deep: "8%" };
+const accentSatMap: Record<string, string> = { muted: "70%", default: "100%", vivid: "130%" };
+root.style.setProperty("--dark-depth-offset", depthMap[tokens.darkCardDepth] || "4%");
+root.style.setProperty("--dark-accent-saturation", accentSatMap[tokens.darkAccentBrightness] || "100%");
+// Charts
+const chartBarSizeMap: Record<string, string> = { thin: "12", default: "20", thick: "32" };
+const chartBarRadiusMap: Record<string, string> = { none: "0", sm: "2", md: "4" };
+root.style.setProperty("--chart-bar-size", chartBarSizeMap[tokens.chartBarThickness] || "20");
+root.style.setProperty("--chart-bar-radius", chartBarRadiusMap[tokens.chartBarRadius] || "2");
+root.style.setProperty("--chart-line-width", tokens.chartLineWidth);
+// Divider
+const dividerMap: Record<string, string> = { line: "solid", gradient: "none", none: "none" };
+root.style.setProperty("--divider-style", dividerMap[tokens.dividerStyle] || "solid");
+if (tokens.dividerStyle === "gradient") {
+  root.style.setProperty("--divider-color", "transparent");
+} else if (tokens.dividerStyle === "none") {
+  root.style.setProperty("--divider-color", "transparent");
+} else {
+  root.style.setProperty("--divider-color", "var(--border-color)");
+}
+// Skeleton
+root.style.setProperty("--skeleton-animation", tokens.skeletonStyle);
+// Smooth scroll
+if (tokens.smoothScroll) {
+  document.documentElement.classList.add("smooth-scroll");
+} else {
+  document.documentElement.classList.remove("smooth-scroll");
+}
+Important: Make sure the useEffect dependency array includes the new token properties. Since the effect already depends on tokens (the full object), no changes to the dependency array are needed.
+
+Step 4: Update useSettings to Handle Boolean/Number Tokens
+The existing useSettings hook in client/src/palette/hooks/useSettings.ts currently treats accentRangeMin and accentRangeMax as special numeric keys. With the expanded DesignTokens, you need to handle booleans and the new numeric property (chartAreaOpacity).
+
+In useSettings.ts, update the Supabase data parsing logic. Find the section with const numericKeys = new Set(["accentRangeMin", "accentRangeMax"]) and expand it:
+
+const numericKeys = new Set(["accentRangeMin", "accentRangeMax", "chartAreaOpacity"]);
+const booleanKeys = new Set([
+  "chartDots", "chartAreaFill", "tableRowBorders",
+  "contrastEnforcement", "respectReducedMotion", "printStyles",
+  "smoothScroll", "scrollToTopButton", "stickyHeader",
+  "buttonClickFeedback", "cardClickFeedback", "pageTransitionFade",
+]);
+data.forEach((entry: SettingsEntry) => {
+  const tokenKey = settingsKeyToTokenKey(entry.key);
+  if (tokenKey in defaultDesignTokens) {
+    if (numericKeys.has(tokenKey)) {
+      (parsed as any)[tokenKey] = Number(entry.value);
+    } else if (booleanKeys.has(tokenKey)) {
+      (parsed as any)[tokenKey] = entry.value === "true";
+    } else {
+      (parsed as any)[tokenKey] = entry.value;
+    }
+  }
+});
+Also update the updateToken function to serialize booleans to strings for Supabase storage:
+
+const updateToken = useCallback(
+  (key: keyof DesignTokens, value: string | number | boolean) => {
+    setTokens((prev) => ({ ...prev, [key]: value }));
+    if (supabase) {
+      const settingsKey = tokenKeyToSettingsKey(key);
+      supabase
+        .from("settings")
+        .upsert(
+          { key: settingsKey, value: String(value) },
+          { onConflict: "key" }
+        )
+        .then(() => {});
+    }
+  },
+  [supabase]
+);
+Note the String(value) — this ensures booleans are stored as "true" / "false" strings in the text column.
+
+Verification Checklist
+After completing all parts, confirm each item with the actual file and line number:
+
+ client/src/palette/components/setting-controls.tsx exists with SelectControl, ToggleControl, RangeControl, TextInputControl exports
+ client/src/palette/components/palette-page.tsx imports the setting controls
+ 12 new SidebarAccordion sections are present in the sidebar JSX (Interactive States, Dark Mode, Data Visualization, Tables, Forms, Loading States, Notifications, Accessibility, Print, Scroll & Page, Layout, Divider)
+ Each section has the correct controls matching the settings table above
+ All controls call updateToken with the correct tokenKey
+ The CSS variable injection useEffect includes all new setProperty calls (hover, focus ring, click scale, density, spacing, tables, dark depth, charts, divider, skeleton, smooth scroll)
+ useSettings.ts handles boolean keys (list of 12 boolean properties) when parsing Supabase data
+ useSettings.ts handles chartAreaOpacity as a numeric key
+ updateToken serializes values with String(value) for Supabase upserts
+ All existing sidebar sections (Color, Tokens, Presets, Gradient, Export/Import) are unchanged
+ All existing example components still render correctly
+Integration Readiness: 12. [ ] All new .tsx files have "use client" directive at the top
+
+ No require() calls in any new or modified files
+ No import.meta.env references in any new or modified files
+ All imports use relative paths (no @/ aliases)
+Runtime: 16. [ ] TypeScript compiles without errors: npx tsc --noEmit
+
+ The app starts and all new accordion sections appear in the sidebar
+ Changing a new setting (e.g., hover effect, table style) updates the corresponding CSS variable in real-time
+ Boolean toggles visually toggle on/off and persist via useSettings (localStorage + Supabase upsert with String(value))
+ Applying a preset also sets the new properties correctly
