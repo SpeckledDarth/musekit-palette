@@ -457,26 +457,18 @@ function PalettePageInner() {
               />
             </SidebarAccordion>
 
-            <div style={{ borderBottom: "1px solid var(--border-color)" }}>
-              <div className="py-3.5 px-2">
-                <p
-                  className="text-[10px] font-semibold uppercase tracking-wider mb-1"
-                  style={{ color: "var(--muted-fg)" }}
-                >
-                  2. Style Preset
-                </p>
-                <p
-                  className="text-[10px] mb-3"
-                  style={{ color: "var(--muted-fg)" }}
-                >
-                  Choose the visual identity that matches your brand.
-                </p>
-                <StylePresetGrid
-                  activePresetId={activePresetId}
-                  onSelectPreset={applyPreset}
-                />
-              </div>
-            </div>
+            <SidebarAccordion title="Style Preset" testId="accordion-style-preset">
+              <p
+                className="text-[10px] mb-3"
+                style={{ color: "var(--muted-fg)" }}
+              >
+                Choose the visual identity that matches your brand.
+              </p>
+              <StylePresetGrid
+                activePresetId={activePresetId}
+                onSelectPreset={applyPreset}
+              />
+            </SidebarAccordion>
 
             <div style={{ borderBottom: "1px solid var(--border-color)" }}>
               <div className="py-3.5 px-2">
