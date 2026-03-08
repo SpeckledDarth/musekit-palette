@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Moon, Sun, Palette, PanelLeftClose, PanelLeft } from "lucide-react";
 import { ThemeContext, useThemeState, useTheme } from "../hooks/useTheme";
 import { usePalette } from "../hooks/usePalette";
-import { generateTailwindShades, isValidHex, generateSemanticColors } from "../lib/color-utils";
+import { generateTailwindShades, isValidHex, generateSemanticColors, getContrastColor } from "../lib/color-utils";
 import { useSettings } from "../hooks/useSettings";
 import { useGradientConfig } from "../hooks/useGradientConfig";
 import { useStylePreset } from "../hooks/useStylePreset";
@@ -179,6 +179,11 @@ function PalettePageInner() {
       root.style.setProperty(`--palette-${shade}`, value);
     });
 
+    const primaryIsBright = getContrastColor(baseColor) === "#000000";
+    root.style.setProperty("--text-on-primary", primaryIsBright ? "var(--palette-950)" : "var(--palette-50)");
+    root.style.setProperty("--icon-on-primary", primaryIsBright ? "var(--palette-950)" : "var(--palette-50)");
+    root.style.setProperty("--text-heading-primary", primaryIsBright ? "var(--palette-50)" : "var(--palette-900)");
+
     const VALID_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
     const nearestShade = (n: number) => VALID_SHADES.reduce((prev, curr) =>
       Math.abs(curr - n) < Math.abs(prev - n) ? curr : prev
@@ -259,6 +264,9 @@ function PalettePageInner() {
       previewRef.current.style.setProperty("--gradient-fill-text", isPreviewDark ? gradFillTextDark : gradFillText);
       const previewBg = isPreviewDark ? tokens.bgDark : tokens.bgLight;
       previewRef.current.style.setProperty("--background-color", previewBg);
+      previewRef.current.style.setProperty("--text-on-primary", primaryIsBright ? "var(--palette-950)" : "var(--palette-50)");
+      previewRef.current.style.setProperty("--icon-on-primary", primaryIsBright ? "var(--palette-950)" : "var(--palette-50)");
+      previewRef.current.style.setProperty("--text-heading-primary", primaryIsBright ? "var(--palette-50)" : "var(--palette-900)");
     }
   }, [tokens, baseColor, gradientConfig, theme, previewTheme, semanticColors, isMobile]);
 
