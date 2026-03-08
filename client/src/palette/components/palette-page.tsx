@@ -150,26 +150,55 @@ function PalettePageInner() {
       previewRef.current.style.setProperty("--chart-tertiary", `var(--palette-${chartTertiary})`);
     }
 
+    const shiftStopLighter = (shade: number, minStepFromPrev?: number): number => {
+      const idx = VALID_SHADES.indexOf(nearestShade(shade));
+      if (idx <= 0) return VALID_SHADES[0];
+      let lighterIdx = Math.max(0, idx - 2);
+      if (minStepFromPrev !== undefined) {
+        const prevIdx = VALID_SHADES.indexOf(minStepFromPrev);
+        if (prevIdx >= 0 && lighterIdx <= prevIdx) {
+          lighterIdx = Math.min(prevIdx + 1, VALID_SHADES.length - 1);
+        }
+      }
+      return VALID_SHADES[lighterIdx];
+    };
+
     let gradFill: string;
     let gradFillText: string;
+    let gradFillDark: string;
+    let gradFillTextDark: string;
     if (gradientConfig.enabled && gradientConfig.stops.length >= 2) {
       const gradStops = gradientConfig.stops.map((s) => `var(--palette-${s})`).join(", ");
       gradFill = `linear-gradient(${gradientConfig.angle}deg, ${gradStops})`;
       gradFillText = `linear-gradient(90deg, ${gradStops})`;
+      let prevShade: number | undefined;
+      const darkShades = gradientConfig.stops.map((s) => {
+        const shifted = shiftStopLighter(s, prevShade);
+        prevShade = shifted;
+        return shifted;
+      });
+      const darkStops = darkShades.map((s) => `var(--palette-${s})`).join(", ");
+      gradFillDark = `linear-gradient(${gradientConfig.angle}deg, ${darkStops})`;
+      gradFillTextDark = `linear-gradient(90deg, ${darkStops})`;
     } else {
       gradFill = "var(--surface-primary-strong)";
       gradFillText = "var(--surface-primary-strong)";
+      gradFillDark = "var(--surface-primary-strong)";
+      gradFillTextDark = "var(--surface-primary-strong)";
     }
-    root.style.setProperty("--gradient-fill", gradFill);
-    root.style.setProperty("--gradient-fill-text", gradFillText);
 
-    const rootBg = theme === "dark" ? tokens.bgDark : tokens.bgLight;
+    const isRootDark = theme === "dark";
+    root.style.setProperty("--gradient-fill", isRootDark ? gradFillDark : gradFill);
+    root.style.setProperty("--gradient-fill-text", isRootDark ? gradFillTextDark : gradFillText);
+
+    const rootBg = isRootDark ? tokens.bgDark : tokens.bgLight;
     root.style.setProperty("--background-color", rootBg);
 
     if (previewRef.current) {
-      previewRef.current.style.setProperty("--gradient-fill", gradFill);
-      previewRef.current.style.setProperty("--gradient-fill-text", gradFillText);
-      const previewBg = previewTheme === "dark" ? tokens.bgDark : tokens.bgLight;
+      const isPreviewDark = previewTheme === "dark";
+      previewRef.current.style.setProperty("--gradient-fill", isPreviewDark ? gradFillDark : gradFill);
+      previewRef.current.style.setProperty("--gradient-fill-text", isPreviewDark ? gradFillTextDark : gradFillText);
+      const previewBg = isPreviewDark ? tokens.bgDark : tokens.bgLight;
       previewRef.current.style.setProperty("--background-color", previewBg);
     }
   }, [tokens, baseColor, gradientConfig, theme, previewTheme]);

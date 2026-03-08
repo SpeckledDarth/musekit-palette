@@ -6,8 +6,8 @@ export function ButtonStates({ primaryColor }: ExampleComponentProps) {
   const states = ["Default", "Hover", "Active", "Disabled"];
   const variants = [
     { name: "Primary", bgColor: "var(--accent-shade-b)", textColor: "var(--text-on-primary)", border: false },
-    { name: "Secondary", bgColor: "color-mix(in srgb, var(--accent-shade-a) 15%, transparent)", textColor: "var(--foreground-color)", border: false },
-    { name: "Tertiary", bgColor: "transparent", textColor: "var(--foreground-color)", border: true },
+    { name: "Secondary", bgColor: "color-mix(in srgb, var(--accent-shade-a) 25%, transparent)", textColor: "var(--foreground-color)", border: false },
+    { name: "Tertiary", bgColor: "color-mix(in srgb, var(--foreground-color) 6%, transparent)", textColor: "var(--foreground-color)", border: true },
   ];
 
   return (

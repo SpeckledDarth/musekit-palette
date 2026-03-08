@@ -13,6 +13,7 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
         padding: "var(--card-padding, 24px)",
         position: "relative",
         overflow: "hidden",
+        border: "var(--border-width, 1px) solid var(--border-color)",
       }}
       data-testid="example-book"
     >

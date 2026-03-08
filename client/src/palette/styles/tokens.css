@@ -170,13 +170,13 @@ input[type="range"]::-moz-range-track {
   --text-accent: var(--palette-300);
   --icon-primary: #FFFFFF;
   --icon-on-primary: var(--palette-950);
-  --gradient-from: var(--palette-400);
-  --gradient-to: var(--palette-600);
+  --gradient-from: var(--palette-200);
+  --gradient-to: var(--palette-400);
   --chart-primary: var(--palette-400);
   --chart-secondary: var(--palette-600);
   --chart-tertiary: var(--palette-800);
-  --gradient-fill: linear-gradient(135deg, var(--palette-400), var(--palette-600));
-  --gradient-fill-text: linear-gradient(90deg, var(--palette-400), var(--palette-600));
+  --gradient-fill: linear-gradient(135deg, var(--palette-200), var(--palette-400));
+  --gradient-fill-text: linear-gradient(90deg, var(--palette-200), var(--palette-400));
 }
 
 .palette-preview-dark {
@@ -216,13 +216,13 @@ input[type="range"]::-moz-range-track {
   --text-accent: var(--palette-300);
   --icon-primary: #FFFFFF;
   --icon-on-primary: var(--palette-950);
-  --gradient-from: var(--palette-400);
-  --gradient-to: var(--palette-600);
+  --gradient-from: var(--palette-200);
+  --gradient-to: var(--palette-400);
   --chart-primary: var(--palette-400);
   --chart-secondary: var(--palette-600);
   --chart-tertiary: var(--palette-800);
-  --gradient-fill: linear-gradient(135deg, var(--palette-400), var(--palette-600));
-  --gradient-fill-text: linear-gradient(90deg, var(--palette-400), var(--palette-600));
+  --gradient-fill: linear-gradient(135deg, var(--palette-200), var(--palette-400));
+  --gradient-fill-text: linear-gradient(90deg, var(--palette-200), var(--palette-400));
 }
 
 .palette-preview-light {

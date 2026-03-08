@@ -94,9 +94,10 @@ All neutral cards use `--card-bg`: `rgba(255,255,255,0.1)` in light mode, `rgba(
 ### Dark Mode Contrast
 - Inner cards (course cards, pricing non-featured, newsletter items) use `var(--secondary-bg)` instead of `var(--background-color)` to lift off the parent
 - Chart bars/lines use computed palette shades (500/300/200) instead of hex alpha-transparency (which vanishes on black)
-- SVG illustration shapes use higher `color-mix` percentages (35-55% vs 15-30%) for dark background visibility
+- SVG illustration shapes use higher `color-mix` percentages (50-70% vs 15-30%) for dark background visibility
 - Stats chart donut uses higher min opacity (0.35 vs 0.25) and `--secondary-bg` for bubbles
-- Gradient-from/to shifted to 400→600 (from 600→800) for dark mode visibility
+- **Gradient dark-mode adaptation**: In dark mode, gradient stops are automatically shifted 2 shade steps lighter (e.g., 400→600 becomes 200→400) via `shiftStopLighter()` in `palette-page.tsx`. This applies to both `--gradient-fill` and `--gradient-fill-text`. CSS fallback values in `.dark` and `.palette-preview-dark` also use 200→400.
+- Button States: Secondary buttons use 25% accent tint (up from 15%); Tertiary buttons have subtle 6% foreground-color background wash for visibility
 
 ## Site Background Defaults
 - **Light mode**: `#FFFFFF`, **Dark mode**: `#000000`
