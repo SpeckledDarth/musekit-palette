@@ -63,8 +63,12 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
         <h3
           className="font-bold leading-tight mb-4"
           style={{
-            fontSize: "var(--h2-font-size, 30px)",
+            fontSize: "var(--h2-font-size, 24px)",
             color: "var(--text-on-primary)",
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
           }}
         >
           Design Principles Handbook

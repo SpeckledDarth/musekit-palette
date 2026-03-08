@@ -97,7 +97,24 @@ All neutral cards use `--card-bg`: `rgba(255,255,255,0.1)` in light mode, `rgba(
 - SVG illustration shapes use higher `color-mix` percentages (50-70% vs 15-30%) for dark background visibility
 - Stats chart donut uses higher min opacity (0.35 vs 0.25) and `--secondary-bg` for bubbles
 - **Gradient dark-mode adaptation**: In dark mode, gradient stops are automatically shifted 2 shade steps lighter (e.g., 400→600 becomes 200→400) via `shiftStopLighter()` in `palette-page.tsx`. This applies to both `--gradient-fill` and `--gradient-fill-text`. CSS fallback values in `.dark` and `.palette-preview-dark` also use 200→400.
-- Button States: Secondary buttons use 25% accent tint (up from 15%); Tertiary buttons have subtle 6% foreground-color background wash for visibility
+- **Button States per-cell reactive styling**: Each of the 12 cells (3 variants × 4 states) has unique fill/border/text colors. Uses `useIsDarkPreview` hook with MutationObserver (scoped to nearest preview wrapper) to detect dark vs light mode. Light mode: Primary fills 600/700/800; Secondary fills 100/200/300; Tertiary transparent with palette-600 border. Dark mode: Primary 400/300/200; Secondary 900/800/700; Tertiary transparent with palette-400 border. Disabled states render at 50% opacity.
+
+## Responsiveness
+- **Sidebar**: Solid opaque background (`var(--background-color)`), auto-closes when viewport drops below 1024px
+- **Page padding**: `px-4 sm:px-[30px]` on header, footer, and main — mobile gets 16px, desktop gets 30px
+- **Footer**: `flex-wrap` layout with responsive padding; buttons use smaller padding on mobile
+- **Preview grid**: `gap-4 md:gap-[30px]`, container `p-3 sm:p-6`
+- **Example components responsive fixes**:
+  - Settings Cards & Calendar Widget: `grid-cols-1 sm:grid-cols-3` (stack on mobile)
+  - Stats Cards: gap-based spacing instead of borderRight separators
+  - Pricing Plans: reduced inner card padding (`calc(var(--card-padding) * 0.7)`)
+  - Categories & Finance: responsive icon sizes (`w-10 h-10 sm:w-[60px] sm:h-[60px]`)
+  - Course Cards: title truncation + description line-clamp
+  - Newsletter List: title/subtitle truncation
+  - Book Preview: title line-clamp-2
+  - Color Palette: horizontal scroll + min swatch width (28px), hex labels hidden on small screens
+  - Accent Range: buttons wrap with 36px min touch targets, 9px label font
+- **Chrome button polish**: All header/footer/sidebar toggle buttons have hover bg tint (`var(--secondary-bg)`), active scale, and rounded-lg with `transition-colors`
 
 ## Site Background Defaults
 - **Light mode**: `#FFFFFF`, **Dark mode**: `#000000`

@@ -37,7 +37,7 @@ export function ColorPalette({ baseColor, onCopy }: ColorPaletteProps) {
 
   return (
     <div data-testid="color-palette-section">
-      <div className="flex gap-0 rounded-lg overflow-hidden" data-testid="shade-swatches">
+      <div className="flex gap-0 rounded-lg overflow-x-auto" data-testid="shade-swatches">
         {displayShades.map(({ shade, hex }) => {
           const contrast = getContrastColor(hex);
           const isPrimary = shade === closestShade;
@@ -46,7 +46,7 @@ export function ColorPalette({ baseColor, onCopy }: ColorPaletteProps) {
               key={shade}
               data-testid={`swatch-${shade}`}
               onClick={() => copyToClipboard(`#${hex}`)}
-              className="relative flex-1 flex flex-col items-center justify-end py-3 px-1 min-h-[100px] transition-transform hover:scale-105 hover:z-10 cursor-pointer"
+              className="relative flex-1 flex flex-col items-center justify-end py-3 px-1 min-w-[28px] min-h-[80px] sm:min-h-[100px] transition-transform hover:scale-105 hover:z-10 cursor-pointer group"
               style={{ backgroundColor: `#${hex}`, color: contrast }}
               title={`Click to copy #${hex}`}
             >
@@ -60,8 +60,8 @@ export function ColorPalette({ baseColor, onCopy }: ColorPaletteProps) {
                   data-testid="indicator-primary-shade"
                 />
               )}
-              <span className="text-[10px] font-mono opacity-80">{hex}</span>
-              <span className="text-xs font-semibold mt-1">{shade}</span>
+              <span className="text-[10px] font-mono opacity-80 hidden sm:inline group-hover:inline">{hex}</span>
+              <span className="text-[9px] sm:text-xs font-semibold mt-1">{shade}</span>
             </button>
           );
         })}

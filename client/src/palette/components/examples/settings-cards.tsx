@@ -30,7 +30,7 @@ export function SettingsCards({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-settings"
     >
-      <div className="flex-1 grid grid-cols-3 gap-3">
+      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
         {settings.map((item, i) => (
           <div
             key={item.title}

@@ -62,13 +62,13 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
             </div>
             <div className="flex flex-col" style={{ padding: "calc(var(--card-padding, 24px) * 0.66)" }}>
               <h4
-                className="font-bold mb-1"
+                className="font-bold mb-1 truncate"
                 style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--text-accent)" }}
               >
                 {course.title}
               </h4>
               <p
-                className="leading-relaxed mb-4"
+                className="leading-relaxed mb-4 line-clamp-2"
                 style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}
               >
                 {course.description}

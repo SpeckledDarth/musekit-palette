@@ -42,10 +42,10 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
               data-testid={`newsletter-item-${i}`}
             >
               <div className="flex-1 min-w-0">
-                <p className="font-medium" style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}>
+                <p className="font-medium truncate" style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}>
                   {item.title}
                 </p>
-                <p style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>
+                <p className="truncate" style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>
                   {item.subtitle}
                 </p>
               </div>

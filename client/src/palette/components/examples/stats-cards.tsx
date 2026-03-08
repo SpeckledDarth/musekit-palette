@@ -25,10 +25,6 @@ export function StatsCards({ primaryColor }: ExampleComponentProps) {
           <div
             key={stat.title}
             className="flex-1 flex flex-col justify-center"
-            style={{
-              borderRight: i < stats.length - 1 ? "1px solid var(--border-color)" : "none",
-              paddingRight: i < stats.length - 1 ? "16px" : "0",
-            }}
             data-testid={`stat-${stat.title.toLowerCase().replace(/\s+/g, "-")}`}
           >
             <p

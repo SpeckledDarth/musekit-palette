@@ -63,7 +63,7 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
               className="flex flex-col"
               style={{
                 borderRadius: "var(--card-radius, 20px)",
-                padding: "var(--card-padding, 24px)",
+                padding: "calc(var(--card-padding, 24px) * 0.7)",
                 backgroundColor: plan.featured
                   ? "var(--surface-primary-strong)"
                   : "var(--secondary-bg)",

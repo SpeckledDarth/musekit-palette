@@ -66,14 +66,12 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
             data-testid={`category-${name.toLowerCase().replace(/\s+/g, "-")}`}
           >
             <div
-              className="flex items-center justify-center rounded-full"
+              className="flex items-center justify-center rounded-full w-10 h-10 sm:w-[60px] sm:h-[60px]"
               style={{
-                width: 60,
-                height: 60,
                 backgroundColor: randomShades[i],
               }}
             >
-              <Icon style={{ width: 28, height: 28, color: "var(--contrast-high)" }} />
+              <Icon className="w-5 h-5 sm:w-7 sm:h-7" style={{ color: "var(--contrast-high)" }} />
             </div>
             <span
               className="text-center font-medium leading-tight"

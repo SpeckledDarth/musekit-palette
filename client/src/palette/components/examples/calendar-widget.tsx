@@ -48,7 +48,7 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
         Q3 2025
       </h3>
 
-      <div className="flex-1 grid grid-cols-3 gap-4">
+      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-4">
         {months.map((m) => {
           const days = getMonthDays(m.year, m.month);
           const monthName = new Date(m.year, m.month, 1).toLocaleString("default", { month: "long" });

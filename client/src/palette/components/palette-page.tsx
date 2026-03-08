@@ -90,7 +90,10 @@ function PalettePageInner() {
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
-    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    const handler = (e: MediaQueryListEvent) => {
+      setIsDesktop(e.matches);
+      if (!e.matches) setSidebarOpen(false);
+    };
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
@@ -242,7 +245,7 @@ function PalettePageInner() {
         className="fixed top-0 left-0 h-full z-40 flex flex-col transition-transform duration-200 ease-in-out"
         style={{
           width: SIDEBAR_WIDTH,
-          backgroundColor: "var(--card-bg)",
+          backgroundColor: "var(--background-color)",
           borderRight: "1px solid var(--border-color)",
           transform: sidebarOpen ? "translateX(0)" : `translateX(-${SIDEBAR_WIDTH}px)`,
         }}
@@ -257,8 +260,10 @@ function PalettePageInner() {
           </span>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="p-1.5 rounded-md transition-colors hover:opacity-70"
+            className="p-2 rounded-lg transition-colors flex-shrink-0"
             style={{ color: "var(--muted-fg)" }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--secondary-bg)"}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
             data-testid="button-sidebar-close"
           >
             <PanelLeftClose className="w-4 h-4" />
@@ -549,32 +554,36 @@ function PalettePageInner() {
             backdropFilter: "blur(8px)",
           }}
         >
-          <div className="px-[30px] h-14 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+          <div className="px-4 sm:px-[30px] h-14 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               {!sidebarOpen && (
                 <button
                   onClick={() => setSidebarOpen(true)}
-                  className="p-1.5 rounded-md transition-colors hover:opacity-70"
+                  className="p-2 rounded-lg transition-colors flex-shrink-0"
                   style={{ color: "var(--foreground-color)" }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--secondary-bg)"}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
                   data-testid="button-sidebar-open"
                 >
                   <PanelLeft className="w-5 h-5" />
                 </button>
               )}
-              <div className="flex items-center gap-2">
-                <Palette className="w-5 h-5" style={{ color: baseColor }} />
-                <h1 className="text-lg font-semibold" style={{ color: "var(--foreground-color)" }}>
+              <div className="flex items-center gap-2 min-w-0">
+                <Palette className="w-5 h-5 flex-shrink-0" style={{ color: baseColor }} />
+                <h1 className="text-base sm:text-lg font-semibold truncate" style={{ color: "var(--foreground-color)" }}>
                   Palette Pipeline
                 </h1>
               </div>
             </div>
-            <p className="hidden sm:block text-xs" style={{ color: "var(--muted-fg)" }}>
+            <p className="hidden md:block text-xs flex-shrink-0" style={{ color: "var(--muted-fg)" }}>
               Design system settings — single source of truth
             </p>
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-md transition-colors"
+              className="p-2 rounded-lg transition-colors flex-shrink-0"
               style={{ color: "var(--foreground-color)" }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--secondary-bg)"}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
               data-testid="button-theme-toggle"
             >
               {theme === "light" ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
@@ -592,7 +601,7 @@ function PalettePageInner() {
           </div>
         )}
 
-        <main className="flex-1 w-full px-[30px] py-8">
+        <main className="flex-1 w-full px-4 sm:px-[30px] py-4 sm:py-8">
           <section className="mb-12">
             <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
               <div />
@@ -637,7 +646,7 @@ function PalettePageInner() {
 
             <div
               ref={previewRef}
-              className={`rounded-xl p-6 ${previewTheme === "dark" ? "palette-preview-dark" : "palette-preview-light"}`}
+              className={`rounded-xl p-3 sm:p-6 ${previewTheme === "dark" ? "palette-preview-dark" : "palette-preview-light"}`}
               style={{
                 border: "1px solid var(--border-color)",
                 backgroundColor: "var(--background-color)",
@@ -647,7 +656,7 @@ function PalettePageInner() {
               }}
               data-testid="examples-preview-area"
             >
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[30px] [&>div>*]:h-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-[30px] [&>div>*]:h-full">
                 <div>
                   <HeroSection primaryColor={baseColor} />
                 </div>
@@ -715,35 +724,41 @@ function PalettePageInner() {
             backdropFilter: "blur(8px)",
           }}
         >
-          <div className="px-[30px] h-14 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+          <div className="px-4 sm:px-[30px] py-2 sm:py-0 sm:h-14 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-3">
               <div
-                className="w-8 h-8 rounded-md"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-md flex-shrink-0"
                 style={{ backgroundColor: baseColor, border: "1px solid var(--border-color)" }}
                 data-testid="footer-color-swatch"
               />
-              <span className="font-mono text-sm font-medium" style={{ color: "var(--foreground-color)" }} data-testid="text-current-hex">
+              <span className="font-mono text-xs sm:text-sm font-medium" style={{ color: "var(--foreground-color)" }} data-testid="text-current-hex">
                 {baseColor.replace("#", "").toUpperCase()}
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
-                className="px-4 py-1.5 rounded-md text-xs font-medium"
+                className="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-[0.97]"
                 style={{ backgroundColor: baseColor, color: "var(--contrast-high)" }}
+                onMouseEnter={(e) => e.currentTarget.style.opacity = "0.85"}
+                onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
                 data-testid="button-generate"
               >
                 Generate
               </button>
               <button
-                className="px-4 py-1.5 rounded-md text-xs font-medium"
+                className="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-[0.97]"
                 style={{ border: "1px solid var(--border-color)", color: "var(--foreground-color)" }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--secondary-bg)"}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
                 data-testid="button-explore"
               >
                 Explore
               </button>
               <button
-                className="px-4 py-1.5 rounded-md text-xs font-medium"
+                className="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-[0.97]"
                 style={{ border: "1px solid var(--border-color)", color: "var(--foreground-color)" }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--secondary-bg)"}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
                 data-testid="button-export"
               >
                 Export

@@ -52,7 +52,7 @@ export function AccentRangeControl({ min, max, baseColor, onUpdate }: AccentRang
         </span>
       </div>
 
-      <div className="flex gap-1 mb-3">
+      <div className="flex flex-wrap gap-1 mb-3">
         {SHADE_OPTIONS.map((shade) => {
           const hex = shadeMap[shade] || "#888";
           const inRange = shade >= min && shade <= max;
@@ -63,9 +63,9 @@ export function AccentRangeControl({ min, max, baseColor, onUpdate }: AccentRang
             <button
               key={shade}
               onClick={() => handleClick(shade)}
-              className="flex flex-col items-center gap-0.5 flex-1 rounded-md transition-all"
+              className="flex flex-col items-center gap-0.5 flex-1 rounded-md transition-all min-w-[36px] min-h-[36px]"
               style={{
-                padding: "3px 0",
+                padding: "4px 0",
                 border: (isMin || isMax)
                   ? "2px solid var(--foreground-color)"
                   : "2px solid transparent",
@@ -85,7 +85,7 @@ export function AccentRangeControl({ min, max, baseColor, onUpdate }: AccentRang
               <span
                 className="font-mono leading-none"
                 style={{
-                  fontSize: "7px",
+                  fontSize: "9px",
                   color: "var(--muted-fg)",
                 }}
               >
