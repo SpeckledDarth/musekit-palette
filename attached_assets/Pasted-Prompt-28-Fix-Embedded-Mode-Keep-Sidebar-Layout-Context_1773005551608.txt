@@ -1,0 +1,195 @@
+Prompt 28: Fix Embedded Mode — Keep Sidebar Layout
+Context
+What Happened
+Prompt 27 added an embedded prop to PalettePage for use inside the admin layout at /admin/setup/css-dashboard. The goal was to remove the double-sidebar/double-header problem when the palette renders inside the admin shell.
+
+The mistake: Prompt 27 told you to remove the <aside> sidebar entirely and stack the accordion controls inline at the top of the page. This broke the core interaction pattern of the Palette Pipeline — a design system configuration tool that needs controls in a sidebar on the left and a live preview on the right.
+
+What the Admin Layout Provides
+When PalettePage renders at /admin/setup/css-dashboard, it's inside the admin layout which already provides:
+
+An admin sidebar on the far left (navigation: Branding, Content, Pages, etc.)
+An admin header at the top (breadcrumbs, search, user avatar)
+A content area to the right of the admin sidebar, below the header
+The palette's content renders inside that content area (~750px wide on a 1024px+ screen).
+
+What Needs to Change
+The embedded mode must keep the same sidebar-based layout as standalone mode. The only differences should be:
+
+The sidebar uses relative/flex positioning instead of fixed top-0 left-0 (so it sits inside the admin content area, not overlapping the admin sidebar)
+The palette's own <header> bar ("Palette Pipeline" title) is removed (admin layout provides breadcrumbs/header)
+The min-h-screen wrapper is removed (admin layout handles page height)
+The mobile overlay/backdrop is removed
+A heading row is added at the top matching the admin setup page style
+Changes Required
+File: src/components/palette-page.tsx
+Replace the entire if (embedded) block (lines ~1121-1178)
+The current embedded block renders a grid with controls dumped in a box at the top. Replace it with a layout that mirrors the standalone mode's sidebar structure but uses in-flow positioning.
+
+New embedded layout:
+
+if (embedded) {
+  return (
+    <div className="space-y-4">
+      {/* Heading row — matches admin setup page style (Branding, Content, etc.) */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 min-w-0">
+          {!sidebarOpen && (
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="chrome-btn chrome-btn-icon"
+              aria-label="Open sidebar"
+              data-testid="button-sidebar-open"
+            >
+              <PanelLeft className="w-5 h-5" />
+            </button>
+          )}
+          <Palette className="h-6 w-6 flex-shrink-0" style={{ color: baseColor }} />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold">CSS Dashboard</h1>
+            <p className="text-muted-foreground text-sm">
+              Design system settings — single source of truth
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleTheme}
+            className="chrome-btn chrome-btn-icon"
+            aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            data-testid="button-theme-toggle"
+          >
+            {theme === "light" ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+          </button>
+          {renderExportImport()}
+        </div>
+      </div>
+      {/* Main layout — sidebar + preview, same structure as standalone */}
+      <div className="flex gap-6">
+        {/* Sidebar — same as standalone but relative-positioned, not fixed */}
+        {sidebarOpen && (
+          <aside
+            className="flex-shrink-0 flex flex-col"
+            style={{
+              width: SIDEBAR_WIDTH,
+              borderRight: "1px solid var(--border-color)",
+            }}
+            data-testid="sidebar-tokens"
+          >
+            <div
+              className="h-10 flex items-center justify-between px-4 shrink-0"
+              style={{ borderBottom: "1px solid var(--border-color)" }}
+            >
+              <span className="text-xs font-semibold" style={{ color: "var(--foreground-color)" }}>
+                Settings
+              </span>
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="chrome-btn chrome-btn-icon"
+                aria-label="Close sidebar"
+                data-testid="button-sidebar-close"
+              >
+                <PanelLeftClose className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto" style={{ maxHeight: "calc(100vh - 220px)" }}>
+              {renderControls()}
+              <div className="px-4 pb-4">
+                {renderExportImport()}
+              </div>
+            </div>
+          </aside>
+        )}
+        {/* Preview area — same as standalone main content */}
+        <div className="flex-1 min-w-0">
+          <div className="space-y-8">
+            <section>
+              {renderPreviewThemeToggle()}
+              <ColorPalette baseColor={baseColor} onCopy={handleCopy} />
+            </section>
+            <section>
+              <h2 className="text-lg font-semibold mb-6" style={{ color: "var(--foreground-color)" }}>
+                Examples
+              </h2>
+              {renderExamples()}
+            </section>
+          </div>
+        </div>
+      </div>
+      {/* Copy toast */}
+      {copyMessage && (
+        <div
+          className="fixed top-20 right-4 z-50 px-4 py-2 rounded-md font-medium text-sm shadow-lg"
+          style={{ backgroundColor: baseColor, color: "var(--contrast-high)" }}
+          data-testid="toast-copy"
+        >
+          {copyMessage}
+        </div>
+      )}
+    </div>
+  );
+}
+Key differences from standalone mode:
+
+Aspect	Standalone	Embedded
+Outer wrapper	min-h-screen flex with background color	space-y-4 (no height, no background)
+Sidebar positioning	fixed top-0 left-0 h-full z-40	Relative (flex child, in-flow)
+Sidebar toggle	translateX animation	Conditional render ({sidebarOpen && ...})
+Content marginLeft	Dynamic marginLeft matching sidebar width	Not needed (flex layout handles it)
+<header> bar	Own header with "Palette Pipeline" title	Removed — heading row at top instead
+Mobile overlay	fixed inset-0 bg-black/30	Removed
+Sidebar height	h-full (viewport height)	maxHeight: calc(100vh - 220px)
+Sidebar header	"Palette Pipeline" label	"Settings" label (shorter, since admin header has context)
+Key things that stay the same:
+
+<aside> element with data-testid="sidebar-tokens"
+renderControls() inside the sidebar
+renderExportImport() inside the sidebar
+Sidebar open/close toggle buttons (PanelLeft / PanelLeftClose)
+sidebarOpen state management
+renderPreviewThemeToggle() in preview area
+ColorPalette component in preview area
+renderExamples() in preview area
+All data-testid attributes preserved
+Copy toast
+What NOT to Change
+Standalone mode: When embedded is false or omitted, the component must render EXACTLY as it does today. Zero changes.
+All hooks: usePalette, useSettings, useGradientConfig, useStylePreset, useTheme — no changes.
+All render functions: renderControls(), renderExportImport(), renderPreviewThemeToggle(), renderExamples() — no changes to their implementation.
+Example components: All 19 examples render identically.
+SidebarAccordion component: No changes to sidebar-accordion.tsx.
+ExportImport component: No changes to export-import.tsx.
+Other files: Only palette-page.tsx changes. No other files modified.
+Props/exports: PalettePage signature stays the same ({ embedded?: boolean }).
+Verification
+After applying changes:
+
+Standalone mode (/palette or <PalettePage />):
+
+Must look and behave EXACTLY as before — fixed sidebar, header, full-page layout
+All accordion sections work
+All examples render
+Theme toggle works
+Export/Import works
+Sidebar open/close works
+Embedded mode (<PalettePage embedded />):
+
+Sidebar with accordion controls on the LEFT (not at the top, not stacked)
+Live preview (color palette + examples) on the RIGHT
+Sidebar opens and closes via toggle button
+When sidebar is closed, preview fills the full width
+When sidebar is open, it takes 300px and preview fills the rest
+No <header> bar — admin-style heading row at top instead
+Sidebar scrolls independently (overflow-y-auto)
+All accordion sections work and expand/collapse
+Color picker works
+Theme toggle works (in heading row)
+Export/Import works (in heading row AND in sidebar bottom)
+All data-testid attributes present
+Grep checks:
+
+grep -n "embedded" src/components/palette-page.tsx — should show prop definition, destructuring, conditional branch
+grep -n "fixed top-0 left-0" src/components/palette-page.tsx — should only appear in the standalone branch
+grep -n "min-h-screen" src/components/palette-page.tsx — should only appear in the standalone branch
+Why This Prompt Exists
+Prompt 27 incorrectly removed the sidebar and stacked controls inline. The Palette Pipeline is a design system configuration tool — its core UX is sidebar controls on the left, live preview on the right. This prompt corrects embedded mode to keep that layout while properly integrating with the admin shell (no fixed positioning, no duplicate header, no full-page wrapper).
