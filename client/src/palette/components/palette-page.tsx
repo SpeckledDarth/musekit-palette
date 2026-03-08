@@ -848,48 +848,6 @@ function PalettePageInner() {
           </section>
         </main>
 
-        <footer
-          className="sticky bottom-0 z-20"
-          style={{
-            backgroundColor: "var(--background-color)",
-            borderTop: "1px solid var(--border-color)",
-            backdropFilter: "blur(8px)",
-          }}
-        >
-          <div className="px-4 sm:px-6 py-2 sm:py-0 sm:h-14 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-md flex-shrink-0"
-                style={{ backgroundColor: baseColor, border: "1px solid var(--border-color)" }}
-                data-testid="footer-color-swatch"
-              />
-              <span className="font-mono text-xs sm:text-sm font-medium" style={{ color: "var(--foreground-color)" }} data-testid="text-current-hex">
-                {baseColor.replace("#", "").toUpperCase()}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                className="chrome-btn chrome-btn-primary"
-                style={{ backgroundColor: baseColor }}
-                data-testid="button-generate"
-              >
-                Generate
-              </button>
-              <button
-                className="chrome-btn chrome-btn-ghost"
-                data-testid="button-explore"
-              >
-                Explore
-              </button>
-              <button
-                className="chrome-btn chrome-btn-ghost"
-                data-testid="button-export"
-              >
-                Export
-              </button>
-            </div>
-          </div>
-        </footer>
       </div>
     </div>
   );
