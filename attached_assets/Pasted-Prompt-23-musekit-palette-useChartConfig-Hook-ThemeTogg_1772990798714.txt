@@ -1,0 +1,313 @@
+Prompt 23: musekit-palette — useChartConfig Hook + ThemeToggle + ScrollToTop + FOUC Prevention
+Module Repl
+musekit-palette (GitHub: SpeckledDarth/musekit-palette)
+
+Context
+Production Target
+This module is part of the MuseKit Turborepo monorepo. Production stack: Next.js 14.2.18 (App Router) + Supabase + Vercel. Only the client/src/palette/ directory ships — the Vite + Express setup is development scaffolding.
+
+Integration Flow
+When this module is pulled into the monorepo, client/src/palette/ becomes packages/palette/src/. The Next.js app imports components via @musekit/palette. All components need "use client" directives (already present). All imports must be relative paths (no @/). Environment variables must use process.env.NEXT_PUBLIC_* (not import.meta.env).
+
+Current State
+Prompt 22 expanded the DesignTokens interface with interactive states, dark mode control, data visualization settings, tables, forms, and more. Prompt 22 also fixed the Supabase client to use ESM imports and process.env. The existing hooks are in client/src/palette/hooks/ and components in client/src/palette/components/.
+
+What This Prompt Adds
+A useChartConfig hook that translates chart-related DesignTokens into a typed Recharts configuration object
+A ThemeToggle component for light/dark mode switching
+A ScrollToTop component (floating button)
+FOUC (Flash of Unstyled Content) prevention
+CRITICAL RULES:
+
+Do NOT modify any existing files except client/src/palette/index.ts (to add new exports), client/src/palette/styles/tokens.css (to add FOUC styles), and client/src/palette/components/palette-page.tsx (to add the FOUC ready class trigger)
+Do NOT change any existing component or hook behavior — only append
+All new files go in the existing directory structure
+Use only relative imports (no @/ aliases)
+All new components must have "use client" at the top (required for Next.js App Router)
+Do NOT use require() — use ESM import statements
+Do NOT use import.meta.env — use process.env.NEXT_PUBLIC_*
+Assumes Prompt 22 is complete. The DesignTokens interface now includes chartBarThickness, chartBarRadius, chartLineWidth, chartLineCurve, chartDots, chartGridLines, chartGridStyle, chartAreaFill, chartAreaOpacity, chartColorStrategy, darkModeOption, scrollToTopButton, etc.
+
+Part A: useChartConfig Hook
+Create file: client/src/palette/hooks/useChartConfig.ts
+
+This hook reads the chart-related properties from a DesignTokens object and returns a typed configuration object ready for Recharts.
+
+"use client";
+import { useMemo } from "react";
+import type { DesignTokens } from "../types";
+export interface ChartConfig {
+  barSize: number;
+  barRadius: number;
+  lineWidth: number;
+  lineCurve: "monotone" | "linear" | "step";
+  showDots: boolean;
+  showGrid: boolean;
+  gridDasharray: string;
+  areaFill: boolean;
+  areaOpacity: number;
+  colorStrategy: "monochromatic" | "complementary" | "multi";
+  colors: string[];
+}
+const BAR_SIZE_MAP: Record<string, number> = {
+  thin: 12,
+  default: 20,
+  thick: 32,
+};
+const BAR_RADIUS_MAP: Record<string, number> = {
+  none: 0,
+  sm: 2,
+  md: 4,
+};
+export function useChartConfig(tokens: DesignTokens): ChartConfig {
+  return useMemo(() => ({
+    barSize: BAR_SIZE_MAP[tokens.chartBarThickness] ?? 20,
+    barRadius: BAR_RADIUS_MAP[tokens.chartBarRadius] ?? 2,
+    lineWidth: Number(tokens.chartLineWidth) || 2,
+    lineCurve: tokens.chartLineCurve,
+    showDots: tokens.chartDots,
+    showGrid: tokens.chartGridLines === "visible",
+    gridDasharray: tokens.chartGridStyle === "dashed" ? "3 3" : "0",
+    areaFill: tokens.chartAreaFill,
+    areaOpacity: tokens.chartAreaOpacity,
+    colorStrategy: tokens.chartColorStrategy,
+    colors: [
+      "var(--chart-primary)",
+      "var(--chart-secondary)",
+      "var(--chart-tertiary)",
+      "var(--accent-rand-4)",
+      "var(--accent-rand-5)",
+    ],
+  }), [
+    tokens.chartBarThickness,
+    tokens.chartBarRadius,
+    tokens.chartLineWidth,
+    tokens.chartLineCurve,
+    tokens.chartDots,
+    tokens.chartGridLines,
+    tokens.chartGridStyle,
+    tokens.chartAreaFill,
+    tokens.chartAreaOpacity,
+    tokens.chartColorStrategy,
+  ]);
+}
+Usage Example (for reference, not a file to create):
+const { tokens } = useSettings();
+const chartConfig = useChartConfig(tokens);
+<BarChart barSize={chartConfig.barSize}>
+  <Bar
+    fill={chartConfig.colors[0]}
+    radius={[chartConfig.barRadius, chartConfig.barRadius, 0, 0]}
+  />
+  {chartConfig.showGrid && (
+    <CartesianGrid strokeDasharray={chartConfig.gridDasharray} />
+  )}
+</BarChart>
+Part B: ThemeToggle Component
+Create file: client/src/palette/components/theme-toggle.tsx
+
+A light/dark mode toggle button that respects the darkModeOption setting.
+
+Requirements
+"use client" directive at top
+Accepts props:
+interface ThemeToggleProps {
+  darkModeOption?: "user-choice" | "force-light" | "force-dark";
+}
+Default darkModeOption is "user-choice".
+Behavior based on darkModeOption:
+"user-choice" — Toggle is visible. Clicking switches between light/dark.
+"force-light" — Toggle is hidden (null). On mount, remove class="dark" from <html>, set localStorage.setItem("palette-theme", "light").
+"force-dark" — Toggle is hidden (null). On mount, add class="dark" to <html>, set localStorage.setItem("palette-theme", "dark").
+Theme persistence: Read from localStorage.getItem("palette-theme") on mount. Use "palette-theme" key (matches existing useTheme hook storage key).
+Icons: Sun and Moon from lucide-react. Show Sun when in dark mode (click → light), show Moon when in light mode (click → dark).
+Styling: Use inline styles with CSS variables (matches existing component patterns):
+No background, icon only
+Color: var(--muted-fg), hover: var(--foreground-color)
+Size: 36px × 36px, flex center
+Icon size: 20px × 20px
+cursor: pointer
+Transition: color var(--transition-duration, 150ms) var(--transition-easing, ease-out)
+Hydration safety: Use mounted state. Before mounted, render a <div style={{ width: 36, height: 36 }} /> placeholder.
+"use client";
+import { useState, useEffect } from "react";
+import { Sun, Moon } from "lucide-react";
+interface ThemeToggleProps {
+  darkModeOption?: "user-choice" | "force-light" | "force-dark";
+}
+export function ThemeToggle({ darkModeOption = "user-choice" }: ThemeToggleProps) {
+  const [mounted, setMounted] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+  useEffect(() => {
+    const stored = localStorage.getItem("palette-theme");
+    if (darkModeOption === "force-dark") {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("palette-theme", "dark");
+      setIsDark(true);
+    } else if (darkModeOption === "force-light") {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("palette-theme", "light");
+      setIsDark(false);
+    } else {
+      const dark = stored === "dark";
+      setIsDark(dark);
+      if (dark) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    }
+    setMounted(true);
+  }, [darkModeOption]);
+  if (!mounted) {
+    return <div style={{ width: 36, height: 36 }} />;
+  }
+  if (darkModeOption !== "user-choice") {
+    return null;
+  }
+  const toggle = () => {
+    const next = !isDark;
+    setIsDark(next);
+    if (next) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("palette-theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("palette-theme", "light");
+    }
+  };
+  const Icon = isDark ? Sun : Moon;
+  return (
+    <button
+      onClick={toggle}
+      style={{
+        width: 36,
+        height: 36,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "none",
+        border: "none",
+        cursor: "pointer",
+        color: "var(--muted-fg)",
+        transition: "color var(--transition-duration, 150ms) var(--transition-easing, ease-out)",
+        borderRadius: 8,
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.color = "var(--foreground-color)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.color = "var(--muted-fg)"; }}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      data-testid="theme-toggle"
+    >
+      <Icon style={{ width: 20, height: 20 }} />
+    </button>
+  );
+}
+Part C: ScrollToTop Component
+Create file: client/src/palette/components/scroll-to-top.tsx
+
+A floating scroll-to-top button that appears when the user scrolls down.
+
+"use client";
+import { useState, useEffect } from "react";
+import { ArrowUp } from "lucide-react";
+interface ScrollToTopProps {
+  enabled?: boolean;
+}
+export function ScrollToTop({ enabled = true }: ScrollToTopProps) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    const handleScroll = () => {
+      setVisible(window.scrollY > 300);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [enabled]);
+  if (!enabled) return null;
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  return (
+    <button
+      onClick={scrollToTop}
+      style={{
+        position: "fixed",
+        bottom: 24,
+        right: 24,
+        zIndex: 50,
+        width: 40,
+        height: 40,
+        borderRadius: "50%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "var(--surface-primary-strong)",
+        color: "var(--text-on-primary)",
+        border: "none",
+        cursor: "pointer",
+        boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+        transition: "all 300ms ease",
+        opacity: visible ? 1 : 0,
+        pointerEvents: visible ? "auto" : "none",
+        transform: visible ? "translateY(0)" : "translateY(8px)",
+      }}
+      aria-label="Scroll to top"
+      data-testid="scroll-to-top"
+    >
+      <ArrowUp style={{ width: 20, height: 20 }} />
+    </button>
+  );
+}
+Part D: FOUC Prevention
+File to modify: client/src/palette/styles/tokens.css
+
+Add these rules at the very top of tokens.css (before the existing input[type="range"] rule):
+
+/* FOUC prevention — body starts invisible, fades in after theme is applied */
+body {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+body.ready {
+  opacity: 1;
+}
+Then, in client/src/palette/components/palette-page.tsx, add document.body.classList.add('ready') at the end of the existing useEffect that sets CSS variables on :root (the large effect starting around line 128 that sets --palette-primary, --card-padding, etc.). Add it as the very last line inside that effect, right before the closing }, [tokens, baseColor, ...]);:
+
+// At the end of the existing CSS variable injection useEffect:
+document.body.classList.add('ready');
+This ensures the body only becomes visible after all CSS variables are set.
+
+Part E: Update Exports
+File to modify: client/src/palette/index.ts
+
+Add these lines to the existing exports (do NOT remove any existing exports):
+
+export { useChartConfig } from "./hooks/useChartConfig";
+export type { ChartConfig } from "./hooks/useChartConfig";
+export { ThemeToggle } from "./components/theme-toggle";
+export { ScrollToTop } from "./components/scroll-to-top";
+Verification Checklist
+After completing all parts, confirm each item with the actual file and line number:
+
+ client/src/palette/hooks/useChartConfig.ts exists and exports useChartConfig function and ChartConfig interface
+ useChartConfig accepts a DesignTokens parameter and returns a ChartConfig object
+ useChartConfig uses useMemo with all chart token dependencies listed
+ client/src/palette/components/theme-toggle.tsx exists and exports ThemeToggle
+ ThemeToggle renders null when darkModeOption is "force-light" or "force-dark" (after enforcing the mode on mount)
+ ThemeToggle uses "palette-theme" localStorage key (matching existing useTheme hook)
+ ThemeToggle has hydration safety (mounted state with placeholder)
+ client/src/palette/components/scroll-to-top.tsx exists and exports ScrollToTop
+ ScrollToTop respects enabled prop (returns null when false)
+ ScrollToTop only becomes visible after 300px scroll
+ client/src/palette/styles/tokens.css has body { opacity: 0 } and body.ready { opacity: 1 } at the top
+ client/src/palette/components/palette-page.tsx has document.body.classList.add('ready') at the end of the CSS variable injection useEffect
+ client/src/palette/index.ts exports useChartConfig, ChartConfig, ThemeToggle, and ScrollToTop
+ All existing exports in index.ts are unchanged Integration Readiness:
+ All new .tsx files have "use client" directive at the top
+ No require() calls in any new files
+ No import.meta.env references in any new files
+ All imports use relative paths (no @/ aliases)
+Runtime: 19. [ ] TypeScript compiles without errors: npx tsc --noEmit
+
+ The app starts and the palette page loads (body fades in after CSS vars are set)
+ No console errors
