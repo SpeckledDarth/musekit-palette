@@ -16,18 +16,24 @@ export function HeroSection({ primaryColor }: ExampleComponentProps) {
     >
       <div>
         <div
-          className="flex items-center justify-center rounded-full mb-5"
+          className="flex items-center justify-center rounded-full"
           style={{
             width: 64,
             height: 64,
             backgroundColor: "color-mix(in srgb, var(--text-on-primary) 20%, transparent)",
+            marginBottom: "var(--spacing-unit, 16px)",
           }}
         >
           <Sparkles style={{ width: 48, height: 48, color: "var(--text-on-primary)" }} />
         </div>
         <h2
-          className="font-bold mb-2"
-          style={{ fontSize: "var(--h1-font-size, 40px)", color: "var(--text-on-primary)", lineHeight: 1.15 }}
+          className="font-bold"
+          style={{
+            fontSize: "var(--h1-font-size, 40px)",
+            color: "var(--text-on-primary)",
+            lineHeight: 1.15,
+            marginBottom: "calc(var(--spacing-unit, 16px) * 0.5)",
+          }}
         >
           Increase your revenue by 3x
         </h2>
@@ -38,15 +44,16 @@ export function HeroSection({ primaryColor }: ExampleComponentProps) {
           Our platform helps you close more deals and scale faster than ever.
         </p>
       </div>
-      <div className="mt-6">
+      <div style={{ marginTop: "var(--spacing-unit, 16px)" }}>
         <button
           className="inline-flex items-center gap-2 font-medium"
           style={{
-            fontSize: "var(--body-font-size, 15px)",
+            fontSize: "var(--button-font-size, 14px)",
             backgroundColor: "var(--text-on-primary)",
             color: "var(--text-heading-primary)",
-            borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
-            padding: "calc(var(--card-padding, 24px) * 0.42) calc(var(--card-padding, 24px) * 0.83)",
+            borderRadius: "var(--button-radius, 8px)",
+            padding: "var(--button-padding-y, 8px) var(--button-padding-x, 16px)",
+            transition: "all var(--transition-duration, 150ms) var(--transition-easing, ease-out)",
           }}
           data-testid="button-hero-cta"
         >

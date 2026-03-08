@@ -72,6 +72,43 @@ export function isValidHex(hex: string): boolean {
   return /^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(hex);
 }
 
+export interface SemanticColors {
+  success: string;
+  warning: string;
+  danger: string;
+  info: string;
+}
+
+export function generateSemanticColors(primaryHex: string): SemanticColors {
+  const { h, s, l } = hexToHSL(primaryHex);
+
+  const clampedL = Math.max(35, Math.min(65, l));
+  const clampedS = Math.max(40, Math.min(90, s));
+
+  const successHue = 142;
+  const warningHue = 38;
+  const dangerHue = 4;
+
+  const blendHue = (targetHue: number, weight: number) => {
+    let diff = targetHue - h;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    return ((h + diff * weight) + 360) % 360;
+  };
+
+  const successH = blendHue(successHue, 0.85);
+  const warningH = blendHue(warningHue, 0.85);
+  const dangerH = blendHue(dangerHue, 0.85);
+  const infoH = h;
+
+  return {
+    success: `#${hslToHex(Math.round(successH), clampedS, clampedL)}`,
+    warning: `#${hslToHex(Math.round(warningH), clampedS, clampedL)}`,
+    danger: `#${hslToHex(Math.round(dangerH), clampedS, clampedL)}`,
+    info: `#${hslToHex(Math.round(infoH), clampedS, clampedL)}`,
+  };
+}
+
 export function getContrastColor(hex: string): string {
   hex = hex.replace("#", "");
   const r = parseInt(hex.substring(0, 2), 16);

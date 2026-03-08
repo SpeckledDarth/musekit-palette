@@ -14,7 +14,7 @@ export function SvgIllustration({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-svg-illustration"
     >
-      <div className="flex-1 flex items-center justify-center">
+      <div className="flex-1 flex items-center justify-center" style={{ padding: "var(--spacing-unit, 16px)" }}>
         <svg
           viewBox="0 0 280 280"
           fill="none"

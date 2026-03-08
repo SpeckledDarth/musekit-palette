@@ -142,7 +142,10 @@ export function ButtonStates({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-button-states"
     >
-      <div className="grid grid-cols-4 gap-1.5 sm:gap-3 mb-4">
+      <div
+        className="grid grid-cols-4"
+        style={{ gap: "calc(var(--spacing-unit, 16px) * 0.5)", marginBottom: "var(--spacing-unit, 16px)" }}
+      >
         {states.map((state) => (
           <div
             key={state}
@@ -154,7 +157,11 @@ export function ButtonStates({ primaryColor }: ExampleComponentProps) {
         ))}
       </div>
       {variants.map((variant) => (
-        <div key={variant} className="grid grid-cols-4 gap-1.5 sm:gap-3 mb-3 last:mb-0">
+        <div
+          key={variant}
+          className="grid grid-cols-4 last:mb-0"
+          style={{ gap: "calc(var(--spacing-unit, 16px) * 0.5)", marginBottom: "calc(var(--spacing-unit, 16px) * 0.75)" }}
+        >
           {states.map((state) => {
             const isDisabled = state === "Disabled";
             const cellStyle = isDark
@@ -164,18 +171,20 @@ export function ButtonStates({ primaryColor }: ExampleComponentProps) {
               <button
                 key={state}
                 disabled={isDisabled}
-                className={`py-1.5 px-1 sm:py-2.5 sm:px-3 font-semibold transition-all truncate min-w-0 ${
+                className={`font-semibold truncate min-w-0 ${
                   isDisabled ? "cursor-not-allowed" : "cursor-pointer"
                 }`}
                 style={{
-                  fontSize: "calc(var(--small-font-size, 12px) * 0.9)",
-                  borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
+                  fontSize: "var(--button-font-size, 14px)",
+                  borderRadius: "var(--button-radius, 8px)",
+                  padding: "var(--button-padding-y, 8px) var(--button-padding-x, 16px)",
                   backgroundColor: cellStyle.bg,
                   color: cellStyle.text,
                   border: cellStyle.border
                     ? `var(--border-width, 1px) solid ${cellStyle.border}`
                     : "none",
                   opacity: cellStyle.opacity,
+                  transition: "all var(--transition-duration, 150ms) var(--transition-easing, ease-out)",
                 }}
                 data-testid={`button-${variant.toLowerCase()}-${state.toLowerCase()}`}
               >

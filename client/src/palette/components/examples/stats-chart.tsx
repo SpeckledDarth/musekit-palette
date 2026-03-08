@@ -42,7 +42,7 @@ export function StatsChart({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-stats-chart"
     >
-      <div className="flex items-center justify-between gap-2 mb-4">
+      <div className="flex items-center justify-between gap-2" style={{ marginBottom: "var(--spacing-unit, 16px)" }}>
         <h3
           className="font-semibold"
           style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
@@ -55,7 +55,8 @@ export function StatsChart({ primaryColor }: ExampleComponentProps) {
             fontSize: "var(--small-font-size, 12px)",
             color: "var(--muted-fg)",
             backgroundColor: "var(--secondary-bg)",
-            borderRadius: "calc(var(--card-radius, 20px) * 0.4)",
+            borderRadius: "var(--button-radius, 8px)",
+            padding: "var(--button-padding-y, 8px) var(--button-padding-x, 16px)",
           }}
           data-testid="button-stats-period"
         >

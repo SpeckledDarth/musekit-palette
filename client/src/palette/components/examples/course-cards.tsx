@@ -24,7 +24,10 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-courses"
     >
-      <div className="flex items-center justify-between gap-2 mb-4">
+      <div
+        className="flex items-center justify-between gap-2"
+        style={{ marginBottom: "var(--spacing-unit, 16px)" }}
+      >
         <h3
           className="font-semibold"
           style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
@@ -40,7 +43,10 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
-      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div
+        className="flex-1 grid grid-cols-1 sm:grid-cols-3"
+        style={{ gap: "calc(var(--spacing-unit, 16px) * 0.75)" }}
+      >
         {courses.map((course) => (
           <div
             key={course.title}
@@ -48,7 +54,7 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
             style={{
               backgroundColor: "var(--secondary-bg)",
               border: "var(--border-width, 1px) solid var(--border-color)",
-              borderRadius: "calc(var(--card-radius, 20px) * 0.6)",
+              borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
             }}
             data-testid={`course-${course.title.toLowerCase().replace(/\s+/g, "-")}`}
           >
@@ -60,7 +66,7 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
                 data-testid={`img-course-${course.title.toLowerCase().replace(/\s+/g, "-")}`}
               />
             </div>
-            <div className="flex flex-col" style={{ padding: "calc(var(--card-padding, 24px) * 0.66)" }}>
+            <div className="flex flex-col" style={{ padding: "calc(var(--card-padding, 24px) * 0.65)" }}>
               <h4
                 className="font-bold mb-1 truncate"
                 style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--text-accent)" }}
@@ -68,8 +74,12 @@ export function CourseCards({ primaryColor }: ExampleComponentProps) {
                 {course.title}
               </h4>
               <p
-                className="leading-relaxed mb-4 line-clamp-2"
-                style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}
+                className="leading-relaxed line-clamp-2"
+                style={{
+                  fontSize: "var(--small-font-size, 12px)",
+                  color: "var(--muted-fg)",
+                  marginBottom: "var(--spacing-unit, 16px)",
+                }}
               >
                 {course.description}
               </p>

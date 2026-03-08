@@ -37,7 +37,7 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-finance-cards"
     >
-      <div className="flex-1 flex flex-col gap-3">
+      <div className="flex-1 flex flex-col" style={{ gap: "calc(var(--spacing-unit, 16px) * 0.75)" }}>
         {items.map((item, i) => (
           <div
             key={item.title}
@@ -46,22 +46,27 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
           >
             {i > 0 && (
               <div
-                className="mb-3"
-                style={{ borderTop: "1px solid var(--border-color)" }}
+                style={{
+                  borderTop: "1px solid var(--border-color)",
+                  marginBottom: "calc(var(--spacing-unit, 16px) * 0.75)",
+                }}
               />
             )}
-            <div className="flex items-start gap-4">
+            <div className="flex items-start" style={{ gap: "var(--spacing-unit, 16px)" }}>
               <div
-                className="flex items-center justify-center flex-shrink-0 w-10 h-10 sm:w-[60px] sm:h-[60px]"
+                className="flex items-center justify-center flex-shrink-0 w-12 h-12"
                 style={{
                   backgroundColor: randomShades[i],
                   borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
                 }}
               >
-                <item.icon className="w-5 h-5 sm:w-7 sm:h-7" style={{ color: "var(--contrast-high)" }} />
+                <item.icon className="w-6 h-6" style={{ color: "var(--contrast-high)" }} />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2 mb-3">
+                <div
+                  className="flex items-center justify-between gap-2"
+                  style={{ marginBottom: "calc(var(--spacing-unit, 16px) * 0.5)" }}
+                >
                   <h4 className="font-semibold truncate" style={{ fontSize: "var(--body-font-size, 15px)", color: "var(--foreground-color)" }}>
                     {item.title}
                   </h4>
@@ -70,12 +75,19 @@ export function FinanceCards({ primaryColor }: ExampleComponentProps) {
                   </span>
                 </div>
                 <div
-                  className="w-full h-2 rounded-full mb-2"
-                  style={{ backgroundColor: "var(--secondary-bg)" }}
+                  className="w-full h-2 rounded-full"
+                  style={{
+                    backgroundColor: "var(--secondary-bg)",
+                    marginBottom: "calc(var(--spacing-unit, 16px) * 0.5)",
+                  }}
                 >
                   <div
-                    className="h-full rounded-full transition-all"
-                    style={{ width: `${item.progress}%`, backgroundColor: randomShades[i] }}
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${item.progress}%`,
+                      backgroundColor: randomShades[i],
+                      transition: "all var(--transition-duration, 150ms) var(--transition-easing, ease-out)",
+                    }}
                   />
                 </div>
                 <div className="flex justify-between gap-2" style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}>

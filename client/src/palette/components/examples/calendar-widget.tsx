@@ -42,13 +42,17 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
       data-testid="example-calendar"
     >
       <h3
-        className="font-semibold mb-4"
-        style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
+        className="font-semibold"
+        style={{
+          fontSize: "var(--h3-font-size, 16px)",
+          color: "var(--foreground-color)",
+          marginBottom: "var(--spacing-unit, 16px)",
+        }}
       >
         Q3 2025
       </h3>
 
-      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3" style={{ gap: "var(--spacing-unit, 16px)" }}>
         {months.map((m) => {
           const days = getMonthDays(m.year, m.month);
           const monthName = new Date(m.year, m.month, 1).toLocaleString("default", { month: "long" });
@@ -56,8 +60,12 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
           return (
             <div key={m.month} className="flex flex-col" data-testid={`calendar-month-${m.month}`}>
               <p
-                className="text-center font-medium mb-2"
-                style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--accent-shade-b)" }}
+                className="text-center font-medium"
+                style={{
+                  fontSize: "var(--small-font-size, 12px)",
+                  color: "var(--accent-shade-b)",
+                  marginBottom: "calc(var(--spacing-unit, 16px) * 0.5)",
+                }}
               >
                 {monthName}
               </p>
@@ -77,7 +85,7 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
                   return (
                     <button
                       key={i}
-                      className="flex items-center justify-center mx-auto rounded-full transition-colors"
+                      className="flex items-center justify-center mx-auto rounded-full"
                       style={{
                         width: "calc(var(--small-font-size, 12px) * 2.2)",
                         height: "calc(var(--small-font-size, 12px) * 2.2)",
@@ -90,6 +98,7 @@ export function CalendarWidget({ primaryColor }: ExampleComponentProps) {
                           : "var(--foreground-color)",
                         fontWeight: isToday ? 600 : 400,
                         opacity: !d.currentMonth ? 0.3 : 1,
+                        transition: "all var(--transition-duration, 150ms) var(--transition-easing, ease-out)",
                       }}
                       data-testid={`calendar-day-${m.month}-${d.day}-${d.currentMonth ? "current" : "other"}`}
                     >

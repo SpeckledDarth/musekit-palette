@@ -20,16 +20,20 @@ export function StatsCards({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-stats"
     >
-      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {stats.map((stat, i) => (
+      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3" style={{ gap: "var(--spacing-unit, 16px)" }}>
+        {stats.map((stat) => (
           <div
             key={stat.title}
             className="flex-1 flex flex-col justify-center"
             data-testid={`stat-${stat.title.toLowerCase().replace(/\s+/g, "-")}`}
           >
             <p
-              className="mb-2 font-medium"
-              style={{ fontSize: "var(--small-font-size, 12px)", color: "var(--muted-fg)" }}
+              className="font-medium"
+              style={{
+                fontSize: "var(--small-font-size, 12px)",
+                color: "var(--muted-fg)",
+                marginBottom: "calc(var(--spacing-unit, 16px) * 0.5)",
+              }}
             >
               {stat.title}
             </p>
@@ -46,7 +50,7 @@ export function StatsCards({ primaryColor }: ExampleComponentProps) {
                 from {stat.prev}
               </span>
               <span
-                className="font-medium px-2 py-0.5 rounded-full"
+                className="font-medium"
                 style={{
                   fontSize: "calc(var(--small-font-size, 12px) * 0.83)",
                   backgroundColor: stat.positive
@@ -55,6 +59,8 @@ export function StatsCards({ primaryColor }: ExampleComponentProps) {
                   color: stat.positive
                     ? "var(--status-success)"
                     : "var(--status-danger)",
+                  borderRadius: "var(--badge-radius, 999px)",
+                  padding: "var(--badge-padding-y, 2px) var(--badge-padding-x, 10px)",
                 }}
               >
                 {stat.change}

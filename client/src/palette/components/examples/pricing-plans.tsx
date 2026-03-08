@@ -46,15 +46,19 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
       data-testid="example-pricing"
     >
       <h3
-        className="font-semibold mb-4"
+        className="font-semibold"
         style={{
           fontSize: "var(--h3-font-size, 16px)",
           color: "var(--foreground-color)",
+          marginBottom: "var(--spacing-unit, 16px)",
         }}
       >
         Pricing plans
       </h3>
-      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div
+        className="flex-1 grid grid-cols-1 sm:grid-cols-3"
+        style={{ gap: "calc(var(--spacing-unit, 16px) * 0.75)" }}
+      >
         {plans.map((plan) => {
           const Icon = plan.icon;
           return (
@@ -62,8 +66,8 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
               key={plan.name}
               className="flex flex-col"
               style={{
-                borderRadius: "var(--card-radius, 20px)",
-                padding: "calc(var(--card-padding, 24px) * 0.7)",
+                borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
+                padding: "calc(var(--card-padding, 24px) * 0.65)",
                 backgroundColor: plan.featured
                   ? "var(--surface-primary-strong)"
                   : "var(--secondary-bg)",
@@ -77,11 +81,12 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
               data-testid={`pricing-${plan.name.toLowerCase()}`}
             >
               <div
-                className="w-9 h-9 rounded-full flex items-center justify-center mb-3"
+                className="w-9 h-9 rounded-full flex items-center justify-center"
                 style={{
                   backgroundColor: plan.featured
                     ? "color-mix(in srgb, var(--text-on-primary) 20%, transparent)"
                     : "color-mix(in srgb, var(--accent-shade-b) 15%, transparent)",
+                  marginBottom: "calc(var(--spacing-unit, 16px) * 0.75)",
                 }}
               >
                 <Icon
@@ -126,10 +131,12 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
               </p>
 
               <button
-                className="mt-4 py-2 transition-colors font-medium"
+                className="font-medium"
                 style={{
-                  fontSize: "var(--small-font-size, 12px)",
-                  borderRadius: "calc(var(--card-radius, 20px) / 2)",
+                  fontSize: "var(--button-font-size, 14px)",
+                  borderRadius: "var(--button-radius, 8px)",
+                  padding: "var(--button-padding-y, 8px) var(--button-padding-x, 16px)",
+                  marginTop: "var(--spacing-unit, 16px)",
                   backgroundColor: plan.featured
                     ? "var(--text-on-primary)"
                     : "transparent",
@@ -139,6 +146,7 @@ export function PricingPlans({ primaryColor }: ExampleComponentProps) {
                   border: plan.featured
                     ? "none"
                     : "var(--border-width, 1px) solid var(--border-color)",
+                  transition: "all var(--transition-duration, 150ms) var(--transition-easing, ease-out)",
                 }}
                 data-testid={`button-pricing-${plan.name.toLowerCase()}`}
               >

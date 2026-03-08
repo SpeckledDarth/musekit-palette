@@ -24,19 +24,22 @@ export function NewsletterList({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-newsletter"
     >
-      <div className="flex-1 flex flex-col gap-2">
+      <div className="flex-1 flex flex-col" style={{ gap: "calc(var(--spacing-unit, 16px) * 0.5)" }}>
         {newsletters.map((item, i) => {
           const isSelected = selected === i;
           return (
             <div
               key={item.title}
-              className="flex-1 flex items-center gap-3 px-4 cursor-pointer transition-colors"
+              className="flex-1 flex items-center cursor-pointer"
               style={{
+                gap: "calc(var(--spacing-unit, 16px) * 0.75)",
+                padding: "0 var(--spacing-unit, 16px)",
                 borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
                 backgroundColor: isSelected ? "color-mix(in srgb, var(--accent-shade-b) 12%, transparent)" : "var(--secondary-bg)",
                 border: isSelected
                   ? "2px solid var(--accent-shade-b)"
                   : "2px solid var(--border-color)",
+                transition: "all var(--transition-duration, 150ms) var(--transition-easing, ease-out)",
               }}
               onClick={() => setSelected(i)}
               data-testid={`newsletter-item-${i}`}

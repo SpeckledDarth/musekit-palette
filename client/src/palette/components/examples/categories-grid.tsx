@@ -53,25 +53,33 @@ export function CategoriesGrid({ primaryColor }: ExampleComponentProps) {
       data-testid="example-categories"
     >
       <h3
-        className="font-semibold mb-5"
-        style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
+        className="font-semibold"
+        style={{
+          fontSize: "var(--h3-font-size, 16px)",
+          color: "var(--foreground-color)",
+          marginBottom: "var(--spacing-unit, 16px)",
+        }}
       >
         Categories
       </h3>
-      <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-4 content-center">
+      <div
+        className="flex-1 grid grid-cols-2 sm:grid-cols-4 content-center"
+        style={{ gap: "var(--spacing-unit, 16px)" }}
+      >
         {categories.map(({ name, icon: Icon }, i) => (
           <div
             key={name}
-            className="flex flex-col items-center gap-2 cursor-pointer"
+            className="flex flex-col items-center cursor-pointer"
+            style={{ gap: "calc(var(--spacing-unit, 16px) * 0.5)" }}
             data-testid={`category-${name.toLowerCase().replace(/\s+/g, "-")}`}
           >
             <div
-              className="flex items-center justify-center rounded-full w-10 h-10 sm:w-[60px] sm:h-[60px]"
+              className="flex items-center justify-center rounded-full w-12 h-12"
               style={{
                 backgroundColor: randomShades[i],
               }}
             >
-              <Icon className="w-5 h-5 sm:w-7 sm:h-7" style={{ color: "var(--contrast-high)" }} />
+              <Icon className="w-6 h-6" style={{ color: "var(--contrast-high)" }} />
             </div>
             <span
               className="text-center font-medium leading-tight"

@@ -5,7 +5,7 @@ import type { DesignTokens } from "../types";
 interface TokenControlsProps {
   tokens: DesignTokens;
   onUpdateToken: (key: keyof DesignTokens, value: string | number) => void;
-  section?: "typography" | "cards" | "spacing";
+  section?: "typography" | "cards" | "spacing" | "buttons" | "inputs" | "badges" | "transitions";
 }
 
 interface TokenSliderProps {
@@ -77,6 +77,39 @@ function ShadowSelector({ value, onChange }: ShadowSelectorProps) {
               border: value === opt ? "none" : "1px solid var(--border-color)",
             }}
             data-testid={`shadow-${opt}`}
+          >
+            {opt}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface EasingSelectorProps {
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function EasingSelector({ value, onChange }: EasingSelectorProps) {
+  const options = ["ease", "ease-in", "ease-out", "ease-in-out", "linear"];
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="text-xs font-medium" style={{ color: "var(--foreground-color)" }}>
+        Easing
+      </label>
+      <div className="grid grid-cols-3 gap-1">
+        {options.map((opt) => (
+          <button
+            key={opt}
+            onClick={() => onChange(opt)}
+            className="px-2 py-1.5 rounded text-[10px] font-medium transition-colors cursor-pointer"
+            style={{
+              backgroundColor: value === opt ? "var(--accent-shade-b)" : "var(--secondary-bg)",
+              color: value === opt ? "var(--contrast-high)" : "var(--muted-fg)",
+              border: value === opt ? "none" : "1px solid var(--border-color)",
+            }}
+            data-testid={`easing-${opt}`}
           >
             {opt}
           </button>
@@ -194,6 +227,135 @@ export function TokenControls({ tokens, onUpdateToken, section }: TokenControlsP
             max={32}
             unit="px"
             onChange={(v) => onUpdateToken("spacingUnit", v)}
+          />
+        </div>
+      )}
+
+      {section === "buttons" && (
+        <div className="space-y-4">
+          <TokenSlider
+            label="Button Radius"
+            value={tokens.buttonRadius}
+            min={0}
+            max={999}
+            unit="px"
+            onChange={(v) => onUpdateToken("buttonRadius", v)}
+          />
+          <TokenSlider
+            label="Button Padding X"
+            value={tokens.buttonPaddingX}
+            min={4}
+            max={32}
+            unit="px"
+            onChange={(v) => onUpdateToken("buttonPaddingX", v)}
+          />
+          <TokenSlider
+            label="Button Padding Y"
+            value={tokens.buttonPaddingY}
+            min={2}
+            max={16}
+            unit="px"
+            onChange={(v) => onUpdateToken("buttonPaddingY", v)}
+          />
+          <TokenSlider
+            label="Button Font Size"
+            value={tokens.buttonFontSize}
+            min={10}
+            max={20}
+            unit="px"
+            onChange={(v) => onUpdateToken("buttonFontSize", v)}
+          />
+        </div>
+      )}
+
+      {section === "inputs" && (
+        <div className="space-y-4">
+          <TokenSlider
+            label="Input Radius"
+            value={tokens.inputRadius}
+            min={0}
+            max={24}
+            unit="px"
+            onChange={(v) => onUpdateToken("inputRadius", v)}
+          />
+          <TokenSlider
+            label="Input Border Width"
+            value={tokens.inputBorderWidth}
+            min={0}
+            max={4}
+            unit="px"
+            onChange={(v) => onUpdateToken("inputBorderWidth", v)}
+          />
+          <TokenSlider
+            label="Input Padding X"
+            value={tokens.inputPaddingX}
+            min={4}
+            max={24}
+            unit="px"
+            onChange={(v) => onUpdateToken("inputPaddingX", v)}
+          />
+          <TokenSlider
+            label="Input Padding Y"
+            value={tokens.inputPaddingY}
+            min={2}
+            max={16}
+            unit="px"
+            onChange={(v) => onUpdateToken("inputPaddingY", v)}
+          />
+          <TokenSlider
+            label="Input Font Size"
+            value={tokens.inputFontSize}
+            min={10}
+            max={20}
+            unit="px"
+            onChange={(v) => onUpdateToken("inputFontSize", v)}
+          />
+        </div>
+      )}
+
+      {section === "badges" && (
+        <div className="space-y-4">
+          <TokenSlider
+            label="Badge Radius"
+            value={tokens.badgeRadius}
+            min={0}
+            max={999}
+            unit="px"
+            onChange={(v) => onUpdateToken("badgeRadius", v)}
+          />
+          <TokenSlider
+            label="Badge Padding X"
+            value={tokens.badgePaddingX}
+            min={2}
+            max={20}
+            unit="px"
+            onChange={(v) => onUpdateToken("badgePaddingX", v)}
+          />
+          <TokenSlider
+            label="Badge Padding Y"
+            value={tokens.badgePaddingY}
+            min={0}
+            max={8}
+            unit="px"
+            onChange={(v) => onUpdateToken("badgePaddingY", v)}
+          />
+        </div>
+      )}
+
+      {section === "transitions" && (
+        <div className="space-y-4">
+          <TokenSlider
+            label="Duration"
+            value={tokens.transitionDuration}
+            min={50}
+            max={500}
+            step={10}
+            unit="ms"
+            onChange={(v) => onUpdateToken("transitionDuration", v)}
+          />
+          <EasingSelector
+            value={tokens.transitionEasing}
+            onChange={(v) => onUpdateToken("transitionEasing", v)}
           />
         </div>
       )}

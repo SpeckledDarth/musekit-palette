@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Moon, Sun, Palette, PanelLeftClose, PanelLeft } from "lucide-react";
 import { ThemeContext, useThemeState, useTheme } from "../hooks/useTheme";
 import { usePalette } from "../hooks/usePalette";
-import { generateTailwindShades, isValidHex } from "../lib/color-utils";
+import { generateTailwindShades, isValidHex, generateSemanticColors } from "../lib/color-utils";
 import { useSettings } from "../hooks/useSettings";
 import { useGradientConfig } from "../hooks/useGradientConfig";
 import { useStylePreset } from "../hooks/useStylePreset";
+import type { DesignTokens } from "../types";
+import { defaultDesignTokens } from "../types";
 import { loadGoogleFont } from "../lib/font-loader";
 import { ColorPalette, findClosestShade } from "./color-palette";
 import { TokenControls } from "./token-controls";
@@ -17,6 +19,7 @@ import { StylePresetGrid } from "./style-preset-grid";
 import { FontSelector } from "./font-selector";
 import { ExportImport } from "./export-import";
 import { AccentRangeControl } from "./accent-range-control";
+import { CssOutput } from "./css-output";
 import { HeroSection } from "./examples/hero-section";
 import { CategoriesGrid } from "./examples/categories-grid";
 import { FinanceCards } from "./examples/finance-cards";
@@ -35,6 +38,7 @@ import { BookPreview } from "./examples/book-preview";
 import { StatsChart } from "./examples/stats-chart";
 import { TrendChart } from "./examples/trend-chart";
 import { SvgIllustration } from "./examples/svg-illustration";
+import { SemanticColors } from "./examples/semantic-colors";
 
 const SIDEBAR_WIDTH = 300;
 
@@ -43,6 +47,23 @@ const SHADOW_MAP: Record<string, string> = {
   subtle: "0 1px 3px rgba(0,0,0,0.08)",
   medium: "0 4px 12px rgba(0,0,0,0.12)",
   strong: "0 8px 24px rgba(0,0,0,0.16)",
+};
+
+const MOBILE_TOKEN_DEFAULTS: Partial<Record<keyof DesignTokens, string>> = {
+  cardPadding: "16px",
+  cardRadius: "14px",
+  h1FontSize: "28px",
+  h2FontSize: "22px",
+  h3FontSize: "14px",
+  bodyFontSize: "14px",
+  smallFontSize: "11px",
+  spacingUnit: "12px",
+  buttonPaddingX: "12px",
+  buttonPaddingY: "6px",
+  buttonFontSize: "13px",
+  inputPaddingX: "10px",
+  inputPaddingY: "6px",
+  badgePaddingX: "8px",
 };
 
 function PalettePageInner() {
@@ -57,8 +78,13 @@ function PalettePageInner() {
     typeof window !== "undefined" ? window.innerWidth >= 1024 : true
   );
   const [sidebarOpen, setSidebarOpen] = useState(isDesktop);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 640 : false
+  );
   const previewRef = useRef<HTMLDivElement>(null);
   const [hexInput, setHexInput] = useState(baseColor.replace("#", ""));
+
+  const semanticColors = useMemo(() => generateSemanticColors(baseColor), [baseColor]);
 
   useEffect(() => {
     setHexInput(baseColor.replace("#", ""));
@@ -99,22 +125,58 @@ function PalettePageInner() {
   }, []);
 
   useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
+  useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty("--palette-primary", baseColor);
-    root.style.setProperty("--card-padding", tokens.cardPadding);
-    root.style.setProperty("--card-radius", tokens.cardRadius);
-    root.style.setProperty("--h1-font-size", tokens.h1FontSize);
-    root.style.setProperty("--h2-font-size", tokens.h2FontSize);
-    root.style.setProperty("--h3-font-size", tokens.h3FontSize);
-    root.style.setProperty("--body-font-size", tokens.bodyFontSize);
-    root.style.setProperty("--small-font-size", tokens.smallFontSize);
-    root.style.setProperty("--spacing-unit", tokens.spacingUnit);
+
+    const r = (key: keyof DesignTokens): string => {
+      const val = tokens[key] as string;
+      if (isMobile && val === defaultDesignTokens[key] && key in MOBILE_TOKEN_DEFAULTS) {
+        return MOBILE_TOKEN_DEFAULTS[key as keyof typeof MOBILE_TOKEN_DEFAULTS]!;
+      }
+      return val;
+    };
+
+    root.style.setProperty("--card-padding", r("cardPadding"));
+    root.style.setProperty("--card-radius", r("cardRadius"));
+    root.style.setProperty("--h1-font-size", r("h1FontSize"));
+    root.style.setProperty("--h2-font-size", r("h2FontSize"));
+    root.style.setProperty("--h3-font-size", r("h3FontSize"));
+    root.style.setProperty("--body-font-size", r("bodyFontSize"));
+    root.style.setProperty("--small-font-size", r("smallFontSize"));
+    root.style.setProperty("--spacing-unit", r("spacingUnit"));
     root.style.setProperty("--border-width", tokens.borderWidth);
     root.style.setProperty("--body-font", `'${tokens.bodyFont}', sans-serif`);
     root.style.setProperty("--heading-font", `'${tokens.headingFont}', sans-serif`);
     root.style.setProperty("--shadow-style", SHADOW_MAP[tokens.shadowStyle] || SHADOW_MAP.subtle);
     root.style.setProperty("--letter-spacing", tokens.letterSpacing);
     root.style.setProperty("--line-height", tokens.lineHeight);
+
+    root.style.setProperty("--button-radius", tokens.buttonRadius);
+    root.style.setProperty("--button-padding-x", r("buttonPaddingX"));
+    root.style.setProperty("--button-padding-y", r("buttonPaddingY"));
+    root.style.setProperty("--button-font-size", r("buttonFontSize"));
+    root.style.setProperty("--input-radius", tokens.inputRadius);
+    root.style.setProperty("--input-border-width", tokens.inputBorderWidth);
+    root.style.setProperty("--input-padding-x", r("inputPaddingX"));
+    root.style.setProperty("--input-padding-y", r("inputPaddingY"));
+    root.style.setProperty("--input-font-size", tokens.inputFontSize);
+    root.style.setProperty("--badge-radius", tokens.badgeRadius);
+    root.style.setProperty("--badge-padding-x", r("badgePaddingX"));
+    root.style.setProperty("--badge-padding-y", tokens.badgePaddingY);
+    root.style.setProperty("--transition-duration", tokens.transitionDuration);
+    root.style.setProperty("--transition-easing", tokens.transitionEasing);
+
+    root.style.setProperty("--status-success", semanticColors.success);
+    root.style.setProperty("--status-warning", semanticColors.warning);
+    root.style.setProperty("--status-danger", semanticColors.danger);
+    root.style.setProperty("--status-info", semanticColors.info);
 
     const shades = generateTailwindShades(baseColor);
     const closest = findClosestShade(baseColor, shades);
@@ -204,7 +266,7 @@ function PalettePageInner() {
       const previewBg = isPreviewDark ? tokens.bgDark : tokens.bgLight;
       previewRef.current.style.setProperty("--background-color", previewBg);
     }
-  }, [tokens, baseColor, gradientConfig, theme, previewTheme]);
+  }, [tokens, baseColor, gradientConfig, theme, previewTheme, semanticColors, isMobile]);
 
   const handleCopy = (hex: string) => {
     setCopyMessage(`${hex} copied!`);
@@ -260,10 +322,7 @@ function PalettePageInner() {
           </span>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="p-2 rounded-lg transition-colors flex-shrink-0"
-            style={{ color: "var(--muted-fg)" }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--secondary-bg)"}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
+            className="chrome-btn chrome-btn-icon"
             data-testid="button-sidebar-close"
           >
             <PanelLeftClose className="w-4 h-4" />
@@ -375,6 +434,38 @@ function PalettePageInner() {
               </div>
             </div>
 
+            <SidebarAccordion title="Status Colors" testId="accordion-status-colors">
+              <p
+                className="text-[10px] mb-3"
+                style={{ color: "var(--muted-fg)" }}
+              >
+                Auto-generated from your primary color for visual harmony.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {([
+                  { label: "Success", color: semanticColors.success },
+                  { label: "Warning", color: semanticColors.warning },
+                  { label: "Danger", color: semanticColors.danger },
+                  { label: "Info", color: semanticColors.info },
+                ] as const).map((item) => (
+                  <div key={item.label} className="flex items-center gap-2" data-testid={`swatch-status-${item.label.toLowerCase()}`}>
+                    <div
+                      className="w-6 h-6 rounded-md flex-shrink-0"
+                      style={{ backgroundColor: item.color, border: "1px solid var(--border-color)" }}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-medium" style={{ color: "var(--foreground-color)" }}>
+                        {item.label}
+                      </p>
+                      <p className="text-[9px] font-mono" style={{ color: "var(--muted-fg)" }}>
+                        {item.color}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </SidebarAccordion>
+
             <SidebarAccordion title="Advanced Overrides" testId="accordion-overrides">
               <p
                 className="text-[10px] mb-3"
@@ -408,6 +499,38 @@ function PalettePageInner() {
                   tokens={tokens}
                   onUpdateToken={updateToken}
                   section="cards"
+                />
+              </SidebarAccordion>
+
+              <SidebarAccordion title="Buttons" testId="accordion-buttons">
+                <TokenControls
+                  tokens={tokens}
+                  onUpdateToken={updateToken}
+                  section="buttons"
+                />
+              </SidebarAccordion>
+
+              <SidebarAccordion title="Inputs" testId="accordion-inputs">
+                <TokenControls
+                  tokens={tokens}
+                  onUpdateToken={updateToken}
+                  section="inputs"
+                />
+              </SidebarAccordion>
+
+              <SidebarAccordion title="Badges" testId="accordion-badges">
+                <TokenControls
+                  tokens={tokens}
+                  onUpdateToken={updateToken}
+                  section="badges"
+                />
+              </SidebarAccordion>
+
+              <SidebarAccordion title="Transitions" testId="accordion-transitions">
+                <TokenControls
+                  tokens={tokens}
+                  onUpdateToken={updateToken}
+                  section="transitions"
                 />
               </SidebarAccordion>
 
@@ -518,6 +641,14 @@ function PalettePageInner() {
                 />
               </SidebarAccordion>
             </SidebarAccordion>
+
+            <SidebarAccordion title="CSS Output" testId="accordion-css-output">
+              <CssOutput
+                tokens={tokens}
+                baseColor={baseColor}
+                semanticColors={semanticColors}
+              />
+            </SidebarAccordion>
           </div>
 
           <div className="px-4 pb-4">
@@ -554,15 +685,12 @@ function PalettePageInner() {
             backdropFilter: "blur(8px)",
           }}
         >
-          <div className="px-4 sm:px-[30px] h-14 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               {!sidebarOpen && (
                 <button
                   onClick={() => setSidebarOpen(true)}
-                  className="p-2 rounded-lg transition-colors flex-shrink-0"
-                  style={{ color: "var(--foreground-color)" }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--secondary-bg)"}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
+                  className="chrome-btn chrome-btn-icon"
                   data-testid="button-sidebar-open"
                 >
                   <PanelLeft className="w-5 h-5" />
@@ -570,7 +698,7 @@ function PalettePageInner() {
               )}
               <div className="flex items-center gap-2 min-w-0">
                 <Palette className="w-5 h-5 flex-shrink-0" style={{ color: baseColor }} />
-                <h1 className="text-base sm:text-lg font-semibold truncate" style={{ color: "var(--foreground-color)" }}>
+                <h1 className="text-base font-semibold truncate" style={{ color: "var(--foreground-color)" }}>
                   Palette Pipeline
                 </h1>
               </div>
@@ -580,10 +708,7 @@ function PalettePageInner() {
             </p>
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-lg transition-colors flex-shrink-0"
-              style={{ color: "var(--foreground-color)" }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--secondary-bg)"}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
+              className="chrome-btn chrome-btn-icon"
               data-testid="button-theme-toggle"
             >
               {theme === "light" ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
@@ -601,7 +726,7 @@ function PalettePageInner() {
           </div>
         )}
 
-        <main className="flex-1 w-full px-4 sm:px-[30px] py-4 sm:py-8">
+        <main className="flex-1 w-full px-4 sm:px-6 py-4 sm:py-8">
           <section className="mb-12">
             <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
               <div />
@@ -611,7 +736,7 @@ function PalettePageInner() {
               >
                 <button
                   onClick={() => setPreviewTheme("light")}
-                  className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
+                  className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer"
                   style={{
                     backgroundColor: previewTheme === "light" ? "var(--background-color)" : "transparent",
                     color: previewTheme === "light" ? "var(--foreground-color)" : "var(--muted-fg)",
@@ -623,7 +748,7 @@ function PalettePageInner() {
                 </button>
                 <button
                   onClick={() => setPreviewTheme("dark")}
-                  className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
+                  className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer"
                   style={{
                     backgroundColor: previewTheme === "dark" ? "var(--background-color)" : "transparent",
                     color: previewTheme === "dark" ? "var(--foreground-color)" : "var(--muted-fg)",
@@ -646,17 +771,21 @@ function PalettePageInner() {
 
             <div
               ref={previewRef}
-              className={`rounded-xl p-3 sm:p-6 ${previewTheme === "dark" ? "palette-preview-dark" : "palette-preview-light"}`}
+              className={`rounded-xl ${previewTheme === "dark" ? "palette-preview-dark" : "palette-preview-light"}`}
               style={{
                 border: "1px solid var(--border-color)",
                 backgroundColor: "var(--background-color)",
                 fontFamily: "var(--body-font)",
                 letterSpacing: "var(--letter-spacing)",
                 lineHeight: "var(--line-height)",
+                padding: "var(--card-padding, 24px)",
               }}
               data-testid="examples-preview-area"
             >
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-[30px] [&>div>*]:h-full">
+              <div
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 [&>div>*]:h-full"
+                style={{ gap: "var(--spacing-unit, 16px)" }}
+              >
                 <div>
                   <HeroSection primaryColor={baseColor} />
                 </div>
@@ -694,13 +823,16 @@ function PalettePageInner() {
                   <SettingsCards primaryColor={baseColor} />
                 </div>
                 <div>
-                  <TrendChart primaryColor={baseColor} />
+                  <SemanticColors primaryColor={baseColor} />
                 </div>
                 <div>
                   <ButtonStates primaryColor={baseColor} />
                 </div>
                 <div className="md:col-span-2">
                   <CalendarWidget primaryColor={baseColor} />
+                </div>
+                <div>
+                  <TrendChart primaryColor={baseColor} />
                 </div>
                 <div>
                   <SvgIllustration primaryColor={baseColor} />
@@ -724,7 +856,7 @@ function PalettePageInner() {
             backdropFilter: "blur(8px)",
           }}
         >
-          <div className="px-4 sm:px-[30px] py-2 sm:py-0 sm:h-14 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+          <div className="px-4 sm:px-6 py-2 sm:py-0 sm:h-14 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-2 sm:gap-3">
               <div
                 className="w-7 h-7 sm:w-8 sm:h-8 rounded-md flex-shrink-0"
@@ -737,28 +869,20 @@ function PalettePageInner() {
             </div>
             <div className="flex items-center gap-1.5 sm:gap-2">
               <button
-                className="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-[0.97]"
-                style={{ backgroundColor: baseColor, color: "var(--contrast-high)" }}
-                onMouseEnter={(e) => e.currentTarget.style.opacity = "0.85"}
-                onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
+                className="chrome-btn chrome-btn-primary"
+                style={{ backgroundColor: baseColor }}
                 data-testid="button-generate"
               >
                 Generate
               </button>
               <button
-                className="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-[0.97]"
-                style={{ border: "1px solid var(--border-color)", color: "var(--foreground-color)" }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--secondary-bg)"}
-                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
+                className="chrome-btn chrome-btn-ghost"
                 data-testid="button-explore"
               >
                 Explore
               </button>
               <button
-                className="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-[0.97]"
-                style={{ border: "1px solid var(--border-color)", color: "var(--foreground-color)" }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--secondary-bg)"}
-                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
+                className="chrome-btn chrome-btn-ghost"
                 data-testid="button-export"
               >
                 Export

@@ -30,27 +30,38 @@ export function SettingsCards({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-settings"
     >
-      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {settings.map((item, i) => (
+      <div
+        className="flex-1 grid grid-cols-1 sm:grid-cols-3"
+        style={{ gap: "calc(var(--spacing-unit, 16px) * 0.75)" }}
+      >
+        {settings.map((item) => (
           <div
             key={item.title}
-            className="flex-1 flex flex-col p-5 cursor-pointer"
+            className="flex-1 flex flex-col cursor-pointer"
             style={{
-              borderRadius: "calc(var(--card-radius, 20px) * 0.6)",
+              borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
               background: "var(--gradient-fill)",
               color: "var(--text-on-primary)",
+              padding: "calc(var(--card-padding, 24px) * 0.65)",
+              transition: "all var(--transition-duration, 150ms) var(--transition-easing, ease-out)",
             }}
             data-testid={`setting-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
           >
             <div
-              className="w-10 h-10 rounded-full flex items-center justify-center mb-4"
-              style={{ backgroundColor: "color-mix(in srgb, var(--text-on-primary) 15%, transparent)" }}
+              className="w-10 h-10 rounded-full flex items-center justify-center"
+              style={{
+                backgroundColor: "color-mix(in srgb, var(--text-on-primary) 15%, transparent)",
+                marginBottom: "var(--spacing-unit, 16px)",
+              }}
             >
               <Heart className="w-5 h-5" style={{ color: "var(--text-on-primary)" }} />
             </div>
             <h4
-              className="font-semibold mb-2"
-              style={{ fontSize: "var(--h3-font-size, 16px)" }}
+              className="font-semibold"
+              style={{
+                fontSize: "var(--h3-font-size, 16px)",
+                marginBottom: "calc(var(--spacing-unit, 16px) * 0.5)",
+              }}
             >
               {item.title}
             </h4>

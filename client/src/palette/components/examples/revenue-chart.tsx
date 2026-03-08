@@ -31,7 +31,7 @@ export function RevenueChart({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-revenue-chart"
     >
-      <div className="flex items-center justify-between gap-2 mb-1">
+      <div className="flex items-center justify-between gap-2" style={{ marginBottom: "calc(var(--spacing-unit, 16px) * 0.25)" }}>
         <h3
           className="font-semibold"
           style={{
@@ -72,7 +72,7 @@ export function RevenueChart({ primaryColor }: ExampleComponentProps) {
         </div>
       </div>
 
-      <div className="flex items-baseline gap-2 mb-4">
+      <div className="flex items-baseline gap-2" style={{ marginBottom: "var(--spacing-unit, 16px)" }}>
         <span
           className="font-bold"
           style={{
@@ -83,11 +83,13 @@ export function RevenueChart({ primaryColor }: ExampleComponentProps) {
           $213.000
         </span>
         <span
-          className="font-medium flex items-center gap-0.5 px-2 py-0.5 rounded-full"
+          className="font-medium flex items-center gap-0.5"
           style={{
             fontSize: "var(--small-font-size, 12px)",
             color: "var(--status-success)",
             backgroundColor: "color-mix(in srgb, var(--status-success) 10%, transparent)",
+            borderRadius: "var(--badge-radius, 999px)",
+            padding: "var(--badge-padding-y, 2px) var(--badge-padding-x, 10px)",
           }}
         >
           +20%

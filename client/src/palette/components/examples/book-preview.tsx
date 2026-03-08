@@ -43,25 +43,26 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
           position: "relative",
           zIndex: 1,
           backgroundColor: "var(--surface-primary-strong)",
-          borderRadius: "calc(var(--card-radius, 20px) * 0.6)",
+          borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
           padding: "var(--card-padding, 24px)",
           border: "1px solid rgba(255,255,255,0.1)",
         }}
         data-testid="book-content-card"
       >
         <p
-          className="font-semibold tracking-widest uppercase mb-3"
+          className="font-semibold tracking-widest uppercase"
           style={{
             fontSize: "calc(var(--small-font-size, 12px) * 0.83)",
             color: "var(--text-on-primary)",
             opacity: 0.7,
             letterSpacing: "0.1em",
+            marginBottom: "calc(var(--spacing-unit, 16px) * 0.5)",
           }}
         >
           PAGE 22 OF 197
         </p>
         <h3
-          className="font-bold leading-tight mb-4"
+          className="font-bold leading-tight"
           style={{
             fontSize: "var(--h2-font-size, 24px)",
             color: "var(--text-on-primary)",
@@ -69,6 +70,7 @@ export function BookPreview({ primaryColor }: ExampleComponentProps) {
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
             overflow: "hidden",
+            marginBottom: "var(--spacing-unit, 16px)",
           }}
         >
           Design Principles Handbook

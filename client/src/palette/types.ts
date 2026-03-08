@@ -24,6 +24,20 @@ export interface DesignTokens {
   lineHeight: string;
   accentRangeMin: number;
   accentRangeMax: number;
+  buttonRadius: string;
+  buttonPaddingX: string;
+  buttonPaddingY: string;
+  buttonFontSize: string;
+  inputRadius: string;
+  inputBorderWidth: string;
+  inputPaddingX: string;
+  inputPaddingY: string;
+  inputFontSize: string;
+  badgeRadius: string;
+  badgePaddingX: string;
+  badgePaddingY: string;
+  transitionDuration: string;
+  transitionEasing: string;
 }
 
 export const defaultDesignTokens: DesignTokens = {
@@ -45,6 +59,20 @@ export const defaultDesignTokens: DesignTokens = {
   lineHeight: "1.5",
   accentRangeMin: 300,
   accentRangeMax: 700,
+  buttonRadius: "8px",
+  buttonPaddingX: "16px",
+  buttonPaddingY: "8px",
+  buttonFontSize: "14px",
+  inputRadius: "6px",
+  inputBorderWidth: "1px",
+  inputPaddingX: "12px",
+  inputPaddingY: "8px",
+  inputFontSize: "14px",
+  badgeRadius: "999px",
+  badgePaddingX: "10px",
+  badgePaddingY: "2px",
+  transitionDuration: "150ms",
+  transitionEasing: "ease-out",
 };
 
 export interface StylePreset {

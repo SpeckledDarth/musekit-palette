@@ -31,7 +31,7 @@ export function TrendChart({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-trend-chart"
     >
-      <div className="flex items-center justify-between gap-2 mb-1">
+      <div className="flex items-center justify-between gap-2" style={{ marginBottom: "calc(var(--spacing-unit, 16px) * 0.25)" }}>
         <h3
           className="font-semibold"
           style={{
@@ -65,7 +65,7 @@ export function TrendChart({ primaryColor }: ExampleComponentProps) {
         </div>
       </div>
 
-      <div className="flex items-baseline gap-2 mb-4">
+      <div className="flex items-baseline gap-2" style={{ marginBottom: "var(--spacing-unit, 16px)" }}>
         <span
           className="font-bold"
           style={{
@@ -83,11 +83,13 @@ export function TrendChart({ primaryColor }: ExampleComponentProps) {
           from $72,130
         </span>
         <span
-          className="font-medium px-2 py-0.5 rounded-full"
+          className="font-medium"
           style={{
             fontSize: "calc(var(--small-font-size, 12px) * 0.83)",
             backgroundColor: "color-mix(in srgb, var(--status-success) 10%, transparent)",
             color: "var(--status-success)",
+            borderRadius: "var(--badge-radius, 999px)",
+            padding: "var(--badge-padding-y, 2px) var(--badge-padding-x, 10px)",
           }}
           data-testid="trend-change"
         >

@@ -15,7 +15,13 @@ export function ProfileCard({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-profile"
     >
-      <div className="flex-1 min-h-0 mb-4 overflow-hidden" style={{ borderRadius: "calc(var(--card-radius, 20px) * 0.6)" }}>
+      <div
+        className="flex-1 min-h-0 overflow-hidden"
+        style={{
+          borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
+          marginBottom: "var(--spacing-unit, 16px)",
+        }}
+      >
         <img
           src={profileSarahPath}
           alt="Sarah Jones"
@@ -39,11 +45,13 @@ export function ProfileCard({ primaryColor }: ExampleComponentProps) {
           </p>
         </div>
         <span
-          className="px-3 py-1 rounded-full font-medium shrink-0"
+          className="font-medium shrink-0"
           style={{
             fontSize: "var(--small-font-size, 12px)",
             backgroundColor: "var(--surface-primary)",
             color: "var(--text-accent)",
+            borderRadius: "var(--badge-radius, 999px)",
+            padding: "var(--badge-padding-y, 2px) var(--badge-padding-x, 10px)",
           }}
           data-testid="badge-online"
         >

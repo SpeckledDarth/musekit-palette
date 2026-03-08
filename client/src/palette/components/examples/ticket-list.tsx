@@ -54,20 +54,23 @@ export function TicketList({ primaryColor }: ExampleComponentProps) {
       data-testid="example-tickets"
     >
       <h3
-        className="font-semibold mb-4"
+        className="font-semibold"
         style={{
           fontSize: "var(--h3-font-size, 16px)",
           color: "var(--foreground-color)",
+          marginBottom: "var(--spacing-unit, 16px)",
         }}
       >
         Tickets
       </h3>
-      <div className="flex-1 flex flex-col gap-1">
+      <div className="flex-1 flex flex-col" style={{ gap: "calc(var(--spacing-unit, 16px) * 0.25)" }}>
         {tickets.map((ticket, i) => (
           <div
             key={i}
-            className="flex-1 flex items-center gap-3 px-2.5 rounded-lg"
+            className="flex-1 flex items-center rounded-lg"
             style={{
+              gap: "calc(var(--spacing-unit, 16px) * 0.75)",
+              padding: "0 calc(var(--spacing-unit, 16px) * 0.5)",
               borderBottom: i < tickets.length - 1 ? "1px solid var(--border-color)" : "none",
             }}
             data-testid={`ticket-${i}`}
@@ -90,11 +93,13 @@ export function TicketList({ primaryColor }: ExampleComponentProps) {
               </p>
             </div>
             <span
-              className="font-medium px-2.5 py-0.5 rounded-full shrink-0"
+              className="font-medium shrink-0"
               style={{
                 fontSize: "var(--small-font-size, 12px)",
                 backgroundColor: ticket.statusBg,
                 color: ticket.statusColor,
+                borderRadius: "var(--badge-radius, 999px)",
+                padding: "var(--badge-padding-y, 2px) var(--badge-padding-x, 10px)",
               }}
             >
               {ticket.status}

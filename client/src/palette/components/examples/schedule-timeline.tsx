@@ -23,7 +23,10 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
       }}
       data-testid="example-schedule"
     >
-      <div className="flex items-center justify-between gap-2 mb-3">
+      <div
+        className="flex items-center justify-between gap-2"
+        style={{ marginBottom: "calc(var(--spacing-unit, 16px) * 0.75)" }}
+      >
         <h3
           className="font-semibold"
           style={{ fontSize: "var(--h3-font-size, 16px)", color: "var(--foreground-color)" }}
@@ -32,18 +35,23 @@ export function ScheduleTimeline({ primaryColor }: ExampleComponentProps) {
         </h3>
         <button
           className="w-8 h-8 rounded-full flex items-center justify-center"
-          style={{ backgroundColor: "var(--surface-primary-subtle)" }}
+          style={{
+            backgroundColor: "var(--surface-primary-subtle)",
+            transition: "all var(--transition-duration, 150ms) var(--transition-easing, ease-out)",
+          }}
           data-testid="button-schedule-add"
         >
           <Plus className="w-4 h-4" style={{ color: "var(--text-accent)" }} />
         </button>
       </div>
-      <div className="flex-1 flex flex-col gap-2">
+      <div className="flex-1 flex flex-col" style={{ gap: "calc(var(--spacing-unit, 16px) * 0.5)" }}>
         {events.map((event, i) => (
           <div
             key={i}
-            className="flex-1 flex gap-3 px-3 items-center"
+            className="flex-1 flex items-center"
             style={{
+              gap: "calc(var(--spacing-unit, 16px) * 0.75)",
+              padding: "0 calc(var(--spacing-unit, 16px) * 0.75)",
               borderRadius: "calc(var(--card-radius, 20px) * 0.5)",
               backgroundColor: `color-mix(in srgb, ${rowShades[i]} 12%, transparent)`,
             }}
