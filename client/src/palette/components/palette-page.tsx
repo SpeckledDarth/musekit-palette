@@ -470,22 +470,14 @@ function PalettePageInner() {
               />
             </SidebarAccordion>
 
-            <div style={{ borderBottom: "1px solid var(--border-color)" }}>
-              <div className="py-3.5 px-2">
-                <p
-                  className="text-[10px] font-semibold uppercase tracking-wider mb-3"
-                  style={{ color: "var(--muted-fg)" }}
-                >
-                  3. Fonts
-                </p>
-                <FontSelector
-                  bodyFont={tokens.bodyFont}
-                  headingFont={tokens.headingFont}
-                  onUpdateBodyFont={(v) => updateToken("bodyFont", v)}
-                  onUpdateHeadingFont={(v) => updateToken("headingFont", v)}
-                />
-              </div>
-            </div>
+            <SidebarAccordion title="Fonts" testId="accordion-fonts">
+              <FontSelector
+                bodyFont={tokens.bodyFont}
+                headingFont={tokens.headingFont}
+                onUpdateBodyFont={(v) => updateToken("bodyFont", v)}
+                onUpdateHeadingFont={(v) => updateToken("headingFont", v)}
+              />
+            </SidebarAccordion>
 
             <SidebarAccordion title="Status Colors" testId="accordion-status-colors">
               <p
