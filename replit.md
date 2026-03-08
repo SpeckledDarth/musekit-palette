@@ -233,6 +233,19 @@ client/src/
 └── App.tsx
 ```
 
+## Embedded Mode (Prompt 27)
+`PalettePage` accepts an optional `embedded?: boolean` prop (default `false`).
+
+- **Standalone mode** (`embedded={false}`): Full-page layout with fixed sidebar, sticky header, mobile overlay backdrop. Renders exactly as before.
+- **Embedded mode** (`embedded={true}`): Admin-friendly layout — no fixed sidebar, no header, no mobile overlay. Controls render inline in a scrollable bordered panel within a responsive 2-column grid. Heading row matches admin setup page pattern (icon + "CSS Dashboard" title + theme toggle + export/import).
+
+Implementation details:
+- Sidebar controls extracted to `renderControls()` helper, reused in both modes
+- Preview content extracted to `renderExamples()`, `renderPreviewThemeToggle()`, and `renderExportImport()` helpers
+- Only `palette-page.tsx` was modified — all other files unchanged
+- All `data-testid` attributes preserved across both modes
+- All hooks/state management unchanged — conditional branching only in render
+
 ## Stack Compliance
 - All palette components have `"use client"` directives (Next.js App Router ready)
 - All imports within palette module use relative paths (no `@/` aliases)
