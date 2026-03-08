@@ -20,6 +20,7 @@ import { FontSelector } from "./font-selector";
 import { ExportImport } from "./export-import";
 import { AccentRangeControl } from "./accent-range-control";
 import { CssOutput } from "./css-output";
+import { SelectControl, ToggleControl, RangeControl, TextInputControl } from "./setting-controls";
 import { HeroSection } from "./examples/hero-section";
 import { CategoriesGrid } from "./examples/categories-grid";
 import { FinanceCards } from "./examples/finance-cards";
@@ -267,6 +268,61 @@ function PalettePageInner() {
       previewRef.current.style.setProperty("--text-on-primary", primaryIsBright ? "var(--palette-950)" : "var(--palette-50)");
       previewRef.current.style.setProperty("--icon-on-primary", primaryIsBright ? "var(--palette-950)" : "var(--palette-50)");
       previewRef.current.style.setProperty("--text-heading-primary", primaryIsBright ? "var(--palette-50)" : "var(--palette-900)");
+    }
+
+    const hoverTransformMap: Record<string, string> = {
+      lift: "translateY(-2px)",
+      glow: "none",
+      scale: "scale(1.02)",
+      none: "none",
+    };
+    const hoverShadowMap: Record<string, string> = {
+      lift: "0 4px 12px rgba(0,0,0,0.1)",
+      glow: `0 0 12px ${baseColor}40`,
+      scale: "none",
+      none: "none",
+    };
+    root.style.setProperty("--hover-transform", hoverTransformMap[tokens.hoverEffect] || "none");
+    root.style.setProperty("--hover-shadow", hoverShadowMap[tokens.hoverEffect] || "none");
+    root.style.setProperty("--focus-ring-width", `${tokens.focusRingWidth}px`);
+    root.style.setProperty("--click-scale", tokens.buttonClickFeedback ? "0.97" : "1");
+
+    const densityGapMap: Record<string, string> = { compact: "0.5rem", default: "1rem", spacious: "1.5rem" };
+    const sectionSpacingMap: Record<string, string> = { compact: "2rem", default: "3.5rem", spacious: "5rem" };
+    root.style.setProperty("--content-density-gap", densityGapMap[tokens.contentDensity] || "1rem");
+    root.style.setProperty("--section-spacing-val", sectionSpacingMap[tokens.sectionSpacing] || "3.5rem");
+    root.style.setProperty("--container-max-width", tokens.containerMaxWidth);
+
+    root.style.setProperty("--table-stripe-opacity", tokens.tableStyle === "striped" ? "0.04" : "0");
+    root.style.setProperty("--table-border-opacity", tokens.tableRowBorders ? "1" : "0");
+
+    const depthMap: Record<string, string> = { subtle: "2%", default: "4%", deep: "8%" };
+    const accentSatMap: Record<string, string> = { muted: "70%", default: "100%", vivid: "130%" };
+    root.style.setProperty("--dark-depth-offset", depthMap[tokens.darkCardDepth] || "4%");
+    root.style.setProperty("--dark-accent-saturation", accentSatMap[tokens.darkAccentBrightness] || "100%");
+
+    const chartBarSizeMap: Record<string, string> = { thin: "12", default: "20", thick: "32" };
+    const chartBarRadiusMap: Record<string, string> = { none: "0", sm: "2", md: "4" };
+    root.style.setProperty("--chart-bar-size", chartBarSizeMap[tokens.chartBarThickness] || "20");
+    root.style.setProperty("--chart-bar-radius", chartBarRadiusMap[tokens.chartBarRadius] || "2");
+    root.style.setProperty("--chart-line-width", tokens.chartLineWidth);
+
+    const dividerMap: Record<string, string> = { line: "solid", gradient: "none", none: "none" };
+    root.style.setProperty("--divider-style", dividerMap[tokens.dividerStyle] || "solid");
+    if (tokens.dividerStyle === "gradient") {
+      root.style.setProperty("--divider-color", "transparent");
+    } else if (tokens.dividerStyle === "none") {
+      root.style.setProperty("--divider-color", "transparent");
+    } else {
+      root.style.setProperty("--divider-color", "var(--border-color)");
+    }
+
+    root.style.setProperty("--skeleton-animation", tokens.skeletonStyle);
+
+    if (tokens.smoothScroll) {
+      document.documentElement.classList.add("smooth-scroll");
+    } else {
+      document.documentElement.classList.remove("smooth-scroll");
     }
 
     document.body.classList.add('ready');
@@ -652,6 +708,328 @@ function PalettePageInner() {
                 tokens={tokens}
                 baseColor={baseColor}
                 semanticColors={semanticColors}
+              />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Interactive States" testId="section-interactive">
+              <SelectControl
+                label="Hover Effect"
+                tokenKey="hoverEffect"
+                value={tokens.hoverEffect}
+                options={[
+                  { value: "lift", label: "Lift" },
+                  { value: "glow", label: "Glow" },
+                  { value: "scale", label: "Scale" },
+                  { value: "none", label: "None" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Focus Ring Width"
+                tokenKey="focusRingWidth"
+                value={tokens.focusRingWidth}
+                options={[
+                  { value: "1", label: "1px" },
+                  { value: "2", label: "2px" },
+                  { value: "3", label: "3px" },
+                ]}
+                onChange={updateToken}
+              />
+              <ToggleControl label="Button Click Feedback" tokenKey="buttonClickFeedback" checked={tokens.buttonClickFeedback} onChange={updateToken} />
+              <ToggleControl label="Card Click Feedback" tokenKey="cardClickFeedback" checked={tokens.cardClickFeedback} onChange={updateToken} />
+              <ToggleControl label="Page Transition Fade" tokenKey="pageTransitionFade" checked={tokens.pageTransitionFade} onChange={updateToken} />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Dark Mode" testId="section-dark-mode">
+              <SelectControl
+                label="Dark Mode"
+                tokenKey="darkModeOption"
+                value={tokens.darkModeOption}
+                options={[
+                  { value: "user-choice", label: "User Choice" },
+                  { value: "force-light", label: "Force Light" },
+                  { value: "force-dark", label: "Force Dark" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Card Depth"
+                tokenKey="darkCardDepth"
+                value={tokens.darkCardDepth}
+                options={[
+                  { value: "subtle", label: "Subtle" },
+                  { value: "default", label: "Default" },
+                  { value: "deep", label: "Deep" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Accent Brightness"
+                tokenKey="darkAccentBrightness"
+                value={tokens.darkAccentBrightness}
+                options={[
+                  { value: "muted", label: "Muted" },
+                  { value: "default", label: "Default" },
+                  { value: "vivid", label: "Vivid" },
+                ]}
+                onChange={updateToken}
+              />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Data Visualization" testId="section-charts">
+              <SelectControl
+                label="Bar Thickness"
+                tokenKey="chartBarThickness"
+                value={tokens.chartBarThickness}
+                options={[
+                  { value: "thin", label: "Thin" },
+                  { value: "default", label: "Default" },
+                  { value: "thick", label: "Thick" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Bar Radius"
+                tokenKey="chartBarRadius"
+                value={tokens.chartBarRadius}
+                options={[
+                  { value: "none", label: "None" },
+                  { value: "sm", label: "Small" },
+                  { value: "md", label: "Medium" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Line Width"
+                tokenKey="chartLineWidth"
+                value={tokens.chartLineWidth}
+                options={[
+                  { value: "1", label: "1px" },
+                  { value: "2", label: "2px" },
+                  { value: "3", label: "3px" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Line Curve"
+                tokenKey="chartLineCurve"
+                value={tokens.chartLineCurve}
+                options={[
+                  { value: "monotone", label: "Smooth" },
+                  { value: "linear", label: "Linear" },
+                  { value: "step", label: "Step" },
+                ]}
+                onChange={updateToken}
+              />
+              <ToggleControl label="Show Dots" tokenKey="chartDots" checked={tokens.chartDots} onChange={updateToken} />
+              <SelectControl
+                label="Grid Lines"
+                tokenKey="chartGridLines"
+                value={tokens.chartGridLines}
+                options={[
+                  { value: "visible", label: "Visible" },
+                  { value: "hidden", label: "Hidden" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Grid Style"
+                tokenKey="chartGridStyle"
+                value={tokens.chartGridStyle}
+                options={[
+                  { value: "dashed", label: "Dashed" },
+                  { value: "solid", label: "Solid" },
+                ]}
+                onChange={updateToken}
+              />
+              <ToggleControl label="Area Fill" tokenKey="chartAreaFill" checked={tokens.chartAreaFill} onChange={updateToken} />
+              <RangeControl
+                label="Area Opacity"
+                tokenKey="chartAreaOpacity"
+                value={tokens.chartAreaOpacity}
+                min={0}
+                max={1}
+                step={0.1}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Color Strategy"
+                tokenKey="chartColorStrategy"
+                value={tokens.chartColorStrategy}
+                options={[
+                  { value: "monochromatic", label: "Monochromatic" },
+                  { value: "complementary", label: "Complementary" },
+                  { value: "multi", label: "Multi-color" },
+                ]}
+                onChange={updateToken}
+              />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Tables" testId="section-tables">
+              <SelectControl
+                label="Table Style"
+                tokenKey="tableStyle"
+                value={tokens.tableStyle}
+                options={[
+                  { value: "striped", label: "Striped" },
+                  { value: "clean", label: "Clean" },
+                ]}
+                onChange={updateToken}
+              />
+              <ToggleControl label="Row Borders" tokenKey="tableRowBorders" checked={tokens.tableRowBorders} onChange={updateToken} />
+              <SelectControl
+                label="Header Style"
+                tokenKey="tableHeaderStyle"
+                value={tokens.tableHeaderStyle}
+                options={[
+                  { value: "bold", label: "Bold" },
+                  { value: "subtle", label: "Subtle" },
+                ]}
+                onChange={updateToken}
+              />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Forms" testId="section-forms">
+              <SelectControl
+                label="Label Position"
+                tokenKey="labelPosition"
+                value={tokens.labelPosition}
+                options={[
+                  { value: "above", label: "Above" },
+                  { value: "floating", label: "Floating" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Required Indicator"
+                tokenKey="requiredFieldIndicator"
+                value={tokens.requiredFieldIndicator}
+                options={[
+                  { value: "asterisk", label: "Asterisk (*)" },
+                  { value: "text", label: "Text (Required)" },
+                  { value: "border", label: "Border" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Error Style"
+                tokenKey="errorMessageStyle"
+                value={tokens.errorMessageStyle}
+                options={[
+                  { value: "inline", label: "Inline" },
+                  { value: "tooltip", label: "Tooltip" },
+                ]}
+                onChange={updateToken}
+              />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Loading States" testId="section-loading">
+              <SelectControl
+                label="Skeleton Style"
+                tokenKey="skeletonStyle"
+                value={tokens.skeletonStyle}
+                options={[
+                  { value: "pulse", label: "Pulse" },
+                  { value: "shimmer", label: "Shimmer" },
+                  { value: "static", label: "Static" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Empty State"
+                tokenKey="emptyStateStyle"
+                value={tokens.emptyStateStyle}
+                options={[
+                  { value: "illustration", label: "Illustration" },
+                  { value: "icon-only", label: "Icon Only" },
+                ]}
+                onChange={updateToken}
+              />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Notifications" testId="section-notifications">
+              <SelectControl
+                label="Toast Position"
+                tokenKey="toastPosition"
+                value={tokens.toastPosition}
+                options={[
+                  { value: "top-right", label: "Top Right" },
+                  { value: "top-center", label: "Top Center" },
+                  { value: "bottom-right", label: "Bottom Right" },
+                  { value: "bottom-center", label: "Bottom Center" },
+                ]}
+                onChange={updateToken}
+              />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Accessibility" testId="section-a11y">
+              <ToggleControl label="Contrast Enforcement" tokenKey="contrastEnforcement" checked={tokens.contrastEnforcement} onChange={updateToken} />
+              <ToggleControl label="Respect Reduced Motion" tokenKey="respectReducedMotion" checked={tokens.respectReducedMotion} onChange={updateToken} />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Print" testId="section-print">
+              <ToggleControl label="Print Styles" tokenKey="printStyles" checked={tokens.printStyles} onChange={updateToken} />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Scroll & Page" testId="section-scroll">
+              <ToggleControl label="Smooth Scroll" tokenKey="smoothScroll" checked={tokens.smoothScroll} onChange={updateToken} />
+              <ToggleControl label="Scroll to Top Button" tokenKey="scrollToTopButton" checked={tokens.scrollToTopButton} onChange={updateToken} />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Layout" testId="section-layout">
+              <SelectControl
+                label="Content Density"
+                tokenKey="contentDensity"
+                value={tokens.contentDensity}
+                options={[
+                  { value: "compact", label: "Compact" },
+                  { value: "default", label: "Default" },
+                  { value: "spacious", label: "Spacious" },
+                ]}
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Section Spacing"
+                tokenKey="sectionSpacing"
+                value={tokens.sectionSpacing}
+                options={[
+                  { value: "compact", label: "Compact" },
+                  { value: "default", label: "Default" },
+                  { value: "spacious", label: "Spacious" },
+                ]}
+                onChange={updateToken}
+              />
+              <TextInputControl
+                label="Max Width"
+                tokenKey="containerMaxWidth"
+                value={tokens.containerMaxWidth}
+                placeholder="e.g. 1280px"
+                onChange={updateToken}
+              />
+              <SelectControl
+                label="Page Header"
+                tokenKey="pageHeaderStyle"
+                value={tokens.pageHeaderStyle}
+                options={[
+                  { value: "large", label: "Large" },
+                  { value: "compact", label: "Compact" },
+                ]}
+                onChange={updateToken}
+              />
+              <ToggleControl label="Sticky Header" tokenKey="stickyHeader" checked={tokens.stickyHeader} onChange={updateToken} />
+            </SidebarAccordion>
+
+            <SidebarAccordion title="Divider" testId="section-divider">
+              <SelectControl
+                label="Divider Style"
+                tokenKey="dividerStyle"
+                value={tokens.dividerStyle}
+                options={[
+                  { value: "line", label: "Line" },
+                  { value: "gradient", label: "Gradient" },
+                  { value: "none", label: "None" },
+                ]}
+                onChange={updateToken}
               />
             </SidebarAccordion>
           </div>

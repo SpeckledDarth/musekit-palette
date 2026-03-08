@@ -87,6 +87,18 @@ A design system dashboard inspired by Coolors.co's Tailwind page. Serves as the 
 
 CSS variables for these tokens defined in all 4 theme scopes. All 8 presets include values for these properties. Token types include `boolean` and `number` (chartAreaOpacity) alongside strings — `updateToken` signature widened to `string | number | boolean`, with proper serialization/deserialization in `useSettings`.
 
+### Sidebar Controls for Extended Tokens (Prompt 24)
+- 12 new `SidebarAccordion` sections added after "CSS Output" in the sidebar
+- Reusable control components in `setting-controls.tsx`: `SelectControl`, `ToggleControl`, `RangeControl`, `TextInputControl`
+- All controls call `updateToken(key, value)` with proper typing
+- CSS variable injection in the main useEffect now includes: hover transform/shadow, focus ring width, click scale, content density gap, section spacing, container max width, table stripe/border opacity, dark depth offset, dark accent saturation, chart bar size/radius/line width, divider style/color, skeleton animation, smooth scroll class toggle
+
+### Additional Hooks & Components (Prompt 23)
+- `useChartConfig` hook: translates chart-related DesignTokens into typed Recharts `ChartConfig` object
+- `ThemeToggle` component: light/dark mode toggle with hydration safety, respects `darkModeOption` token
+- `ScrollToTop` component: floating button, appears after 300px scroll, respects `enabled` prop
+- FOUC prevention: `body { opacity: 0 }` → `body.ready { opacity: 1 }` after CSS vars are set
+
 ## Semantic Color System
 - `generateSemanticColors(primaryHex)` in `color-utils.ts` — hybrid anchored-hue approach
 - Anchors: success=142°, warning=38°, danger=4°, info=primary hue
