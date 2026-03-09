@@ -45,7 +45,19 @@ Changing the primary color dynamically generates a full range of Tailwind shades
 Dynamically loads 12 curated Google Fonts on demand, ensuring efficient font management.
 
 ### Embedded Mode
-The `PalettePage` component supports an optional `embedded` prop, allowing it to render in two distinct layouts: a full-page standalone mode and an admin-friendly embedded mode. The embedded mode adjusts positioning, removes the header, and modifies sidebar behavior to integrate seamlessly into a larger admin interface.
+The `PalettePage` component supports an optional `embedded` prop, allowing it to render in two distinct layouts: a full-page standalone mode and an admin-friendly embedded mode. The embedded mode uses relative sidebar positioning (not fixed), removes the header, and sits inside the admin shell's content area.
+
+### ThemeInjector (Prompt 32)
+`ThemeInjector` is a "use client" component that renders `null`. On mount it:
+- Fetches all `palette.*` settings from Supabase
+- Translates semantic values (e.g., `spacious`, `rounded`, `lg`) into actual CSS values via mapping tables
+- Generates shade scale from `primaryColor` and sets `--primary-50` through `--primary-950` as hex
+- Sets `--primary` and `--ring` as space-separated HSL numbers (Tailwind-compatible)
+- Sets typography, spacing, interaction, and chart CSS variables
+- Uses a MutationObserver on `<html class>` to re-apply when dark mode toggles
+- Wraps all Supabase calls in try/catch — does nothing if DB is unavailable or no settings exist
+
+Supabase client (`lib/supabase.ts`) uses a dynamic `import("@musekit/database")` with `/* @vite-ignore */` so it resolves in the monorepo but gracefully falls back to `null` in the standalone Repl.
 
 ### Stack Compliance
 The project adheres to several compliance standards:

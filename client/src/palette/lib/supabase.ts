@@ -1,18 +1,26 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+let _client: any = null;
+let _initPromise: Promise<any> | null = null;
 
-let _client: SupabaseClient | null = null;
+const MUSEKIT_DB_MODULE = "@musekit/database";
 
-export function getSupabaseClient(): SupabaseClient | null {
-  if (_client) return _client;
-  let url = "";
-  let key = "";
+async function initClient() {
   try {
-    url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-    key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+    const mod = await import(/* @vite-ignore */ MUSEKIT_DB_MODULE);
+    _client = mod.createBrowserClient();
   } catch {
-    return null;
+    _client = null;
   }
-  if (!url || !key) return null;
-  _client = createClient(url, key);
   return _client;
+}
+
+export function getSupabaseClient() {
+  if (_client) return _client;
+  if (!_initPromise) _initPromise = initClient();
+  return null;
+}
+
+export async function getSupabaseClientAsync() {
+  if (_client) return _client;
+  if (!_initPromise) _initPromise = initClient();
+  return _initPromise;
 }

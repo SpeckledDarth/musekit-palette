@@ -28,6 +28,7 @@ export { SemanticColors } from "./components/examples/semantic-colors";
 export { CssOutput } from "./components/css-output";
 export { ThemeToggle } from "./components/theme-toggle";
 export { ScrollToTop } from "./components/scroll-to-top";
+export { ThemeInjector } from "./components/ThemeInjector";
 
 export { useTheme, useThemeState, ThemeContext } from "./hooks/useTheme";
 export type { ThemeContextType } from "./hooks/useTheme";
@@ -39,7 +40,7 @@ export { useChartConfig } from "./hooks/useChartConfig";
 export type { ChartConfig } from "./hooks/useChartConfig";
 
 export { generateTailwindShades, hexToHSL, hslToHex, isValidHex, getContrastColor, generateSemanticColors } from "./lib/color-utils";
-export { getSupabaseClient } from "./lib/supabase";
+export { getSupabaseClient, getSupabaseClientAsync } from "./lib/supabase";
 export { loadGoogleFont } from "./lib/font-loader";
 
 export type { PaletteShade, DesignTokens, StylePreset, GradientConfig, SettingsEntry, ExampleComponentProps } from "./types";
