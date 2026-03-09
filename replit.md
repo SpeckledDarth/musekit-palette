@@ -47,15 +47,17 @@ Dynamically loads 12 curated Google Fonts on demand, ensuring efficient font man
 ### Embedded Mode
 The `PalettePage` component supports an optional `embedded` prop, allowing it to render in two distinct layouts: a full-page standalone mode and an admin-friendly embedded mode. The embedded mode uses relative sidebar positioning (not fixed), removes the header, and sits inside the admin shell's content area.
 
-### ThemeInjector (Prompt 32)
+### ThemeInjector (Prompt 32, expanded Prompt 38)
 `ThemeInjector` is a "use client" component that renders `null`. On mount it:
-- Fetches all `palette.*` settings from Supabase
-- Translates semantic values (e.g., `spacious`, `rounded`, `lg`) into actual CSS values via mapping tables
-- Generates shade scale from `primaryColor` and sets `--primary-50` through `--primary-950` as hex
-- Sets `--primary` and `--ring` as space-separated HSL numbers (Tailwind-compatible)
-- Sets typography, spacing, interaction, and chart CSS variables
+- Fetches all `palette.*` settings from Supabase via `getSupabaseClientAsync()`
+- Injects ~75 CSS variables covering: primary shades (`--primary-50`–`--primary-950`), palette shades (`--palette-50`–`--palette-950` with closest-shade mapping), `--palette-primary`, semantic status colors, contrast colors, typography (including `--small-font-size`, `--letter-spacing`), layout (`--spacing-unit`, `--shadow-style` with cardShadow/shadowStyle fallback), buttons, inputs, badges, transitions, accent range (`--accent-rand-1`–`--accent-rand-5`), chart colors, gradients (`--gradient-fill`, `--gradient-fill-text`), background, tables, dark mode depth/saturation, dividers, skeleton animation
+- Toggles `.smooth-scroll` class on `<html>` and adds `.ready` on `<body>`
+- Loads Google Fonts for `bodyFont`/`headingFont` via `loadGoogleFont()`
 - Uses a MutationObserver on `<html class>` to re-apply when dark mode toggles
 - Wraps all Supabase calls in try/catch — does nothing if DB is unavailable or no settings exist
+
+### Gradient Config Persistence (Prompt 38)
+`useGradientConfig.ts` now reads gradient config from Supabase on mount (`palette.gradientEnabled`, `palette.gradientStops`, `palette.gradientAngle`) using `getSupabaseClientAsync()`, and writes via upsert on update. LocalStorage is kept as a fast cache. Supabase values take priority over localStorage.
 
 Supabase client (`lib/supabase.ts`) uses a dynamic `import("@musekit/database")` with `/* @vite-ignore */` so it resolves in the monorepo but gracefully falls back to `null` in the standalone Repl.
 
