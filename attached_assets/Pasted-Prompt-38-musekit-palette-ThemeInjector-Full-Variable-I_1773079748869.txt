@@ -1,0 +1,473 @@
+Prompt 38: musekit-palette — ThemeInjector Full Variable Injection + Gradient Persistence
+Module Repl
+musekit-palette (GitHub: SpeckledDarth/musekit-palette)
+
+Context
+The CSS Dashboard (PalettePage) works correctly in isolation — when an admin adjusts tokens, the live preview updates because PalettePage's useEffect directly sets ~75 CSS variables on document.documentElement. However, the ThemeInjector component (loaded via providers.tsx on every other page) only injects ~30 of those variables. This means roughly half the design tokens are invisible on every page except the CSS Dashboard itself.
+
+Additionally, the gradient configuration (enabled, stops, angle) is currently stored only in localStorage via useGradientConfig.ts. This means ThemeInjector cannot read gradient settings, and different users see different gradients based on their browser. Gradient config must be persisted to Supabase alongside the other palette settings.
+
+This prompt closes both gaps: ThemeInjector will inject the complete variable set, and gradient config will be stored in Supabase.
+
+Current State (verified March 9, 2026)
+ThemeInjector.tsx (167 lines)
+Located at src/components/ThemeInjector.tsx. The applyTheme() function (lines 45-115) currently sets these variables:
+
+Primary color shades (13 variables):
+
+--primary-50 through --primary-950 (11 hex shades via generateTailwindShades)
+--primary (HSL value)
+--ring (HSL value, same as primary)
+Typography (7):
+
+--h1-font-size, --h2-font-size, --h3-font-size, --body-font-size, --line-height
+--body-font, --heading-font
+Layout (3):
+
+--container-max-width, --content-density-gap, --section-spacing-val
+UI elements (5):
+
+--radius, --card-padding, --button-radius, --border-width, --focus-ring-width
+Animation (1):
+
+--transition-duration
+Charts (3):
+
+--chart-bar-size, --chart-bar-radius, --chart-line-width
+Interactions (3):
+
+--hover-transform, --hover-shadow, --click-scale
+Total currently injected: ~35
+
+PalettePage useEffect (lines 129-329)
+Sets ALL of the above PLUS these additional variables that ThemeInjector does NOT set:
+
+Typography (2 missing):
+
+--small-font-size ← tokens.smallFontSize (default: "12px")
+--letter-spacing ← tokens.letterSpacing (default: "0px")
+Layout (2 missing):
+
+--spacing-unit ← tokens.spacingUnit (default: "16px")
+--shadow-style ← SHADOW_MAP[tokens.shadowStyle] (default: "0 1px 3px rgba(0,0,0,0.08)")
+Buttons (3 missing):
+
+--button-padding-x ← tokens.buttonPaddingX (default: "16px")
+--button-padding-y ← tokens.buttonPaddingY (default: "8px")
+--button-font-size ← tokens.buttonFontSize (default: "14px")
+Inputs (5 missing):
+
+--input-radius ← tokens.inputRadius (default: "6px")
+--input-border-width ← tokens.inputBorderWidth (default: "1px")
+--input-padding-x ← tokens.inputPaddingX (default: "12px")
+--input-padding-y ← tokens.inputPaddingY (default: "8px")
+--input-font-size ← tokens.inputFontSize (default: "14px")
+Badges (3 missing):
+
+--badge-radius ← tokens.badgeRadius (default: "999px")
+--badge-padding-x ← tokens.badgePaddingX (default: "10px")
+--badge-padding-y ← tokens.badgePaddingY (default: "2px")
+Transitions (1 missing):
+
+--transition-easing ← tokens.transitionEasing (default: "ease-out")
+Semantic status colors (4 missing):
+
+--status-success ← generateSemanticColors(primaryHex).success
+--status-warning ← generateSemanticColors(primaryHex).warning
+--status-danger ← generateSemanticColors(primaryHex).danger
+--status-info ← generateSemanticColors(primaryHex).info
+Palette shade scale (11 missing — note: different naming from --primary-*):
+
+--palette-50 through --palette-950 (with closest shade mapped to exact baseColor)
+Contrast (3 missing):
+
+--text-on-primary ← primaryIsBright ? "var(--palette-950)" : "var(--palette-50)"
+--icon-on-primary ← same logic
+--text-heading-primary ← primaryIsBright ? "var(--palette-50)" : "var(--palette-900)"
+Accent range (5 missing):
+
+--accent-rand-1 through --accent-rand-5 ← derived from accentRangeMin/accentRangeMax tokens by distributing 5 evenly-spaced shades
+Chart colors (3 missing):
+
+--chart-primary ← var(--palette-{shade}) at 75% of accent range span
+--chart-secondary ← at 50%
+--chart-tertiary ← at 25%
+Gradients (2 missing):
+
+--gradient-fill ← linear-gradient(angle, shade-stops) from gradient config, or "var(--surface-primary-strong)" if disabled
+--gradient-fill-text ← same stops at 90deg
+Background (1 missing):
+
+--background-color ← tokens.bgLight or tokens.bgDark (based on dark mode state)
+Tables (2 missing):
+
+--table-stripe-opacity ← "0.04" if tableStyle === "striped", else "0"
+--table-border-opacity ← "1" if tableRowBorders, else "0"
+Dark mode (2 missing):
+
+--dark-depth-offset ← { subtle: "2%", default: "4%", deep: "8%" }[tokens.darkCardDepth]
+--dark-accent-saturation ← { muted: "70%", default: "100%", vivid: "130%" }[tokens.darkAccentBrightness]
+Dividers (2 missing):
+
+--divider-style ← { line: "solid", gradient: "none", none: "none" }[tokens.dividerStyle]
+--divider-color ← "transparent" for gradient/none, "var(--border-color)" for line
+Animations (1 missing):
+
+--skeleton-animation ← tokens.skeletonStyle
+Class toggles (2 missing — not CSS variables):
+
+.smooth-scroll class on <html> ← if tokens.smoothScroll
+.ready class on <body> ← always after theme load
+Gradient Config Storage Issue
+useGradientConfig.ts (39 lines): Reads/writes localStorage key "palette-gradient" only
+Supabase query confirms: SELECT * FROM settings WHERE key LIKE 'gradient.%' returns 0 rows
+The PalettePage and ThemeInjector both use getSupabaseClient() / getSupabaseClientAsync() from src/lib/supabase.ts to access the settings table
+Supabase Settings (verified live)
+palette.primaryColor = "#2200FF" (stored in Supabase)
+72 total palette.* keys in settings table
+Gradient config: NOT in Supabase (0 rows with gradient.* prefix)
+Key Imports Available
+From src/lib/color-utils.ts:
+
+generateTailwindShades(hex) → { shade: number, hex: string }[]
+hexToHSL(hex) → { h, s, l }
+generateSemanticColors(hex) → { success, warning, danger, info } (all hex strings)
+getContrastColor(hex) → "#000000" or "#FFFFFF"
+From src/components/color-palette.tsx:
+
+findClosestShade(baseColor, shades) → number (finds shade with closest lightness to base)
+From src/types.ts:
+
+SHADOW_MAP → { none: "none", subtle: "0 1px 3px rgba(0,0,0,0.08)", medium: "...", strong: "..." }
+defaultDesignTokens → full defaults object
+defaultGradientConfig → { enabled: true, stops: [400, 600], angle: 135 }
+The Fix — Part 1: Persist Gradient Config to Supabase
+1a. Update useGradientConfig.ts
+Currently reads/writes only localStorage. Must also read from and write to Supabase.
+
+Add Supabase read on mount (same pattern as useSettings.ts):
+
+On mount, query settings for keys palette.gradientEnabled, palette.gradientStops, palette.gradientAngle
+Merge with localStorage values (Supabase takes priority if present)
+Add Supabase write on update:
+
+When updateGradientConfig is called, also upsert to settings table:
+palette.gradientEnabled → String(config.enabled)
+palette.gradientStops → JSON.stringify(config.stops) (e.g., "[400,600]")
+palette.gradientAngle → String(config.angle)
+Use getSupabaseClient() from ../lib/supabase (same import as useSettings.ts).
+
+Keep localStorage as a fast cache (same as useSettings.ts does).
+
+The Fix — Part 2: Update ThemeInjector to Inject ALL Variables
+2a. Add Missing Imports
+Add to the existing imports at the top of ThemeInjector.tsx:
+
+import { generateSemanticColors, getContrastColor } from "../lib/color-utils";
+import { findClosestShade } from "./color-palette";
+import { SHADOW_MAP, defaultDesignTokens, defaultGradientConfig } from "../types";
+2b. Add Missing Maps
+Add these constant maps alongside the existing ones (after line 33):
+
+const SHADOW_MAP_LOCAL = SHADOW_MAP; // re-export reference
+const DEPTH_MAP: Record<string, string> = {
+  subtle: "2%", default: "4%", deep: "8%"
+};
+const ACCENT_SAT_MAP: Record<string, string> = {
+  muted: "70%", default: "100%", vivid: "130%"
+};
+const DIVIDER_MAP: Record<string, string> = {
+  line: "solid", gradient: "none", none: "none"
+};
+const DENSITY_GAP_MAP: Record<string, string> = {
+  compact: "0.5rem", default: "1rem", spacious: "1.5rem"
+};
+const SECTION_SPACING_MAP_LOCAL: Record<string, string> = {
+  compact: "2rem", default: "3.5rem", spacious: "5rem"
+};
+Note: CONTENT_DENSITY_MAP and SECTION_SPACING_MAP already exist — you can rename the new ones or reuse the existing ones. The values are the same.
+
+2c. Update applyTheme Function
+The applyTheme function signature must change to accept gradient config:
+
+function applyTheme(settings: Record<string, string>) {
+Keep the existing signature. The gradient config will be read from the settings object using gradientEnabled, gradientStops, gradientAngle keys (matching the Supabase keys after palette. prefix stripping).
+
+After the existing code that sets primary shades and HSL (lines 49-60), add:
+
+Palette shade scale (with closest-shade mapping):
+
+if (primaryColor) {
+  const shades = generateTailwindShades(primaryColor);
+  const closest = findClosestShade(primaryColor, shades);
+  shades.forEach(({ shade, hex }) => {
+    const value = shade === closest ? primaryColor : `#${hex}`;
+    style.setProperty(`--palette-${shade}`, value);
+  });
+}
+Semantic status colors:
+
+if (primaryColor) {
+  const semanticColors = generateSemanticColors(primaryColor);
+  style.setProperty("--status-success", semanticColors.success);
+  style.setProperty("--status-warning", semanticColors.warning);
+  style.setProperty("--status-danger", semanticColors.danger);
+  style.setProperty("--status-info", semanticColors.info);
+}
+Contrast colors:
+
+if (primaryColor) {
+  const primaryIsBright = getContrastColor(primaryColor) === "#000000";
+  style.setProperty("--text-on-primary", primaryIsBright ? "var(--palette-950)" : "var(--palette-50)");
+  style.setProperty("--icon-on-primary", primaryIsBright ? "var(--palette-950)" : "var(--palette-50)");
+  style.setProperty("--text-heading-primary", primaryIsBright ? "var(--palette-50)" : "var(--palette-900)");
+}
+After the existing typography/layout section (after line 67), add:
+
+Missing typography:
+
+if (settings.smallFontSize) style.setProperty("--small-font-size", settings.smallFontSize || "12px");
+if (settings.letterSpacing) style.setProperty("--letter-spacing", settings.letterSpacing || "0px");
+Note: ThemeInjector reads from Supabase settings table where values are stored as raw strings. The palette.bodyFontSize Supabase value is "1rem" — ThemeInjector already handles this correctly. But some tokens stored in Supabase as semantic strings (like palette.cardPadding = "spacious") need to be mapped. ThemeInjector ALREADY handles these via the CARD_PADDING_MAP, CARD_RADIUS_MAP, etc. For the new tokens being added, check whether the Supabase value is a raw CSS value or a semantic string:
+
+smallFontSize: Not in Supabase (use default "12px")
+letterSpacing: Not in Supabase (use default "0px")
+spacingUnit: Not in Supabase (use default "16px")
+These are NOT yet stored as palette.* keys. Use defaults from defaultDesignTokens when not present.
+
+Missing layout:
+
+style.setProperty("--spacing-unit", settings.spacingUnit || defaultDesignTokens.spacingUnit);
+style.setProperty("--shadow-style", settings.cardShadow ? (SHADOW_MAP[settings.cardShadow] || SHADOW_MAP.subtle) : SHADOW_MAP.subtle);
+Note: There is a key mismatch in Supabase. The existing key is palette.cardShadow (value "medium", corrected from "md" on March 9, 2026). But the PalettePage writes to palette.shadowStyle (via useSettings → updateToken("shadowStyle", v)). ThemeInjector must check BOTH keys, preferring shadowStyle when present:
+
+const shadowKey = settings.shadowStyle ?? settings.cardShadow ?? "subtle";
+style.setProperty("--shadow-style", SHADOW_MAP[shadowKey] || SHADOW_MAP.subtle);
+This handles both the legacy cardShadow key and the canonical shadowStyle key that PalettePage writes.
+
+Buttons (3 missing):
+
+style.setProperty("--button-padding-x", settings.buttonPaddingX || defaultDesignTokens.buttonPaddingX);
+style.setProperty("--button-padding-y", settings.buttonPaddingY || defaultDesignTokens.buttonPaddingY);
+style.setProperty("--button-font-size", settings.buttonFontSize || defaultDesignTokens.buttonFontSize);
+Note: These tokens (buttonPaddingX, etc.) don't have palette.* keys in Supabase — they're derived from palette.buttonSize = "default". PalettePage uses defaultDesignTokens for these. ThemeInjector should check if the raw tokens exist in settings; if not, use defaults.
+
+Inputs (5 missing):
+
+style.setProperty("--input-radius", settings.inputRadius || defaultDesignTokens.inputRadius);
+style.setProperty("--input-border-width", settings.inputBorderWidth || defaultDesignTokens.inputBorderWidth);
+style.setProperty("--input-padding-x", settings.inputPaddingX || defaultDesignTokens.inputPaddingX);
+style.setProperty("--input-padding-y", settings.inputPaddingY || defaultDesignTokens.inputPaddingY);
+style.setProperty("--input-font-size", settings.inputFontSize || defaultDesignTokens.inputFontSize);
+Badges (3 missing):
+
+style.setProperty("--badge-radius", settings.badgeRadius || defaultDesignTokens.badgeRadius);
+style.setProperty("--badge-padding-x", settings.badgePaddingX || defaultDesignTokens.badgePaddingX);
+style.setProperty("--badge-padding-y", settings.badgePaddingY || defaultDesignTokens.badgePaddingY);
+Transitions (1 missing):
+
+style.setProperty("--transition-easing", settings.transitionEasing || defaultDesignTokens.transitionEasing);
+Note: palette.transitionEasing does NOT exist in Supabase. Use default "ease-out".
+
+Accent range and chart colors:
+
+const VALID_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const nearestShade = (n: number) => VALID_SHADES.reduce((prev, curr) =>
+  Math.abs(curr - n) < Math.abs(prev - n) ? curr : prev
+);
+const accentMin = Math.max(50, Number(settings.accentRangeMin) || 300);
+const accentMax = Math.min(950, Math.max(accentMin, Number(settings.accentRangeMax) || 700));
+const rangeSpan = accentMax - accentMin;
+for (let i = 0; i < 5; i++) {
+  const target = accentMin + (rangeSpan * i) / 4;
+  const shade = nearestShade(target);
+  style.setProperty(`--accent-rand-${i + 1}`, `var(--palette-${shade})`);
+}
+const chartPrimary = nearestShade(accentMin + rangeSpan * 0.75);
+const chartSecondary = nearestShade(accentMin + rangeSpan * 0.5);
+const chartTertiary = nearestShade(accentMin + rangeSpan * 0.25);
+style.setProperty("--chart-primary", `var(--palette-${chartPrimary})`);
+style.setProperty("--chart-secondary", `var(--palette-${chartSecondary})`);
+style.setProperty("--chart-tertiary", `var(--palette-${chartTertiary})`);
+Note: palette.accentRangeMin and palette.accentRangeMax do NOT exist in Supabase (not in the 72 rows). These are stored only in useSettings localStorage. They should be persisted to Supabase. However, ThemeInjector can use defaults (300/700) when not present.
+
+Gradients:
+
+const gradientEnabled = settings.gradientEnabled === "true";
+const gradientStops: number[] = (() => {
+  try { return JSON.parse(settings.gradientStops || "[]"); } catch { return [400, 600]; }
+})();
+const gradientAngle = Number(settings.gradientAngle) || 135;
+let gradFill: string;
+let gradFillText: string;
+if (gradientEnabled && gradientStops.length >= 2) {
+  const stops = gradientStops.map(s => `var(--palette-${s})`).join(", ");
+  gradFill = `linear-gradient(${gradientAngle}deg, ${stops})`;
+  gradFillText = `linear-gradient(90deg, ${stops})`;
+} else {
+  gradFill = "var(--surface-primary-strong)";
+  gradFillText = "var(--surface-primary-strong)";
+}
+style.setProperty("--gradient-fill", gradFill);
+style.setProperty("--gradient-fill-text", gradFillText);
+Note: For simplicity, ThemeInjector does NOT need to implement dark-mode gradient shifting (the shiftStopLighter logic from PalettePage). The dark mode gradient can use the same stops. This is an acceptable simplification — the shifted-lighter logic is a nice-to-have preview effect.
+
+Background:
+
+const isDark = root.classList.contains("dark");
+style.setProperty("--background-color", isDark
+  ? (settings.bgDark || defaultDesignTokens.bgDark)
+  : (settings.bgLight || defaultDesignTokens.bgLight)
+);
+Note: palette.bgDark and palette.bgLight do NOT exist in Supabase. Use defaults "#000000" and "#FFFFFF".
+
+Tables:
+
+style.setProperty("--table-stripe-opacity", settings.tableStyle === "striped" ? "0.04" : "0");
+style.setProperty("--table-border-opacity", settings.tableRowBorders === "true" ? "1" : "0");
+Note: palette.tableStyle = "striped" and palette.tableRowBorders = "true" ARE in Supabase.
+
+Dark mode adjustments:
+
+style.setProperty("--dark-depth-offset", DEPTH_MAP[settings.darkCardDepth] || "4%");
+style.setProperty("--dark-accent-saturation", ACCENT_SAT_MAP[settings.darkAccentBrightness] || "100%");
+Note: palette.darkCardDepth = "default" and palette.darkAccentBrightness = "default" ARE in Supabase.
+
+Dividers:
+
+style.setProperty("--divider-style", DIVIDER_MAP[settings.dividerStyle] || "solid");
+if (settings.dividerStyle === "gradient" || settings.dividerStyle === "none") {
+  style.setProperty("--divider-color", "transparent");
+} else {
+  style.setProperty("--divider-color", "var(--border-color)");
+}
+Note: palette.dividerStyle = "line" IS in Supabase.
+
+Skeleton animation:
+
+style.setProperty("--skeleton-animation", settings.skeletonStyle || "pulse");
+Note: palette.skeletonStyle = "pulse" IS in Supabase.
+
+Class toggles:
+
+if (settings.smoothScroll === "true") {
+  root.classList.add("smooth-scroll");
+} else {
+  root.classList.remove("smooth-scroll");
+}
+document.body.classList.add("ready");
+Note: palette.smoothScroll = "true" IS in Supabase. The ready class is always added.
+
+2d. Update fetchAndApply Function
+Currently the fetchAndApply function inside ThemeInjector() only queries palette.% keys. This is correct — the new gradient keys (palette.gradientEnabled, etc.) will also be captured by this query since they share the palette. prefix.
+
+No changes needed to the Supabase query. The key stripping logic (row.key.replace("palette.", "")) will produce gradientEnabled, gradientStops, gradientAngle which applyTheme will read.
+
+2e. Add Google Font Loading
+ThemeInjector should load Google Fonts when body/heading fonts are set, since pages outside the CSS Dashboard won't have PalettePage loading them.
+
+Import loadGoogleFont from ../lib/font-loader and call it:
+
+if (settings.bodyFont) loadGoogleFont(settings.bodyFont);
+if (settings.headingFont) loadGoogleFont(settings.headingFont);
+Check that src/lib/font-loader.ts exists and exports loadGoogleFont. If it does, add the import. If not, you'll need to create a simple function that injects a <link> to Google Fonts.
+
+What NOT to Do
+Do NOT modify palette-page.tsx — it works correctly
+Do NOT modify types.ts — the interfaces and defaults are correct
+Do NOT modify color-utils.ts — the utility functions are correct
+Do NOT change how PalettePage saves settings to Supabase
+Do NOT remove the localStorage caching from useGradientConfig.ts — keep it as a fast cache, just ADD Supabase persistence
+Do NOT change the MutationObserver logic in ThemeInjector — keep it as-is
+Do NOT remove the existing variables ThemeInjector already sets — only ADD the missing ones
+Do NOT change any export signatures or component APIs
+Verification Checklist
+Before reporting completion, confirm EACH of these items:
+
+Part 1: Gradient Persistence
+ useGradientConfig.ts reads gradient config from Supabase settings table on mount
+ useGradientConfig.ts writes gradient config to Supabase on update (upsert to palette.gradientEnabled, palette.gradientStops, palette.gradientAngle)
+ useGradientConfig.ts still uses localStorage as a fast cache (not removed)
+ Saving gradient config in the CSS Dashboard results in rows appearing in Supabase settings table
+Part 2: ThemeInjector Variable Completeness
+Run this grep to count the number of setProperty calls in ThemeInjector:
+
+ grep -c "style.setProperty" src/components/ThemeInjector.tsx returns at least 60 (should be ~75+)
+Verify each variable category is set:
+
+Core identity (confirm these exist in applyTheme):
+
+ --primary-50 through --primary-950 (already existed)
+ --primary (HSL, already existed)
+ --ring (HSL, already existed)
+ --palette-50 through --palette-950 (NEW — with closest-shade mapping)
+ --palette-primary (NEW — the raw hex)
+Semantic colors (NEW):
+
+ --status-success, --status-warning, --status-danger, --status-info
+Contrast (NEW):
+
+ --text-on-primary, --icon-on-primary, --text-heading-primary
+Typography (verify ALL present):
+
+ --h1-font-size, --h2-font-size, --h3-font-size, --body-font-size (already existed)
+ --line-height (already existed)
+ --body-font, --heading-font (already existed)
+ --small-font-size (NEW)
+ --letter-spacing (NEW)
+Layout (verify ALL present):
+
+ --container-max-width (already existed)
+ --spacing-unit (NEW)
+ --shadow-style (NEW)
+UI elements (verify ALL present):
+
+ --radius, --card-padding, --button-radius (already existed)
+ --border-width, --focus-ring-width (already existed)
+ --button-padding-x, --button-padding-y, --button-font-size (NEW)
+ --input-radius, --input-border-width, --input-padding-x, --input-padding-y, --input-font-size (NEW)
+ --badge-radius, --badge-padding-x, --badge-padding-y (NEW)
+Animation (verify ALL present):
+
+ --transition-duration (already existed)
+ --transition-easing (NEW)
+Accent & Charts (verify ALL present):
+
+ --accent-rand-1 through --accent-rand-5 (NEW)
+ --chart-primary, --chart-secondary, --chart-tertiary (NEW)
+ --chart-bar-size, --chart-bar-radius, --chart-line-width (already existed)
+Gradients (NEW):
+
+ --gradient-fill, --gradient-fill-text
+Background (NEW):
+
+ --background-color
+Interactions (verify ALL present):
+
+ --hover-transform, --hover-shadow, --click-scale (already existed)
+ --content-density-gap, --section-spacing-val (already existed)
+Tables (NEW):
+
+ --table-stripe-opacity, --table-border-opacity
+Dark mode (NEW):
+
+ --dark-depth-offset, --dark-accent-saturation
+Dividers (NEW):
+
+ --divider-style, --divider-color
+Skeleton (NEW):
+
+ --skeleton-animation
+Class toggles (NEW):
+
+ .smooth-scroll class is toggled on <html> based on settings.smoothScroll
+ .ready class is added to <body>
+Font loading:
+
+ Google Fonts are loaded for bodyFont and headingFont values
+Part 3: Overall Verification
+ ThemeInjector component still renders null (no visual output)
+ ThemeInjector still uses MutationObserver to re-apply on class changes
+ No TypeScript compilation errors
+ No changes to any file outside of ThemeInjector.tsx and useGradientConfig.ts
+ grep -c "setProperty" src/components/ThemeInjector.tsx shows at least 60 calls
