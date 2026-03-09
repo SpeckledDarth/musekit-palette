@@ -1,0 +1,272 @@
+Prompt 32: Create ThemeInjector Component for Site-Wide CSS Variable Injection
+Context
+Production Target
+Next.js 14.2.18 (App Router) + Supabase + Vercel
+This module lives at packages/palette/ in a Turborepo monorepo
+Live Database State (verified March 9, 2026)
+The settings table currently has 72 rows, all under the palette.* prefix. Here are ALL the actual keys and their current values:
+
+palette.primaryColor = #2200FF
+palette.bodyFont = Inter
+palette.headingFont = Inter
+palette.h1FontSize = 2.5rem
+palette.h1FontWeight = 700
+palette.h1LetterSpacing = -0.03em
+palette.h1TextTransform = none
+palette.h2FontSize = 1.75rem
+palette.h2FontWeight = 700
+palette.h2LetterSpacing = -0.01em
+palette.h2TextTransform = none
+palette.h3FontSize = 1.25rem
+palette.h3FontWeight = 600
+palette.h3LetterSpacing = 0em
+palette.h3TextTransform = none
+palette.bodyFontSize = 1rem
+palette.bodyLineHeight = 1.6
+palette.headingColorMode = foreground
+palette.cardBorderRadius = lg
+palette.cardBorderStyle = solid
+palette.cardBorderWidth = 1
+palette.cardPadding = spacious
+palette.cardShadow = md
+palette.cardClickFeedback = false
+palette.buttonRadius = rounded
+palette.buttonSize = default
+palette.buttonFontWeight = semibold
+palette.buttonTextTransform = none
+palette.buttonClickFeedback = true
+palette.badgeShape = rounded
+palette.inputStyleMatch = true
+palette.hoverEffect = lift
+palette.focusRingWidth = 2
+palette.animationSpeed = normal
+palette.pageTransitionFade = true
+palette.darkModeOption = user-choice
+palette.darkCardDepth = default
+palette.darkAccentBrightness = default
+palette.chartBarThickness = default
+palette.chartBarRadius = sm
+palette.chartLineWidth = 2
+palette.chartLineCurve = monotone
+palette.chartDots = true
+palette.chartGridLines = visible
+palette.chartGridStyle = dashed
+palette.chartAreaFill = false
+palette.chartAreaOpacity = 0.3
+palette.chartColorStrategy = monochromatic
+palette.chartTooltipMatchCard = true
+palette.chartTrendLine = false
+palette.tableStyle = striped
+palette.tableRowBorders = true
+palette.tableHeaderStyle = bold
+palette.labelPosition = above
+palette.requiredFieldIndicator = asterisk
+palette.errorMessageStyle = inline
+palette.skeletonStyle = pulse
+palette.emptyStateStyle = illustration
+palette.toastPosition = top-right
+palette.contrastEnforcement = true
+palette.respectReducedMotion = true
+palette.printStyles = true
+palette.smoothScroll = true
+palette.scrollToTopButton = true
+palette.contentDensity = spacious
+palette.sectionSpacing = spacious
+palette.containerMaxWidth = 1280px
+palette.pageHeaderStyle = large
+palette.stickyHeader = true
+palette.dividerStyle = line
+palette.logoPosition = left
+palette.sidebarWidth = default
+Key Observation: Semantic Values, Not Raw CSS
+Many palette values are semantic strings (spacious, rounded, lg, md), not raw CSS values (24px, 8px, 20px). The ThemeInjector must translate these semantic values into actual CSS.
+
+Key Observation: Different Key Names Than DesignTokens Type
+The live database keys (e.g., cardBorderRadius, buttonFontWeight, headingColorMode) are DIFFERENT from the DesignTokens interface in types.ts (which has cardRadius, no buttonFontWeight, no headingColorMode). The palette Repl was rebuilt from scratch (prompts 22-24) and the key names changed. The ThemeInjector must work with the actual database keys, not the stale type definitions.
+
+The App's CSS Variables (from globals.css)
+The app reads these CSS variables (all HSL format for colors):
+
+Semantic color variables (HSL space-separated numbers, e.g., 221.2 83.2% 53.3%):
+
+--background, --foreground, --card, --card-foreground, --popover, --popover-foreground,
+--primary, --primary-foreground, --secondary, --secondary-foreground,
+--muted, --muted-foreground, --accent, --accent-foreground,
+--destructive, --destructive-foreground, --border, --input, --ring, --radius
+Numeric shade scale (hex values):
+
+--primary-50 through --primary-950 (11 values)
+Problem: Palette CSS Dashboard Changes Do Not Cascade to the Site
+No global provider exists. CSS variable injection logic lives inside palette-page.tsx and only runs when the dashboard is mounted.
+Variable name mismatch. Palette page writes --palette-primary, --palette-600. App reads --primary (HSL), --primary-600 (hex).
+Format mismatch. App expects HSL numbers for semantic vars. Palette generates hex.
+Semantic value translation needed. DB stores spacious, rounded, lg — these need converting to actual CSS values.
+Fix — Create a ThemeInjector Client Component
+New file: src/components/ThemeInjector.tsx
+Create a "use client" component that:
+
+Renders null — invisible, only injects CSS variables.
+
+Fetches all palette.* settings from Supabase on mount. Use the existing getSupabaseClient() from ../lib/supabase. If client is null, exit gracefully.
+
+Generates shade scale from palette.primaryColor. Import generateTailwindShades and hexToHSL from ../lib/color-utils.
+
+Maps palette values to app CSS variables.
+
+The component must translate semantic values to CSS and set variables on document.documentElement.style. Here are the mappings:
+
+Primary color (from palette.primaryColor):
+
+Generate shades 50-950 via generateTailwindShades(primaryColor)
+Set --primary-50 through --primary-950 as hex values
+Convert primaryColor hex → HSL, set --primary as space-separated HSL numbers (e.g., 221.2 83.2% 53.3% — NO hsl() wrapper)
+Set --ring to the same HSL value as --primary
+Semantic value translation maps (the component must define these):
+
+const CARD_RADIUS_MAP: Record<string, string> = {
+  none: "0", sm: "0.25rem", md: "0.375rem", lg: "0.5rem", xl: "0.75rem", "2xl": "1rem", full: "9999px"
+};
+const CARD_PADDING_MAP: Record<string, string> = {
+  compact: "1rem", default: "1.25rem", spacious: "1.5rem"
+};
+const BUTTON_RADIUS_MAP: Record<string, string> = {
+  none: "0", sm: "0.25rem", rounded: "0.375rem", pill: "9999px"
+};
+const CONTENT_DENSITY_MAP: Record<string, string> = {
+  compact: "0.5rem", default: "1rem", spacious: "1.5rem"
+};
+const SECTION_SPACING_MAP: Record<string, string> = {
+  compact: "2rem", default: "3.5rem", spacious: "5rem"
+};
+const ANIMATION_SPEED_MAP: Record<string, string> = {
+  slow: "300ms", normal: "150ms", fast: "75ms"
+};
+Dimension/typography variables (set directly from DB values):
+
+DB Key	CSS Variable
+h1FontSize	--h1-font-size
+h2FontSize	--h2-font-size
+h3FontSize	--h3-font-size
+bodyFontSize	--body-font-size
+bodyFont	--body-font (wrap in '${value}', sans-serif)
+headingFont	--heading-font (wrap in '${value}', sans-serif)
+containerMaxWidth	--container-max-width
+bodyLineHeight	--line-height
+Mapped semantic variables:
+
+DB Key	CSS Variable	Map to use
+cardBorderRadius	--radius	CARD_RADIUS_MAP
+cardPadding	--card-padding	CARD_PADDING_MAP
+buttonRadius	--button-radius	BUTTON_RADIUS_MAP
+contentDensity	--content-density-gap	CONTENT_DENSITY_MAP
+sectionSpacing	--section-spacing-val	SECTION_SPACING_MAP
+animationSpeed	--transition-duration	ANIMATION_SPEED_MAP
+focusRingWidth	--focus-ring-width	Append px
+cardBorderWidth	--border-width	Append px
+chartBarThickness → map to --chart-bar-size	{thin: "12", default: "20", thick: "32"}	
+chartBarRadius → map to --chart-bar-radius	{none: "0", sm: "2", md: "4"}	
+chartLineWidth	--chart-line-width	Direct
+Hover/interaction variables:
+
+DB Key	CSS Variable	Logic
+hoverEffect	--hover-transform	{lift: "translateY(-2px)", glow: "none", scale: "scale(1.02)", none: "none"}
+hoverEffect	--hover-shadow	{lift: "0 4px 12px rgba(0,0,0,0.1)", glow: "0 0 12px ${primaryColor}40", scale: "none", none: "none"}
+buttonClickFeedback	--click-scale	"true" → "0.97", else "1"
+Detect dark mode via document.documentElement.classList.contains("dark"). Use a MutationObserver on the class attribute to re-apply if the user toggles dark mode.
+
+Fetch once on mount. Do NOT re-fetch on every navigation. Values persist for the browser session.
+
+If no palette settings exist in DB, do nothing. Let globals.css defaults remain active.
+
+Do NOT crash if Supabase is unavailable. Wrap all DB calls in try/catch.
+
+File: src/index.ts — Add Export
+Add:
+
+export { ThemeInjector } from "./components/ThemeInjector";
+File: src/lib/supabase.ts — Update to Use @musekit/database
+Replace the current implementation:
+
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+let _client: SupabaseClient | null = null;
+export function getSupabaseClient(): SupabaseClient | null { ... }
+With:
+
+import { createBrowserClient } from "@musekit/database";
+let _client: ReturnType<typeof createBrowserClient> | null = null;
+export function getSupabaseClient() {
+  if (_client) return _client;
+  try {
+    _client = createBrowserClient();
+    return _client;
+  } catch {
+    return null;
+  }
+}
+This preserves the null-safe pattern the palette already uses.
+
+Critical Rules
+ThemeInjector must be a "use client" component that renders null
+Work with the ACTUAL database keys listed above, not the stale DesignTokens interface in types.ts
+Semantic values MUST be translated — setting --radius: lg is invalid CSS. Use the mapping tables.
+HSL for --primary must be space-separated numbers WITHOUT hsl() wrapper — Tailwind uses hsl(var(--primary))
+--primary-50 through --primary-950 must be hex values
+Do NOT modify palette-page.tsx — it continues to work independently for the CSS dashboard preview
+Do NOT crash if Supabase is unavailable — wrap in try/catch, return silently
+If no palette settings exist, do nothing — let globals.css defaults remain
+Verification
+File existence
+ls -la src/components/ThemeInjector.tsx
+Expected: file exists.
+
+Exported from index
+grep -n "ThemeInjector" src/index.ts
+Expected: appears in export statement.
+
+Is a "use client" component
+head -1 src/components/ThemeInjector.tsx
+Expected: "use client";
+
+Sets --primary as HSL
+grep -n '"\-\-primary"' src/components/ThemeInjector.tsx
+Expected: at least 1 result with setProperty.
+
+Sets --primary-600 as hex
+grep -n '"\-\-primary-6' src/components/ThemeInjector.tsx
+Expected: at least 1 result.
+
+Sets --radius via mapping (not raw semantic value)
+grep -n 'CARD_RADIUS_MAP\|cardBorderRadius' src/components/ThemeInjector.tsx
+Expected: at least 1 result showing semantic → CSS translation.
+
+Supabase client uses @musekit/database
+grep -n "@musekit/database" src/lib/supabase.ts
+Expected: at least 1 result.
+
+Per-file checklist
+ src/components/ThemeInjector.tsx — new "use client" component, renders null
+ src/components/ThemeInjector.tsx — fetches palette.* settings from Supabase
+ src/components/ThemeInjector.tsx — reads palette.primaryColor (not palette.baseColor)
+ src/components/ThemeInjector.tsx — generates shade scale from primaryColor
+ src/components/ThemeInjector.tsx — sets --primary as space-separated HSL (no wrapper)
+ src/components/ThemeInjector.tsx — sets --primary-50 through --primary-950 as hex
+ src/components/ThemeInjector.tsx — translates cardBorderRadius semantic value via map → --radius
+ src/components/ThemeInjector.tsx — translates cardPadding semantic value via map → --card-padding
+ src/components/ThemeInjector.tsx — translates buttonRadius semantic value via map → --button-radius
+ src/components/ThemeInjector.tsx — sets typography variables from actual DB keys
+ src/components/ThemeInjector.tsx — does nothing if no palette settings in DB
+ src/components/ThemeInjector.tsx — does not crash if Supabase unavailable
+ src/index.ts — exports ThemeInjector
+ src/lib/supabase.ts — imports from @musekit/database with null-safe fallback
+ palette-page.tsx — NOT modified
+TypeScript compiles
+npx tsc --noEmit
+Expected: no errors.
+
+Runtime checks
+Start dev server
+Open any page other than the CSS dashboard
+Open browser dev tools → inspect :root styles
+Verify --primary contains HSL numbers matching #2200FF converted to HSL
+Verify --radius contains an actual CSS value (e.g., 0.5rem), NOT the semantic string lg
+Verify --primary-600 contains a hex value
